@@ -17,6 +17,7 @@ import * as DIARIO from './diario.mjs';
 import * as NUBE from './nube.mjs';
 import * as CUENTA from './cuenta.mjs';
 import * as GH from './fantasmas.mjs';
+import * as EQ from './equipos.mjs';
 import { apiCodes } from './codigos.mjs';
 
 // Último instalador de Windows (Releases del repo público). Se consulta a GitHub como mucho 1 vez cada 15 min;
@@ -103,6 +104,10 @@ app.post('/api/report', (q, r) => { const x = DB.report(q.body || {}); r.status(
 const adminOk = (k) => !!process.env.ADMIN_KEY && typeof k === 'string' && k.length === process.env.ADMIN_KEY.length && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(process.env.ADMIN_KEY));
 app.get('/api/admin/reports', (q, r) => (adminOk(q.query.key) ? r.json(DB.pendingReports()) : r.sendStatus(403)));
 app.post('/api/admin/action', (q, r) => (adminOk(q.body?.key) ? r.json(DB.adminAction(q.body.target, q.body.action)) : r.sendStatus(403)));
+// (S02 22/11) equipos con problemas (imágenes que no cargan, menos de 20 FPS): reporte corto sin datos personales (equipos.mjs)
+app.post('/api/equipo', (q, r) => { const x = EQ.guardar(q.body || {}, q.headers['user-agent']); r.status(x.ok ? 200 : 400).json(x); });
+app.get('/api/admin/equipos', (q, r) => (adminOk(q.query.key) ? r.json(EQ.listar(q.query.limit)) : r.sendStatus(403)));
+app.get('/equipos', (q, r) => { if (!adminOk(q.query.key)) return r.sendStatus(403); r.setHeader('Cache-Control', 'no-store'); r.type('html').send(EQ.pagina(EQ.listar(q.query.limit))); });
 app.get('/api/profile/:id', (q, r) => { const p = DB.profile(q.params.id); p ? r.json(p) : r.status(q.query.soft ? 200 : 404).json({ error: 'sin partidas' }); }); // soft: sin 404 en la consola del cliente
 app.get('/stats', async (_q, r) => {
   const rooms = await matchMaker.query({}); // públicas ('asedio') y privadas con código ('amigos')

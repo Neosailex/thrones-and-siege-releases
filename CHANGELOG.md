@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.86.0 · 2026-11-23
+
+- Celulares baratos: el juego carga solo lo que usa (antes llenaba la memoria y no aparecían las imágenes), detecta solo un celular lento y usa gráficos Bajos e imágenes livianas; PC e iPhone siguen en HD. La interfaz se agranda sola con la pantalla. Pantallas de carga pintadas. Arte de las 129 acciones de bichos y Heraldos. Carta gigante que se da vuelta en el compendio.
+
 ## 0.85.0 · 2026-11-19
 
 - Cada sección del juego es su propio lugar: campaña, partida, online, editor y tutorial con su pantalla de carga, su música (fundido al cambiar) y sin el ambiente del menú de fondo. Campaña a pantalla completa.
