@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.87.0",
+  "date": "2026-11-24",
+  "notes": "Online: ranked con rangos y puntos a la vista, de Escudero a Corona, con el efecto de escudos al terminar cada partida (temporada de 3 meses). Celulares: registro de 2 líneas, reyes simplificados en gráficos Bajos, fondo quieto y más liviano."
+ },
+ {
   "version": "0.86.0",
   "date": "2026-11-23",
   "notes": "Celulares baratos: el juego carga solo lo que usa (antes llenaba la memoria y no aparecían las imágenes), detecta solo un celular lento y usa gráficos Bajos e imágenes livianas; PC e iPhone siguen en HD. La interfaz se agranda sola con la pantalla. Pantallas de carga pintadas. Arte de las 129 acciones de bichos y Heraldos. Carta gigante que se da vuelta en el compendio."

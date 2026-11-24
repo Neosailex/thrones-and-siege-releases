@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
+import * as RK from './ranked.mjs';
 
 let DatabaseSync = null; try { ({ DatabaseSync } = await import('node:sqlite')); } catch {}
 const FILE = process.env.DB_FILE || path.resolve('data/asedio.db');
@@ -74,6 +75,8 @@ if (db) {
   add('players', 'pub', 'TEXT'); add('players', 'name_locked', 'INTEGER NOT NULL DEFAULT 0'); add('players', 'hidden', 'INTEGER NOT NULL DEFAULT 0');
   add('matches', 'season', 'TEXT'); add('matches', 'race_a', 'TEXT'); add('matches', 'race_b', 'TEXT');
   add('matches', 'kind', "TEXT NOT NULL DEFAULT 'persona'");
+  add('matches', 'rka', 'INTEGER'); add('matches', 'rkb', 'INTEGER'); // puntos de rango que movió cada uno (24/11)
+  add('season_stats', 'rk_r', 'INTEGER'); add('season_stats', 'rk_n', 'INTEGER'); add('season_stats', 'rk_p', 'INTEGER'); // ranked visible (24/11; ranked.mjs)
   add('players', 'pais', 'TEXT'); add('players', 'pais_season', 'TEXT'); // país elegido y en qué temporada (17/11; paises.mjs)
   add('players', 'fondo', "TEXT NOT NULL DEFAULT 'a'"); add('ghosts', 'fondo', "TEXT NOT NULL DEFAULT 'a'"); // set de fondo elegido (16/11) // persona | fantasma | bot (contra fantasma, b = el dueño; contra bot, b = 'bot')
   add('matches', 'sra', 'INTEGER'); add('matches', 'srb', 'INTEGER'); add('matches', 'sda', 'INTEGER'); add('matches', 'sdb', 'INTEGER');
@@ -94,11 +97,17 @@ export function pubOf(id) { return crypto.createHash('sha256').update('pub:' + i
 
 // ---- temporadas: una por mes calendario (UTC). id 'AAAA-MM' ----
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+// Temporadas TRIMESTRALES desde el ranked (Juan 24/11): id 'AAAA-Tn' (T1 = ene-mar…). Las mensuales viejas ('AAAA-MM') se siguen mostrando.
 export function seasonInfo(id = null) {
-  const d = new Date(); const sid = id && /^\d{4}-\d{2}$/.test(id) ? id : `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
-  const [y, m] = sid.split('-').map(Number);
-  const start = Date.UTC(y, m - 1, 1), end = Date.UTC(y, m, 1);
-  return { id: sid, label: `Temporada de ${MESES[m - 1]} ${y}`, start, end, current: now() >= start && now() < end };
+  if (id && /^\d{4}-\d{2}$/.test(id)) { // mensual vieja
+    const [y, m] = id.split('-').map(Number), start = Date.UTC(y, m - 1, 1), end = Date.UTC(y, m, 1);
+    return { id, label: `Temporada de ${MESES[m - 1]} ${y}`, year: y, month: m, start, end, current: now() >= start && now() < end };
+  }
+  const d = new Date(now());
+  const sid = id && /^\d{4}-T[1-4]$/.test(id) ? id : `${d.getUTCFullYear()}-T${Math.floor(d.getUTCMonth() / 3) + 1}`;
+  const y = Number(sid.slice(0, 4)), t = Number(sid.slice(6));
+  const start = Date.UTC(y, (t - 1) * 3, 1), end = Date.UTC(y, t * 3, 1);
+  return { id: sid, label: `Temporada ${t} de ${y}`, year: y, quarter: t, start, end, current: now() >= start && now() < end };
 }
 const softStart = (allTime) => Math.round(1000 + (allTime - 1000) / 2); // arranque de temporada: la mitad de la distancia al 1000
 const kFactor = (games, rating) => (games < 10 ? 40 : rating >= 1600 ? 20 : 30);
@@ -118,9 +127,15 @@ const q = !db ? null : {
   matchK: db.prepare('INSERT INTO matches (a, b, winner, reason, turns, ra, rb, delta, ts, season, race_a, race_b, sra, srb, sda, sdb, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'),
   sGet: db.prepare('SELECT * FROM season_stats WHERE season = ? AND player = ?'),
   sIns: db.prepare('INSERT INTO season_stats (season, player, rating, peak) VALUES (?, ?, ?, ?)'),
+  sRk: db.prepare('UPDATE season_stats SET rk_r = ?, rk_n = ?, rk_p = ? WHERE season = ? AND player = ?'),
+  sPrevRk: db.prepare('SELECT rk_r, rk_n, rk_p FROM season_stats WHERE player = ? AND season < ? AND rk_r IS NOT NULL ORDER BY season DESC LIMIT 1'),
+  sPos: db.prepare(`SELECT COUNT(*) AS n FROM season_stats s JOIN players p ON p.id = s.player WHERE s.season = ? AND s.games > 0 AND p.hidden = 0
+    AND (s.rk_r > ? OR (s.rk_r = ? AND (s.rk_n < ? OR (s.rk_n = ? AND (s.rk_p > ? OR (s.rk_p = ? AND s.rating > ?))))))`),
+  matchRk: db.prepare('UPDATE matches SET rka = ?, rkb = ? WHERE rowid = last_insert_rowid()'),
+  coronaPos: db.prepare(`SELECT COUNT(*) AS n FROM season_stats s JOIN players p ON p.id = s.player WHERE s.season = ? AND s.rk_r = 6 AND p.hidden = 0 AND s.rating > ?`),
   sUpd: db.prepare('UPDATE season_stats SET rating = ?, peak = MAX(peak, ?), games = games + 1, wins = wins + ?, losses = losses + ?, abandons = abandons + ? WHERE season = ? AND player = ?'),
-  sTop: db.prepare(`SELECT p.id, p.pub, p.name, p.pais, s.rating, s.games, s.wins FROM season_stats s JOIN players p ON p.id = s.player
-    WHERE s.season = ? AND s.games > 0 AND p.hidden = 0 ORDER BY s.rating DESC, s.wins DESC, s.games ASC LIMIT ?`),
+  sTop: db.prepare(`SELECT p.id, p.pub, p.name, p.pais, s.rating, s.games, s.wins, s.rk_r, s.rk_n, s.rk_p FROM season_stats s JOIN players p ON p.id = s.player
+    WHERE s.season = ? AND s.games > 0 AND p.hidden = 0 ORDER BY s.rk_r DESC, s.rk_n ASC, s.rk_p DESC, s.rating DESC, s.wins DESC LIMIT ?`),
   sRank: db.prepare(`SELECT COUNT(*) AS n FROM season_stats s JOIN players p ON p.id = s.player WHERE s.season = ? AND s.games > 0 AND p.hidden = 0 AND s.rating > ?`),
   sCount: db.prepare(`SELECT COUNT(*) AS n FROM season_stats s JOIN players p ON p.id = s.player WHERE s.season = ? AND s.games > 0 AND p.hidden = 0`),
   sList: db.prepare('SELECT season, COUNT(*) AS n FROM season_stats WHERE games > 0 GROUP BY season ORDER BY season DESC'),
@@ -148,9 +163,39 @@ export function auth(id, token, name) {
 
 function seasonRow(season, p) {
   let s = q.sGet.get(season, p.id);
-  if (!s) { const r = softStart(p.rating); q.sIns.run(season, p.id, r, r); s = q.sGet.get(season, p.id); }
+  if (!s) {
+    const r = softStart(p.rating);
+    const prev = q.sPrevRk.get(p.id, season); // ranked: arranca donde terminó la temporada anterior, 3 rangos más abajo
+    const k = RK.reinicio(prev ? { r: prev.rk_r, n: prev.rk_n, p: prev.rk_p } : null);
+    if (prev) darPremios(p.id, RK.premiosFinTemporada({ r: prev.rk_r, n: prev.rk_n, p: prev.rk_p })); // (todavía vacío)
+    q.sIns.run(season, p.id, r, r); q.sRk.run(k.r, k.n, k.p, season, p.id); s = q.sGet.get(season, p.id);
+  }
+  if (s.rk_r == null) { q.sRk.run(0, 4, 0, season, p.id); s = q.sGet.get(season, p.id); }
   return s;
 }
+// Premios del ranked: se guardan en `premios` (tabla de hora.mjs). Por ahora no hay ninguno.
+function darPremios(pid, items) { for (const it of items || []) try { db.prepare('INSERT OR IGNORE INTO premios (player, item, ts) VALUES (?, ?, ?)').run(pid, String(it), now()); } catch {} }
+export const rkDe = (s) => RK.norm(s && s.rk_r != null ? { r: s.rk_r, n: s.rk_n, p: s.rk_p } : null);
+// Ranked de una partida para un asiento: aplica y guarda; devuelve { antes, despues, delta, pasos, puesto? } (puesto solo en Corona)
+function rankedPartida(season, pid, s, gano, kind = 'persona') {
+  const cur = rkDe(s);
+  if (!RK.cuenta(kind, cur)) return { antes: cur, despues: cur, delta: 0, pasos: [], noCuenta: true };
+  const x = RK.aplicar(cur, gano);
+  q.sRk.run(x.despues.r, x.despues.n, x.despues.p, season, pid);
+  if (x.despues.r > x.antes.r) darPremios(pid, RK.premiosRango(x.antes, x.despues)); // (todavía vacío)
+  return x;
+}
+// Puesto entre los Corona (por el ELO escondido de la temporada)
+export const coronaPuesto = (season, rating) => q.coronaPos.get(season, rating).n + 1;
+// Rango actual de un jugador en esta temporada (si todavía no jugó: donde arrancaría) + puesto si es Corona
+export function rkActual(id) {
+  if (!db || !id) return { ...RK.INICIAL };
+  const cur = seasonInfo().id, sc = q.sGet.get(cur, id);
+  if (sc) { const k = rkDe(sc); return k.r === RK.CORONA ? { ...k, puesto: coronaPuesto(cur, sc.rating) } : k; }
+  const prev = q.sPrevRk.get(id, cur); return RK.reinicio(prev ? { r: prev.rk_r, n: prev.rk_n, p: prev.rk_p } : null);
+}
+// Puesto en la tabla de la temporada (por rango, nivel, puntos y, a igualdad, el ELO escondido)
+const rkPos = (season, s) => { const k = rkDe(s); return q.sPos.get(season, k.r, k.r, k.n, k.n, k.p, k.p, s.rating).n + 1; };
 
 // Registra el resultado. Devuelve por asiento { before, after } de la TEMPORADA (lo que ve el jugador) + all: { before, after } histórico.
 // scale (18/11): por asiento, cuánto de los puntos le cuentan (1 normal; 0,5 si la CPU jugó la mayor parte por él; 0 si ganó así y se viene cortando seguido)
@@ -174,9 +219,12 @@ export function recordMatch({ ids, winner, reason, turns, plays, races = [], sca
       q.upd.run(r, r, won, 1 - won, abandoned, streak, streak, won, turns, turns, now(), p.id);
       q.sUpd.run(sr, sr, won, 1 - won, abandoned, season, p.id);
       for (const [card, n] of Object.entries(plays[i] || {})) q.addCard.run(p.id, Number(card), n);
-      res.push({ before: s.rating, after: sr, all: { before: p.rating, after: r }, ...(scale[i] !== 1 && scale[i] != null ? { cpu: scale[i] } : {}) });
+      const rk = rankedPartida(season, p.id, s, !!won); // ranked visible (24/11): la desconexión con CPU cuenta normal
+      if (rk.despues.r === RK.CORONA) rk.puesto = coronaPuesto(season, sr);
+      res.push({ before: s.rating, after: sr, all: { before: p.rating, after: r }, rk, ...(scale[i] !== 1 && scale[i] != null ? { cpu: scale[i] } : {}) });
     }
     q.match.run(a.id, b.id, winner, reason, turns, a.rating, b.rating, da, now(), season, races[0] ?? null, races[1] ?? null, sa.rating, sb.rating, sda, sdb);
+    q.matchRk.run(res[0].rk.delta, res[1].rk.delta);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   return res;
@@ -199,7 +247,10 @@ export function recordVsAi({ id, seat, aiRating, owner = null, kind, winner, rea
     for (const [card, n] of Object.entries(plays || {})) q.addCard.run(a.id, Number(card), n);
     const w = won ? 0 : 1; // en la tabla, a = el jugador y b = la IA
     q.matchK.run(a.id, kind === 'bot' ? 'bot' : owner, w, reason, turns, a.rating, aiRating, d, now(), season, races[seat] ?? null, races[1 - seat] ?? null, sa.rating, aiRating, sd, 0, kind);
-    res = { before: sa.rating, after: sr, all: { before: a.rating, after: r }, half: true };
+    const rk = rankedPartida(season, a.id, sa, !!won, kind);
+    if (rk.despues.r === RK.CORONA) rk.puesto = coronaPuesto(season, sr);
+    q.matchRk.run(rk.delta, 0);
+    res = { before: sa.rating, after: sr, all: { before: a.rating, after: r }, half: true, rk };
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   return res;
@@ -223,11 +274,13 @@ const filtrada = (kind, n) => {
     ? db.prepare(`SELECT id, pub, name, rating, games, wins, pais FROM players WHERE games > 0 AND hidden = 0 AND pais IN (${inn}) ORDER BY rating DESC, wins DESC LIMIT ?`)
     : kind === 'count'
       ? db.prepare(`SELECT COUNT(*) AS n FROM season_stats s JOIN players p ON p.id = s.player WHERE s.season = ? AND s.games > 0 AND p.hidden = 0 AND p.pais IN (${inn})`)
-      : db.prepare(`SELECT p.id, p.pub, p.name, p.pais, s.rating, s.games, s.wins FROM season_stats s JOIN players p ON p.id = s.player
-          WHERE s.season = ? AND s.games > 0 AND p.hidden = 0 AND p.pais IN (${inn}) ORDER BY s.rating DESC, s.wins DESC LIMIT ?`);
+      : db.prepare(`SELECT p.id, p.pub, p.name, p.pais, s.rating, s.games, s.wins, s.rk_r, s.rk_n, s.rk_p FROM season_stats s JOIN players p ON p.id = s.player
+          WHERE s.season = ? AND s.games > 0 AND p.hidden = 0 AND p.pais IN (${inn}) ORDER BY s.rk_r DESC, s.rk_n ASC, s.rk_p DESC, s.rating DESC, s.wins DESC LIMIT ?`);
   FQ.set(k, st); return st;
 };
-const row = (p, i) => ({ pos: i + 1, id: p.id.slice(0, 6), pub: p.pub, name: p.name, rating: p.rating, games: p.games, wins: p.wins, pais: p.pais || null });
+// el ELO no sale (24/11): cada fila trae su rango (rk) y, en Corona, su puesto entre los Corona
+const rowS = (season) => (p, i) => { const rk = p.rk_r != null ? rkDe(p) : null; return { pos: i + 1, id: p.id.slice(0, 6), pub: p.pub, name: p.name, games: p.games, wins: p.wins, pais: p.pais || null, rk, ...(rk?.r === RK.CORONA ? { puesto: coronaPuesto(season, p.rating) } : {}) }; };
+const row = (p, i) => ({ pos: i + 1, id: p.id.slice(0, 6), pub: p.pub, name: p.name, games: p.games, wins: p.wins, pais: p.pais || null });
 export function ranking(season = null, limit = 50, paises = null) {
   limit = Math.max(1, Math.min(100, Number(limit) || 50));
   if (!db) { const rows = MEMAPI.leaderboard(limit); return { season: seasonInfo(), seasons: [seasonInfo().id], rows }; }
@@ -235,7 +288,7 @@ export function ranking(season = null, limit = 50, paises = null) {
   const pp = Array.isArray(paises) && paises.length ? paises : null;
   if (season === 'all') return { season: { id: 'all', label: 'Histórico' }, seasons, rows: (pp ? filtrada('all', pp.length).all(...pp, limit) : q.top.all(limit)).map(row) };
   const info = seasonInfo(season);
-  return { season: info, seasons, players: pp ? filtrada('count', pp.length).get(info.id, ...pp).n : q.sCount.get(info.id).n, rows: (pp ? filtrada('s', pp.length).all(info.id, ...pp, limit) : q.sTop.all(info.id, limit)).map(row) };
+  return { season: info, seasons, players: pp ? filtrada('count', pp.length).get(info.id, ...pp).n : q.sCount.get(info.id).n, rows: (pp ? filtrada('s', pp.length).all(info.id, ...pp, limit) : q.sTop.all(info.id, limit)).map(rowS(info.id)) };
 }
 // País del jugador: se elige una vez por temporada (17/11)
 export function setPais(id, pais) {
@@ -254,19 +307,23 @@ export const leaderboard = (limit = 20) => ranking(null, limit).rows;
 export function profile(id) {
   if (!db) return MEMAPI.profile(id);
   id = String(id);
-  const p = q.get.get(id) || q.getPub.get(id); if (!p) return null;
+  const own = q.get.get(id), p = own || q.getPub.get(id); if (!p) return null;
   const cur = seasonInfo(), sc = q.sGet.get(cur.id, p.id);
-  const seasons = q.sMine.all(p.id).filter((s) => s.season !== cur.id).map((s) => ({ ...seasonInfo(s.season), rank: q.sRank.get(s.season, s.rating).n + 1, of: q.sCount.get(s.season).n, rating: s.rating, peak: s.peak, games: s.games, wins: s.wins }));
+  // ranked (24/11): el ELO queda escondido; se ve rango, nivel y puntos. Sin partidas esta temporada: donde arrancaría.
+  const prevRk = q.sPrevRk.get(p.id, cur.id), rkCur = sc ? rkDe(sc) : RK.reinicio(prevRk ? { r: prevRk.rk_r, n: prevRk.rk_n, p: prevRk.rk_p } : null);
+  const seasons = q.sMine.all(p.id).filter((s) => s.season !== cur.id).map((s) => ({ ...seasonInfo(s.season), rank: s.rk_r != null ? rkPos(s.season, s) : q.sRank.get(s.season, s.rating).n + 1, of: q.sCount.get(s.season).n, rk: s.rk_r != null ? rkDe(s) : null, games: s.games, wins: s.wins }));
   const history = q.hist.all(p.id, p.id, 20).map((m) => {
     const me = m.a === p.id ? 0 : 1;
     return { ts: m.ts, won: m.winner === me, reason: m.reason, turns: m.turns, race: me ? m.race_b : m.race_a,
       opp: { pub: me ? m.pa : m.kind === 'bot' ? null : m.pb, name: me ? m.na : m.kind === 'bot' ? '' : m.nb, race: me ? m.race_a : m.race_b, kind: m.kind || 'persona' },
-      delta: m.sda == null ? null : me ? m.sdb : m.sda, season: m.season };
+      delta: (me ? m.rkb : m.rka) ?? null, season: m.season }; // puntos de rango (el ELO no se muestra)
   });
   return {
-    pub: p.pub, name: p.name, pais: p.pais || null, paisCambia: p.pais && p.pais_season === seasonInfo().id ? seasonInfo().end : null, rating: p.rating, peak: p.peak, games: p.games, wins: p.wins, losses: p.losses, abandons: p.abandons,
+    pub: p.pub, name: p.name, pais: p.pais || null, paisCambia: p.pais && p.pais_season === seasonInfo().id ? seasonInfo().end : null,
+    ...(own ? { rating: p.rating } : {}), // el ELO solo al dueño (lo usa la búsqueda por nivel); la pantalla no lo muestra
+    games: p.games, wins: p.wins, losses: p.losses, abandons: p.abandons,
     streak: p.streak, bestStreak: p.best_streak, fastestWin: p.fastest_win, rank: p.games && !p.hidden ? q.rank.get(p.rating).n + 1 : null,
-    season: { ...cur, rating: sc?.rating ?? softStart(p.rating), peak: sc?.peak ?? null, games: sc?.games ?? 0, wins: sc?.wins ?? 0, rank: sc?.games && !p.hidden ? q.sRank.get(cur.id, sc.rating).n + 1 : null, of: q.sCount.get(cur.id).n },
+    season: { ...cur, rk: rkCur, puesto: rkCur.r === RK.CORONA && sc ? coronaPuesto(cur.id, sc.rating) : null, games: sc?.games ?? 0, wins: sc?.wins ?? 0, rank: sc?.games && !p.hidden ? rkPos(cur.id, sc) : null, of: q.sCount.get(cur.id).n },
     seasons, history,
     favorites: q.cards.all(p.id).map((c) => ({ card: c.card, n: c.n })),
   };

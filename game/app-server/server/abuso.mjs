@@ -23,7 +23,7 @@ export function cleanName(s) {
 }
 
 // ---- límites por IP ----
-export const LIM = { seats: 8, joinsPerMin: 30 }; // 8 lugares a la vez por IP (con CGNAT muchos comparten IP), 30 intentos de entrar por minuto
+export const LIM = { seats: 8, joinsPerMin: Number(process.env.JOINS_POR_MIN) || 30 }; // 8 lugares a la vez por IP (con CGNAT muchos comparten IP), 30 intentos de entrar por minuto (JOINS_POR_MIN: pruebas)
 const seats = new Map(), joins = new Map();
 export const ipOf = (ctx) => ctx?.headers?.get?.('fly-client-ip') || ctx?.ip || '?';
 // devuelve un motivo si no puede entrar, o null
