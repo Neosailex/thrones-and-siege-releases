@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.88.0 · 2026-11-27
+
+- Campaña: la aldea pasa a ser un castillo cortado que crece piso a piso, con gente, día y noche y paisaje. Online: pantalla de versus como Magic al empezar, retratos y portadas de batalla (4 por raza, se desbloquean en campaña y ranked), escudos, marcos y dorsos de carta pintados por rango, el rango máximo ahora es Emperador. Menú reordenado.
+
 ## 0.87.0 · 2026-11-24
 
 - Online: ranked con rangos y puntos a la vista, de Escudero a Corona, con el efecto de escudos al terminar cada partida (temporada de 3 meses). Celulares: registro de 2 líneas, reyes simplificados en gráficos Bajos, fondo quieto y más liviano.

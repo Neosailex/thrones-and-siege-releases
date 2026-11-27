@@ -67,6 +67,9 @@ if (db) db.exec(`
   CREATE INDEX IF NOT EXISTS caidas_p ON caidas(player, ts);
   CREATE TABLE IF NOT EXISTS cpu_informe (id INTEGER PRIMARY KEY AUTOINCREMENT, player TEXT NOT NULL, rival TEXT, turnos INTEGER NOT NULL,
     total INTEGER NOT NULL, gano INTEGER NOT NULL, delta INTEGER, ts INTEGER NOT NULL, seen INTEGER NOT NULL DEFAULT 0);
+  -- Retratos desbloqueables (27/11; retratos.mjs): los 2-4 que ganó cada jugador (el 1 es de todos) y victorias por raza
+  CREATE TABLE IF NOT EXISTS retratos_desbloq (player TEXT NOT NULL, id TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (player, id));
+  CREATE TABLE IF NOT EXISTS victorias_raza (player TEXT NOT NULL, race TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (player, race));
   CREATE TABLE IF NOT EXISTS fondos (player TEXT NOT NULL, set_id TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (player, set_id));
 `);
 // columnas nuevas en bases que ya existen (Fly): se agregan una sola vez
@@ -187,6 +190,12 @@ function rankedPartida(season, pid, s, gano, kind = 'persona') {
 }
 // Puesto entre los Corona (por el ELO escondido de la temporada)
 export const coronaPuesto = (season, rating) => q.coronaPos.get(season, rating).n + 1;
+// Marco de retrato (premio por rango, S04 26/11): 'clasico' o el de un rango que alguna vez alcanzó (cualquier temporada)
+export function marcoValido(id, marco) {
+  const k = RK.RANGOS.indexOf(String(marco || '')); if (k < 0 || !db || !id) return 'clasico';
+  const m = db.prepare('SELECT MAX(rk_r) AS r FROM season_stats WHERE player = ?').get(id)?.r ?? 0;
+  return k <= m ? RK.RANGOS[k] : 'clasico';
+}
 // Rango actual de un jugador en esta temporada (si todavía no jugó: donde arrancaría) + puesto si es Corona
 export function rkActual(id) {
   if (!db || !id) return { ...RK.INICIAL };
@@ -351,7 +360,7 @@ const qr = !db ? null : {
     db.prepare("UPDATE matches SET b = 'borrado' WHERE b = ?"), db.prepare('DELETE FROM daily WHERE player = ?'),
     db.prepare('DELETE FROM saves WHERE player = ?'), db.prepare('DELETE FROM tokens WHERE player = ?'), db.prepare('DELETE FROM link_codes WHERE player = ?'),
     db.prepare('DELETE FROM accounts WHERE player = ?'), db.prepare('DELETE FROM ghosts WHERE player = ?'), db.prepare('DELETE FROM ghost_log WHERE owner = ?'),
-    db.prepare('DELETE FROM fondos WHERE player = ?'), db.prepare('DELETE FROM caidas WHERE player = ?'), db.prepare('DELETE FROM cpu_informe WHERE player = ?'), db.prepare('DELETE FROM hora_partidas WHERE player = ?'), db.prepare('DELETE FROM premios WHERE player = ?'), db.prepare('DELETE FROM players WHERE id = ?')],
+    db.prepare('DELETE FROM fondos WHERE player = ?'), db.prepare('DELETE FROM retratos_desbloq WHERE player = ?'), db.prepare('DELETE FROM victorias_raza WHERE player = ?'), db.prepare('DELETE FROM caidas WHERE player = ?'), db.prepare('DELETE FROM cpu_informe WHERE player = ?'), db.prepare('DELETE FROM hora_partidas WHERE player = ?'), db.prepare('DELETE FROM premios WHERE player = ?'), db.prepare('DELETE FROM players WHERE id = ?')],
   oldMatches: db.prepare('DELETE FROM matches WHERE ts < ?'),
   oldReports: db.prepare('DELETE FROM reports WHERE done = 1 AND ts < ?'),
   oldCodes: db.prepare('DELETE FROM link_codes WHERE expires < ?'),

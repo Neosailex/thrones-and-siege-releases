@@ -10,10 +10,12 @@ import * as GH from './fantasmas.mjs';
 import * as FD from './fondos.mjs';
 import * as HO from './hora.mjs';
 import * as CPU from './cpu.mjs';
+import * as RT from './retratos.mjs';
 
 // Estado público mínimo (las manos son secretas: cada jugador recibe su propia vista por mensaje).
 export const LobbyState = schema({ phase: t.string() }, 'LobbyState');
 
+const VS_MS = 3500; // (26/11) pantalla de VERSUS al empezar: se suma al tiempo de elegir el As (no demora la partida)
 const TURN_MS = 45000, PENDING_MS = 20000, SLEEVE_MS = 20000, RECONNECT_S = 40, EMOTES = 6;
 const CPU_RECONNECT_S = 30 * 60; // (18/11) mientras juega la CPU por él, puede volver hasta 30 min (o hasta que termine la partida) // SLEEVE_MS: tiempo para elegir el As al empezar
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE_LEN = 5, PRIV_WAIT_MS = 15 * 60000; // sala privada: código sin letras que se confunden (I/1, O/0); se cierra si nadie entra en 15 min
@@ -113,6 +115,8 @@ export class AsedioRoom extends Room {
     if (deckIssue) client.send('notice', { ...deckIssue, replaced: true }); // mazo que no vale: se juega con el equilibrado
     this.ips ??= {}; this.ips[client.sessionId] = client.auth?.ip || '?'; takeSeat(this.ips[client.sessionId]); // por sessionId: sigue igual tras reconectar
     this.seats.push({ sessionId: client.sessionId, pid: p.id, pub: p.pub || DB.pubOf(p.id), name, rating: p.rating, rk: this.priv ? null : DB.rkActual(p.id), connected: true, deck, race, sleeve, fondo: FD.paraPartida(p.id, o.fondo), // set de fondo (validado: solo si lo tiene)
+      marco: DB.marcoValido(p.id, o.marco), // marco de retrato (26/11): solo uno que ya ganó (rango máximo alcanzado)
+      retrato: RT.validar(p.id, o.retrato, race), // retrato (27/11): solo uno desbloqueado y de la raza con que juega; si no, el rey
       since: Date.now() - Math.max(0, Math.min(600e3, Number(o.waitedMs) || 0)), games: p.games || 0 }); // cuánto viene esperando (aunque haya cambiado de sala)
     if (this.seats.length === 1 && !this.priv) {
       this.setMetadata({ rating: p.rating, since: Date.now() }); // para el emparejamiento por nivel (/api/buscar)
@@ -128,7 +132,7 @@ export class AsedioRoom extends Room {
     if (this.priv || this.state.phase !== 'waiting' || this.seats.length !== 1) return;
     const me = this.seats[0], gh = (!bot && GH.pickGhost(me.pid, me.rating)) || GH.makeBot(me.rating, me.pid), kind = gh.owner ? 'fantasma' : 'bot';
     const level = kind === 'bot' ? (me.games < 10 || me.rating < 1000 ? 'facil' : Math.random() < 0.5 ? 'facil' : 'normal') : GH.aiLevel(gh.rating);
-    this.seats.push({ sessionId: null, ai: true, kind, owner: gh.owner, pid: null, pub: null, name: gh.name, rating: gh.rating, connected: true, deck: gh.deck, race: gh.race, sleeve: gh.sleeve, fondo: gh.fondo || 'a', rk: gh.owner ? DB.rkActual(gh.owner) : me.rk || null,
+    this.seats.push({ sessionId: null, ai: true, kind, owner: gh.owner, pid: null, pub: null, name: gh.name, rating: gh.rating, connected: true, deck: gh.deck, race: gh.race, sleeve: gh.sleeve, fondo: gh.fondo || 'a', retrato: `${RT.RAZAS.includes(gh.race) ? gh.race : 'humano'}_1`, rk: gh.owner ? DB.rkActual(gh.owner) : me.rk || null,
       level, blunder: kind === 'bot' ? GH.botTorpeza(me.pid) : 0 });
     this.aiSeat = 1; this.start();
   }
@@ -136,7 +140,7 @@ export class AsedioRoom extends Room {
   seatOf(client) { return this.seats.findIndex((s) => s.sessionId === client.sessionId); }
   clientOf(seat) { return this.clients.find((c) => c.sessionId === this.seats[seat]?.sessionId); }
   info(seat) { return { seat, pubs: this.seats.map((s) => s.pub), names: this.seats.map((s) => s.name), ratings: this.seats.map((s) => s.rating), rks: this.seats.map((s) => s.rk || null), races: this.seats.map((s) => s.race), priv: this.priv,
-    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
+    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), marcos: this.seats.map((s) => s.marco || 'clasico'), retratos: this.seats.map((s) => s.retrato || null), starter: this.starter ?? null, vsMs: VS_MS, botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
 
   start() {
     this.lock();
@@ -145,7 +149,8 @@ export class AsedioRoom extends Room {
     this.state.phase = 'playing';
     this.autoDispose = false;                       // (18/11) si se van los dos, la CPU termina igual la partida (la cierra finish)
     this.cpu = [false, false]; this.cpuTurns = [0, 0]; this.turnos = [0, 0];
-    this.g = E.newGame({ starter: Math.random() < 0.5 ? 0 : 1, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true }); // arranca en la fase de elegir el As
+    this.vsExtra = VS_MS; this.starter = Math.random() < 0.5 ? 0 : 1;
+    this.g = E.newGame({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true }); // arranca en la fase de elegir el As
     for (const [seat] of this.seats.entries()) this.clientOf(seat)?.send('start', this.info(seat));
     const pre = []; for (const [seat, x] of this.seats.entries()) if (x.sleeve != null) { const ev = E.chooseSleeve(this.g, seat, x.sleeve); if (ev) pre.push(ev); } // "Guardar mítica siempre": el As ya viene elegido desde el cliente
     this.sync(pre);
@@ -173,7 +178,7 @@ export class AsedioRoom extends Room {
 
   sync(events, only = null, keepTimer = false) {
     const g = this.g;
-    if (only == null && !keepTimer) this.deadline = g.winner != null ? 0 : Date.now() + (g.phase === 'sleeve' ? SLEEVE_MS : g.pending ? PENDING_MS : TURN_MS);
+    if (only == null && !keepTimer) this.deadline = g.winner != null ? 0 : Date.now() + (g.phase === 'sleeve' ? SLEEVE_MS + (this.vsExtra || 0) : g.pending ? PENDING_MS : TURN_MS);
     for (const [seat] of this.seats.entries()) {
       const c = this.clientOf(seat); if (!c || (only != null && seat !== only)) continue;
       const evs = E.eventsFor(events, seat).map((e) => (e.type === 'discard' && e.seat !== seat ? { ...e, cards: e.cards.map(() => 0) } : e)); // trampas ocultas: la del rival llega tapada
@@ -265,7 +270,13 @@ export class AsedioRoom extends Room {
     for (const [i, x] of this.seats.entries()) if (this.cpu?.[i] && !x.ai && x.pid) { // terminó sin él: informe para cuando vuelva
       const r = ratings?.[i]; CPU.informe({ pid: x.pid, rival: this.seats[1 - i]?.kind === 'fantasma' || this.seats[1 - i]?.kind === 'bot' ? '' : this.seats[1 - i]?.name, turnos: this.cpuTurns[i], total: this.turnos[i], gano: winner === i, delta: r ? r.after - r.before : null });
     }
-    this.broadcast('over', { winner, reason, ratings, ...(hora?.some(Boolean) ? { hora } : {}), ...(this.priv ? { score: this.score || [0, 0] } : {}) });
+    // (27/11) retrato 4 por raza: victorias online que dieron puntos de ranked (no amigo ni CPU; bot solo si sumó)
+    let retratos = null;
+    if (!this.priv && winner != null) try {
+      const w = this.seats[winner], rk = ratings?.[winner]?.rk;
+      if (w && !w.ai && w.pid && rk && !rk.noCuenta && rk.delta > 0) { const v = RT.victoria(w.pid, w.race); if (v) { retratos = [null, null]; retratos[winner] = { raza: w.race, victorias: v.n, meta: RT.VICT_META, nuevo: v.nuevo }; } }
+    } catch (e) { console.error('Retratos', e); }
+    this.broadcast('over', { winner, reason, ratings, ...(retratos ? { retratos } : {}), ...(hora?.some(Boolean) ? { hora } : {}), ...(this.priv ? { score: this.score || [0, 0] } : {}) });
     this.closeTimer = this.clock.setTimeout(() => this.disconnect(), this.priv && reason !== 'abandon' ? REMATCH_WAIT_MS : 30000);
   }
 
