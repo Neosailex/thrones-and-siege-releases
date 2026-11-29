@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.89.0 · 2026-11-29
+
+- Pantallas revisadas en 9 tamaños (raza, personalizar, fin de partida, idioma). Campaña: palacio nuevo con fachada y corte por etapa, torres de raza con su rey y muralla de salida. Escudo del castillo: velo de seda mágica del color de la raza. Celular acostado: registro debajo de los recursos.
+
 ## 0.88.1 · 2026-11-27
 
 - Campaña: ahora sí desbloquea los retratos al liberar una región y al vencer al Demonio (también si ya lo habías hecho antes).

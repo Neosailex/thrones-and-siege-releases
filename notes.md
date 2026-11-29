@@ -1,1 +1,1 @@
-Campaña: ahora sí desbloquea los retratos al liberar una región y al vencer al Demonio (también si ya lo habías hecho antes).
+Pantallas revisadas en 9 tamaños (raza, personalizar, fin de partida, idioma). Campaña: palacio nuevo con fachada y corte por etapa, torres de raza con su rey y muralla de salida. Escudo del castillo: velo de seda mágica del color de la raza. Celular acostado: registro debajo de los recursos.
