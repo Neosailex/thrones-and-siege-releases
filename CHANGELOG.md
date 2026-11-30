@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.89.1 · 2026-11-30
+
+- Sonido: vuelve en todos los aparatos (el silencio ya no se copia entre aparatos por la nube). Celular: descartar nunca tapa la mano, vista previa y botón de idioma acomodados. Base de las palabras clave de las cartas.
+
 ## 0.89.0 · 2026-11-29
 
 - Pantallas revisadas en 9 tamaños (raza, personalizar, fin de partida, idioma). Campaña: palacio nuevo con fachada y corte por etapa, torres de raza con su rey y muralla de salida. Escudo del castillo: velo de seda mágica del color de la raza. Celular acostado: registro debajo de los recursos.

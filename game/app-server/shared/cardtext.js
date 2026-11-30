@@ -10,6 +10,7 @@
 // cada idioma escribe la suya con las mismas marcas (formato en docs/idiomas/plan.md) y se la pasa a realOf con opt.tpl.
 import * as E from './engine.js';
 import { CARDS, NAMES } from './cards.js';
+import { SHORT, kwOfCard, renderKw } from './keywords.js';
 
 const COND_MAIN = { 188: ['o', 7], 121: ['o', 6], 157: ['o', 6], 158: ['s', 6], 159: ['o', 6], 160: ['s', 5], 161: ['s', 7], 162: ['o', 6], 173: ['s', 5], 174: ['o', 6], 178: ['o', 6] };
 // (Juan 25/10) de dónde sale cada número: base de la carta → + pasiva de tu raza → + efectos (Tambores). desgloseOf devuelve
@@ -87,12 +88,16 @@ export function realOf(V, SEATRACE, id, sleeve = false, opt = {}) { // opt.desgl
   const cm = COND_MAIN[id];
   // pasiva gnoma (máquinas de asedio): daño directo extra que el texto de la carta no menciona
   const extra = o[7] > 0 && !o0[7] && cm?.[1] !== 7 ? ` ${W.and} <b class="rv up" title="${W.gnome}">${o[7]} ${W.direct}</b>` : '';
-  if (cm) { const v = (cm[0] === 'o' ? o : s)[cm[1]], P = D && partes(D, cm[0] === 'o' ? 'op' : 's', cm[1]); return { c, tx: baseText(id, tpl) + `${extra} <b class="rv">(${W.now} ${P && P.partes.length ? desgloseTxt(D, cm[0] === 'o' ? 'op' : 's', cm[1], W) : v})</b>` }; }
-  const tx = tpl.replace(/\{(\w+)\}/g, (m, key) => {
+  // (S03 30/11) texto corto con palabras clave (keywords.js): SHORT[id] en castellano, o opt.shortTpl (el del idioma; sin él y en otro idioma, null = la UI muestra el largo)
+  // y la lista de palabras clave de la carta para el panel (kw). opt.kwLang = shared/i18n/<idioma>.js (nombres de las palabras clave).
+  const sTpl = opt.shortTpl ?? (!opt.lang || opt.lang === 'es' || opt.lang === 'es-419' ? SHORT[id] : null) ?? null, kw = kwOfCard(id);
+  const fill = (t) => t.replace(/\{(\w+)\}/g, (m, key) => {
     const v0 = baseOfMark(id, key); let v, lado, k;
     if (key === 'thief') { v = E.thiefCap(me); lado = 'op'; k = 1; } else { k = +key.slice(1); lado = key[0] === 'o' ? 'op' : 's'; v = (key[0] === 'o' ? o : s)[k]; }
     if (v === v0) return String(v0);
     return `<b class="rv ${v > v0 ? 'up' : 'dn'}" title="${W.base} ${v0}: ${W.bonus} ${v}">${conDesglose(lado, k, v0, v) || v}</b>`;
   });
-  return { c, tx: tx + extra };
+  if (cm) { const v = (cm[0] === 'o' ? o : s)[cm[1]], P = D && partes(D, cm[0] === 'o' ? 'op' : 's', cm[1]); const now = `${extra} <b class="rv">(${W.now} ${P && P.partes.length ? desgloseTxt(D, cm[0] === 'o' ? 'op' : 's', cm[1], W) : v})</b>` ; return { c, tx: baseText(id, tpl) + now, short: sTpl ? renderKw(baseText(id, sTpl), opt.kwLang) + now : null, kw }; }
+  const tx = fill(tpl);
+  return { c, tx: tx + extra, short: sTpl ? renderKw(fill(sTpl), opt.kwLang) + extra : null, kw };
 }

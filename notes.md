@@ -1,1 +1,1 @@
-Pantallas revisadas en 9 tamaños (raza, personalizar, fin de partida, idioma). Campaña: palacio nuevo con fachada y corte por etapa, torres de raza con su rey y muralla de salida. Escudo del castillo: velo de seda mágica del color de la raza. Celular acostado: registro debajo de los recursos.
+Sonido: vuelve en todos los aparatos (el silencio ya no se copia entre aparatos por la nube). Celular: descartar nunca tapa la mano, vista previa y botón de idioma acomodados. Base de las palabras clave de las cartas.
