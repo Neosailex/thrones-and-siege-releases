@@ -1,1 +1,1 @@
-Sonido: vuelve en todos los aparatos (el silencio ya no se copia entre aparatos por la nube). Celular: descartar nunca tapa la mano, vista previa y botón de idioma acomodados. Base de las palabras clave de las cartas.
+Escenario fijo: cada pantalla se arma en un lienzo y entra entera en cualquier celular, tablet o PC (iPhone Air, SE, Android). Cartas con textos cortos y palabras clave en 15 idiomas, con panel al ver la carta grande y glosario en el compendio. Dibujos para Ojo del vigía, Trueque y Golpe de sombra. Partida sin lluvia ni fogata.
