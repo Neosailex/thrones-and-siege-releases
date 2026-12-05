@@ -5,6 +5,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+// (S00 05/12) El nombre visible pasó de "Asedio" a "Thrones & Siege", pero la carpeta de datos sigue siendo la de siempre
+// (%APPDATA%/Asedio): ahí están el juego descargado, las partidas guardadas y los ajustes. Si cambiara, el jugador los perdería.
+try { app.setPath('userData', path.join(app.getPath('appData'), 'Asedio')); } catch {}
+
 // Protocolo propio app:// para servir los archivos del juego (permite fetch, audio y guardado local).
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }]);
 const { createUpdater } = require('./updater.cjs');

@@ -1,1 +1,1 @@
-Escenario fijo: cada pantalla se arma en un lienzo y entra entera en cualquier celular, tablet o PC (iPhone Air, SE, Android). Cartas con textos cortos y palabras clave en 15 idiomas, con panel al ver la carta grande y glosario en el compendio. Dibujos para Ojo del vigía, Trueque y Golpe de sombra. Partida sin lluvia ni fogata.
+La app de PC se llama Thrones & Siege (instalador nuevo; tus datos quedan donde estaban). Sin créditos de Argentum Online. Textos que faltaban traducidos en los 14 idiomas.

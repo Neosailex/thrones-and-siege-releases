@@ -1,7 +1,7 @@
 {
   "name": "asedio",
-  "productName": "Asedio",
-  "version": "0.90.0",
+  "productName": "Thrones & Siege",
+  "version": "0.90.1",
   "description": "Thrones & Siege - juego de cartas y castillos",
   "author": "Juan Pablo Miguez",
   "main": "main.cjs",
@@ -13,8 +13,8 @@
   },
   "build": {
     "appId": "ar.asedio.game",
-    "productName": "Asedio",
-    "copyright": "Código © Juan Pablo Miguez. Gráficos y sonidos: Argentum Online 20 © Noland Studios (CC BY-NC-ND 4.0)",
+    "productName": "Thrones & Siege",
+    "copyright": "© Juan Pablo Miguez. Thrones & Siege: código, arte, música y sonidos propios.",
     "directories": {
       "output": "release",
       "buildResources": "build"
