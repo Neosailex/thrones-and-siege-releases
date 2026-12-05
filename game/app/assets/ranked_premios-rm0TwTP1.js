@@ -1,1 +1,0 @@
-import{g as e}from"./main-DN966mW0.js";export{e as iniciarPremios};

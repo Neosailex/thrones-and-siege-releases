@@ -315,7 +315,8 @@ export const RULES = {
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], o = g.players[1 - me], n = packCount(p, r.hp); if (n > 0) { E.campHit(g, o, 0, n * r.bite, info.fx); info.fx.push('rule:pack:' + n); }
       p.rs.pk = (p.rs.pk || 0) + 1; if (p.rs.pk % r.every === 0 && n < r.max) { packSet(p, 'Huargos', r.hp, n + 1); info.fx.push('rule:packAdd'); } },
     intent: (g, me, r) => { const p = g.players[me], n = packCount(p, r.hp), add = ((p.rs.pk || 0) + 1) % r.every === 0 && n < r.max; const a = n ? I('packBite', { n, d: n * r.bite }, (v) => `Sus ${v.n} huargo${v.n > 1 ? 's' : ''} te muerden ${v.d} directo`) : '', b = add ? I('packAdd', {}, 'llega otro huargo') : ''; return a || b ? [a, b].filter(Boolean).join(I('and', {}, ' y ')) : null; } },
-  // Tambor de Guerra: cuenta `count`-…-1 y descarga un golpe enorme (`dmg`, primero al muro); después vuelve a contar
+  // Tambor de Guerra: cuenta `count`-…-1 y descarga un golpe enorme (`dmg`, primero al muro); después vuelve a contar.
+  // Con `pct`, makeBattle (fitRule) baja `dmg` a ese porcentaje de tu vida máxima si es menor (Juan 05/12: 14 o el 40 %)
   drum: { text: (r) => `Tambor de guerra: cuenta ${Array.from({ length: r.count }, (_, i) => r.count - i).join('-')} y descarga un golpe de ${r.dmg}; después vuelve a contar`,
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.rs.drum = (p.rs.drum ?? r.count) - 1; if (p.rs.drum > 0) { info.fx.push('rule:drum:' + p.rs.drum); return; } p.rs.drum = r.count; E.campHit(g, g.players[1 - me], r.dmg, 0, info.fx); info.fx.push('rule:drumHit'); },
     intent: (g, me, r) => { const k = (g.players[me].rs.drum ?? r.count) - 1; return k > 0 ? I('drum', { k, dmg: r.dmg }, (v) => `Tambor: ${v.k}… (golpe de ${v.dmg} en ${v.k} turno${v.k > 1 ? 's' : ''})`) : I('drumHit', { dmg: r.dmg }, '¡TAMBOR! Golpe de {dmg}'); } },
@@ -704,7 +705,7 @@ export const HERALDOS = {
     HER({ id: 'bestias', name: 'El Señor de las Bestias', race: 'orco', desc: 'Invoca huargos que te muerden cada turno y se acumulan: matalos antes', res: U(1, 2, 1, 4, 8, 4, 10, 44),
       deck: deckOf({ 117: 3, 112: 2, 145: 2, 6: 2, 2: 2, 119: 2 }), rules: [{ k: 'pack', every: 2, max: 4, hp: 6, bite: 2, start: 1 }], marca: { rules: [{ k: 'pack', every: 4, max: 2, hp: 5, bite: 1, start: 0 }] } }),
     HER({ id: 'tambor', name: 'El Tambor de Guerra', race: 'orco', desc: 'Anuncia un golpe enorme con cuenta 3-2-1: preparate el muro', res: U(2, 3, 1, 6, 10, 4, 12, 44),
-      deck: deckOf({ 119: 2, 36: 1, 112: 3, 145: 2, 6: 2, 8: 1 }), rules: [{ k: 'drum', count: 3, dmg: 14 }], marca: { rules: [{ k: 'drum', count: 4, dmg: 8 }] } }),
+      deck: deckOf({ 119: 2, 36: 1, 112: 3, 145: 2, 6: 2, 8: 1 }), rules: [{ k: 'drum', count: 3, dmg: 14, pct: 0.4 }], marca: { rules: [{ k: 'drum', count: 4, dmg: 8 }] } }),
   ],
   elfo: [
     HER({ id: 'cazadora', name: 'La Cazadora Pálida', race: 'elfo', plays: 1, desc: 'Flechas que ignoran tu muro, cada vez más; tiene poca vida', res: U(1, 2, 2, 4, 8, 6, 0, 52), capWall: 5,
@@ -783,17 +784,21 @@ const shortRes = (e) => { const m = FIGHT_LEN.hp[e.tier] ?? 1; if (m === 1 || !e
    enemy.sellos = n (0-6)                         El Demonio despierta: castillo y muro ×(1 + SEAL.hp·n) y +SEAL.atk·n de daño a cada carta suya que haga
                                                   daño. En la Grieta NO se suman (ya tiene su corrupción): lo controla el cliente mandando sellos: 0.
    (S03 17/11, crítica StS 3 §4) enemy.surrender = 0.40 (lo manda el cliente). Si el jugador la rechaza: declineSurrender(g) → el enemigo se
-                                                  enfurece: +SURR_RAGE de daño a cada carta suya que haga daño el resto de la pelea (como los sellos,
+                                                  enfurece: recupera SURR_HEAL de su castillo inicial (g.surrender.cura) y +SURR_RAGE de daño a cada carta suya que haga daño el resto de la pelea (como los sellos,
                                                   vía atkPlus); g.surrender.declined = true y g.players[1].surrRage = SURR_RAGE (la vista lo trae en op.surrRage).
                                                   Si no se llama a ninguna de las dos, no pasa nada (el cliente siempre llama a una). */
+// (Juan 05/12) reglas que se ajustan a tu vida máxima al empezar la pelea (así el texto ya muestra el número real):
+// Tambor de Guerra: su golpe es el menor entre `dmg` y `pct` de tu vida máxima (con 30 de vida, 12 en vez de 14)
+const fitRule = (r, player) => { if (r.k === 'drum' && r.pct) { const mx = player.maxCastle ?? player.res?.castle ?? 0; if (mx > 0) return { ...r, dmg: Math.max(1, Math.min(r.dmg, Math.round(r.pct * mx))) }; } return r; };
 export const SURRENDER_OK = (e) => !!e && !e.king && !e.heraldo && !e.mob;
 export const SEAL = { hp: 0.10, atk: 2 };   // (S03 17/11, crítica StS 3 §4: antes 0.08 / 1)
-export const SURR_RAGE = 3;
+export const SURR_RAGE = 6, SURR_HEAL = 0.5;   // (Juan 05/12, crítica StS 4 §4.3: rechazar costaba 1,7 de vida y se ganaba siempre; antes +3 y sin curar)
 const sealRes = (r0, n) => { if (!n || !r0) return r0; const m = 1 + SEAL.hp * n, r = { ...r0 }; if (r.castle < 900) r.castle = Math.round(r.castle * m); if (r.wall) r.wall = Math.round(r.wall * m); return r; };
 export function acceptSurrender(g) { if (!g?.surrender || g.surrender.declined || g.winner != null) return false; g.winner = 0; g.surrendered = true; g.surrender.accepted = true; return true; }
-export function declineSurrender(g) { const s = g?.surrender; if (!s || s.accepted || s.declined || g.winner != null) return false; const O = g.players[1]; s.declined = true; O.surrRage = SURR_RAGE; O.atkPlus = (O.atkPlus || 0) + SURR_RAGE; return true; }
+export function declineSurrender(g) { const s = g?.surrender; if (!s || s.accepted || s.declined || g.winner != null) return false; const O = g.players[1]; s.declined = true; O.surrRage = SURR_RAGE; O.atkPlus = (O.atkPlus || 0) + SURR_RAGE; s.cura = surrHeal(O); O.castle += s.cura; return true; }
+export const surrHeal = (O) => Math.round((O.castle0 || O.castle) * SURR_HEAL);   // se levanta con la mitad de su vida inicial
 export function makeBattle(player, enemy, { starter = 0, rnd = Math.random } = {}) {
-  const pr = player.rules || [], er = enemy.rules || [];
+  const pr = player.rules || [], er = (enemy.rules || []).map((r) => fitRule(r, player));
   const seals = Math.max(0, Math.min(6, enemy.sellos | 0)), canSurr = enemy.surrender > 0 && SURRENDER_OK(enemy);
   const erH = canSurr ? er.concat([{ k: 'surrender', at: enemy.surrender }]) : er; // la rendición no se muestra como regla del enemigo
   const sum = (k) => pr.reduce((a, r) => a + (RULES[r.k]?.[k] || 0), 0); // equipo que cambia jugadas/mano (Corona de guerra, Ojo del vigía)

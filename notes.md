@@ -1,1 +1,1 @@
-La app de PC se llama Thrones & Siege (instalador nuevo; tus datos quedan donde estaban). Sin créditos de Argentum Online. Textos que faltaban traducidos en los 14 idiomas.
+Campaña: ajustes de la crítica 4 (camino a la Grieta con 3 sellos, Reyes más fuertes, rechazar la rendición cuesta, refuerzo y veteranos ajustados, tope al golpe del Tambor de Guerra), raza a la vista al partir, crónica del final corregida e íconos pintados. Ranked: sin escudo fantasma al cambiar de rango.
