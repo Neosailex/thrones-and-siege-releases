@@ -1,0 +1,37 @@
+{
+ "rey": "gorrak",
+ "w": 305,
+ "h": 384,
+ "poses": [
+  "neutro",
+  "saludo",
+  "risa",
+  "enojo",
+  "llanto",
+  "respeto",
+  "burla",
+  "risa2"
+ ],
+ "joints": {
+  "base": [
+   163,
+   359
+  ],
+  "cuello": [
+   163,
+   245
+  ],
+  "corona": [
+   163,
+   11
+  ],
+  "hombroI": [
+   50,
+   262
+  ],
+  "hombroD": [
+   275,
+   262
+  ]
+ }
+}

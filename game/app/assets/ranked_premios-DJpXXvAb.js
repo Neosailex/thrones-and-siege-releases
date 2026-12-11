@@ -1,0 +1,1 @@
+import{g as e}from"./main-BNwJDk9b.js";export{e as iniciarPremios};

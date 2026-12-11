@@ -80,7 +80,7 @@ export const KEYWORDS = {
     long: 'De mano: en cada pelea arranca siempre en tu mano inicial.' },
   maldicion: { name: 'Maldición', ico: 'maldicion', camp: true,
     short: 'Carta mala que te mete el enemigo o un evento; ocupa lugar en tu mano.',
-    long: 'Maldición: carta mala que entra a tu mazo por un enemigo o un evento. No te sirve y ocupa lugar en la mano; algunas castigan si la tenés o la descartás. Se sacan en la aldea o con cartas que limpian.' },
+    long: 'Maldición: carta mala que entra a tu mazo por un enemigo o un evento. No te sirve y ocupa lugar en la mano; algunas castigan si la tenés o la descartás. Se sacan en tu castillo o con cartas que limpian.' },
   veneno: { name: 'Veneno', ico: 'veneno', camp: true,
     short: 'Al empezar su turno el rival pierde vida igual al veneno, y el veneno baja 1.',
     long: 'Veneno (drow de campaña): el rival acumula veneno; al empezar su turno pierde esa cantidad de vida y el veneno baja 1. "Veneno 5" le suma 5.' },

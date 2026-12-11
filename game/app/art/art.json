@@ -121,8 +121,8 @@
  },
  "gnomo_techo": {
   "file": "art/gnomo_techo.png",
-  "w": 256,
-  "h": 416
+  "w": 420,
+  "h": 446
  },
  "gnomo_muro_top": {
   "file": "art/gnomo_muro_top.png",
@@ -151,8 +151,8 @@
  },
  "orco_techo": {
   "file": "art/orco_techo.png",
-  "w": 256,
-  "h": 351
+  "w": 408,
+  "h": 282
  },
  "orco_muro_top": {
   "file": "art/orco_muro_top.png",
@@ -273,5 +273,35 @@
   "file": "art/fogata_llama.png",
   "w": 100,
   "h": 72
+ },
+ "baranda_humano": {
+  "file": "art/baranda_humano.webp",
+  "w": 256,
+  "h": 58
+ },
+ "baranda_enano": {
+  "file": "art/baranda_enano.webp",
+  "w": 256,
+  "h": 48
+ },
+ "baranda_elfo": {
+  "file": "art/baranda_elfo.webp",
+  "w": 256,
+  "h": 58
+ },
+ "baranda_drow": {
+  "file": "art/baranda_drow.webp",
+  "w": 256,
+  "h": 52
+ },
+ "baranda_gnomo": {
+  "file": "art/baranda_gnomo.webp",
+  "w": 256,
+  "h": 50
+ },
+ "baranda_orco": {
+  "file": "art/baranda_orco.webp",
+  "w": 256,
+  "h": 68
  }
 }

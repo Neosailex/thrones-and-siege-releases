@@ -16,7 +16,7 @@ import * as RT from './retratos.mjs';
 export const LobbyState = schema({ phase: t.string() }, 'LobbyState');
 
 const VS_MS = 3500; // (26/11) pantalla de VERSUS al empezar: se suma al tiempo de elegir el As (no demora la partida)
-const TURN_MS = 45000, PENDING_MS = 20000, SLEEVE_MS = 20000, RECONNECT_S = 40, EMOTES = 6;
+const TURN_MS = 45000, PENDING_MS = 20000, SLEEVE_MS = 20000, RECONNECT_S = 40, EMOTES = 8;
 const CPU_RECONNECT_S = 30 * 60; // (18/11) mientras juega la CPU por él, puede volver hasta 30 min (o hasta que termine la partida) // SLEEVE_MS: tiempo para elegir el As al empezar
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE_LEN = 5, PRIV_WAIT_MS = 15 * 60000; // sala privada: código sin letras que se confunden (I/1, O/0); se cierra si nadie entra en 15 min
 const newCode = () => Array.from({ length: CODE_LEN }, () => CODE_ABC[Math.floor(Math.random() * CODE_ABC.length)]).join('');
@@ -98,10 +98,12 @@ export class AsedioRoom extends Room {
     this.onMessage('cpu', (c) => { if (this.seatOf(c) === 0) this.addAi(false); }); // "Jugar contra un fantasma" (a los 25 s)
     this.onMessage('emote', (c, m) => {
       const seat = this.seatOf(c), s = this.seats[seat]; if (!s) return;
-      const i = Number(m?.i); if (!(i >= 0 && i < EMOTES)) return;
+      const i = Number(m?.i); if (!Number.isInteger(i) || !(i >= 0 && i < EMOTES)) return;
       if (Date.now() - (s.lastEmote || 0) < 2500) return; // anti spam
       s.lastEmote = Date.now();
-      this.broadcast('emote', { seat, i });
+      // (S04 09/12) 8 emotes (caritas de los reyes): 6 risa y 7 burla son nuevos; a los clientes viejos (que conocen 0-5)
+      // les llega en i uno de los suyos y el id nuevo va en e
+      this.broadcast('emote', { seat, i: i < 6 ? i : 2, e: i });
     });
   }
 

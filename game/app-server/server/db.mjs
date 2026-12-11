@@ -386,6 +386,7 @@ export function report({ pid, ptoken, target, reason, note }) {
 export function deletePlayer(id) {
   if (!db) return;
   db.exec('BEGIN'); try { qr.del.forEach((st, i) => (i === 2 ? st.run(id, id) : st.run(id))); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+  try { db.prepare('DELETE FROM estad WHERE jug = ?').run(id); } catch {}   // (S08 11/12) estadísticas de juego (estadisticas.mjs)
 }
 // Para revisar (con la clave ADMIN_KEY): reportes pendientes agrupados por jugador
 export const pendingReports = () => (db ? qr.pending.all() : []);

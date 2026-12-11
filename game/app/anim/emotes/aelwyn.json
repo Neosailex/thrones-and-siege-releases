@@ -1,0 +1,37 @@
+{
+ "rey": "aelwyn",
+ "w": 312,
+ "h": 384,
+ "poses": [
+  "neutro",
+  "saludo",
+  "risa",
+  "enojo",
+  "llanto",
+  "respeto",
+  "burla",
+  "risa2"
+ ],
+ "joints": {
+  "base": [
+   135,
+   363
+  ],
+  "cuello": [
+   135,
+   210
+  ],
+  "corona": [
+   135,
+   12
+  ],
+  "hombroI": [
+   40,
+   270
+  ],
+  "hombroD": [
+   255,
+   262
+  ]
+ }
+}

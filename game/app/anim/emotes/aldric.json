@@ -1,0 +1,37 @@
+{
+ "rey": "aldric",
+ "w": 314,
+ "h": 384,
+ "poses": [
+  "neutro",
+  "saludo",
+  "risa",
+  "enojo",
+  "llanto",
+  "respeto",
+  "burla",
+  "risa2"
+ ],
+ "joints": {
+  "base": [
+   148,
+   367
+  ],
+  "cuello": [
+   148,
+   224
+  ],
+  "corona": [
+   148,
+   20
+  ],
+  "hombroI": [
+   46,
+   280
+  ],
+  "hombroD": [
+   256,
+   280
+  ]
+ }
+}

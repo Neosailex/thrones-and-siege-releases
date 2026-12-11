@@ -19,6 +19,7 @@ import * as NUBE from './nube.mjs';
 import * as CUENTA from './cuenta.mjs';
 import * as GH from './fantasmas.mjs';
 import * as EQ from './equipos.mjs';
+import * as ES from './estadisticas.mjs';
 import { apiCodes } from './codigos.mjs';
 
 // Último instalador de Windows (Releases del repo público). Se consulta a GitHub como mucho 1 vez cada 15 min;
@@ -55,6 +56,7 @@ const serve = (dir) => express.static(dir, { lastModified: false, setHeaders: ca
 app.use(['/api', '/stats'], (q, r, next) => { r.setHeader('Access-Control-Allow-Origin', '*'); if (q.method === 'OPTIONS') { r.setHeader('Access-Control-Allow-Methods', 'GET, POST'); r.setHeader('Access-Control-Allow-Headers', 'content-type'); return r.sendStatus(204); } next(); });
 app.use('/api', apiCodes); // errores con código para cada idioma ({ error, err }) — codigos.mjs
 app.use('/api/nube', express.json({ limit: '600kb' })); // progreso en la nube: el guardado completo puede pesar
+app.use('/api/estad', express.json({ limit: '64kb' })); // (S08 11/12) estadísticas: hasta 40 partidas juntas
 app.use('/api', express.json({ limit: '4kb' }));
 app.get('/', (q, r, next) => { if (q.query.server || process.env.NO_LANDING) return next(); r.setHeader('Cache-Control', 'no-cache'); r.sendFile(LANDING, (e) => e && next()); });
 app.get('/ranking', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'ranking.html')); }); // ranking y perfiles en la web (?p=<id público>)
@@ -90,6 +92,7 @@ app.post('/api/cuenta/navegador/google', async (q, r) => ctaAns(r, await CUENTA.
 app.post('/api/cuenta/navegador/estado', (q, r) => ctaAns(r, CUENTA.sesionEstado(q.body || {})));
 app.post('/api/cuenta/desconectar', (q, r) => ctaAns(r, CUENTA.desconectar(q.body || {})));
 app.post('/api/cuenta/borrar', (q, r) => ctaAns(r, CUENTA.borrar(q.body || {})));
+app.get('/privacidad', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'privacidad.html')); }); // política de privacidad pública (la pide Google para "Entrar con Google")
 app.get('/cuenta', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'cuenta.html')); }); // entrar con Google desde la app
 // desafío diario de campaña (S08, 25/10; API en docs/sesiones/S08 "Desafío diario")
 const answer = (r, x) => r.status(x.ok || !x.error ? 200 : x.error === 'ya jugaste' ? 409 : x.error === 'identidad' ? 401 : 400).json(x);
@@ -107,6 +110,10 @@ app.get('/api/admin/reports', (q, r) => (adminOk(q.query.key) ? r.json(DB.pendin
 app.post('/api/admin/action', (q, r) => (adminOk(q.body?.key) ? r.json(DB.adminAction(q.body.target, q.body.action)) : r.sendStatus(403)));
 // (S02 22/11) equipos con problemas (imágenes que no cargan, menos de 20 FPS): reporte corto sin datos personales (equipos.mjs)
 app.post('/api/equipo', (q, r) => { const x = EQ.guardar(q.body || {}, q.headers['user-agent']); r.status(x.ok ? 200 : 400).json(x); });
+// (S08 11/12) estadísticas de juego: resumen de cada partida (estadisticas.mjs); se apagan en Ajustes. Página para Juan con ADMIN_KEY
+app.post('/api/estad', (q, r) => { const x = ES.guardar(q.body || {}); r.status(x.ok ? 200 : 400).json(x); });
+app.get('/api/admin/estadisticas', (q, r) => (adminOk(q.query.key) ? r.json(ES.resumen(q.query.dias)) : r.sendStatus(403)));
+app.get('/estadisticas', (q, r) => { if (!adminOk(q.query.key)) return r.sendStatus(403); r.setHeader('Cache-Control', 'no-store'); r.type('html').send(ES.pagina(ES.resumen(q.query.dias), q.query.key)); });
 app.get('/api/admin/equipos', (q, r) => (adminOk(q.query.key) ? r.json(EQ.listar(q.query.limit)) : r.sendStatus(403)));
 app.get('/equipos', (q, r) => { if (!adminOk(q.query.key)) return r.sendStatus(403); r.setHeader('Cache-Control', 'no-store'); r.type('html').send(EQ.pagina(EQ.listar(q.query.limit))); });
 app.get('/api/profile/:id', (q, r) => { const p = DB.profile(q.params.id); p ? r.json(p) : r.status(q.query.soft ? 200 : 404).json({ error: 'sin partidas' }); }); // soft: sin 404 en la consola del cliente

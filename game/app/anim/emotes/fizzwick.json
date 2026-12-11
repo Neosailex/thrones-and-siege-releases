@@ -1,0 +1,37 @@
+{
+ "rey": "fizzwick",
+ "w": 287,
+ "h": 384,
+ "poses": [
+  "neutro",
+  "saludo",
+  "risa",
+  "enojo",
+  "llanto",
+  "respeto",
+  "burla",
+  "risa2"
+ ],
+ "joints": {
+  "base": [
+   143,
+   363
+  ],
+  "cuello": [
+   143,
+   228
+  ],
+  "corona": [
+   143,
+   12
+  ],
+  "hombroI": [
+   45,
+   265
+  ],
+  "hombroD": [
+   240,
+   265
+  ]
+ }
+}

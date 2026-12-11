@@ -134,14 +134,14 @@ export const RULES = {
   firstShield: { text: () => 'El primer ataque rival de la pelea falla', onBattleStart(g, me) { g.players[me].noDamage = true; } },
   /* ---- equipo que rompe reglas (cartas.md §5, Juan 25/10) ---- */
   wallGloves: { name: 'Guantes de albañil', rar: 'comun', text: () => 'Cada vez que jugás una carta que te sube el muro, daño 2', onBattleStart(g, me) { g.players[me].wallGloves = true; } },
-  goldBag: { name: 'Bolsa agujereada', rar: 'comun', goldMul: 1.3, villageMul: 0.9, text: () => '+30 % de oro, pero 10 % menos de recursos de aldea' },
+  goldBag: { name: 'Bolsa agujereada', rar: 'comun', goldMul: 1.3, villageMul: 0.9, text: () => '+30 % de oro, pero 10 % menos de recursos para tu castillo' },
   warHorn: { name: 'Cuerno de batalla', rar: 'comun', text: () => 'La primera carta de cada pelea cuesta 0', onBattleStart(g, me) { g.players[me].firstFree = true; } },
   leafTalisman: { name: 'Talismán de hoja', rar: 'comun', text: () => 'La primera Rápida de cada turno es gratis', onBattleStart(g, me) { g.players[me].rapidFree = true; } },
   eternalGear: { name: 'Engranaje eterno', rar: 'raro', race: 'gnomo', keepWorks: true, text: () => 'Tus Obras empiezan cada pelea ya construidas si la pelea anterior terminó con ellas' },
   bloodCup: { name: 'Copa de sangre', rar: 'raro', race: 'orco', text: () => 'Cada vez que perdés castillo por una carta tuya, armas +2', onBattleStart(g, me) { g.players[me].bloodCup = true; } },
   forestMantle: { name: 'Manto del bosque', rar: 'raro', race: 'elfo', text: () => 'Cambiar cartas no tiene límite, pero desde el 4.º cambio del turno cada uno cuesta 1 cristal', onBattleStart(g, me) { g.players[me].mantle = true; } },
   poisonVial: { name: 'Frasco de veneno', rar: 'raro', race: 'drow', text: () => 'Los estados que le metés al rival duran un turno más', onBattleStart(g, me) { g.players[me].poisonVial = true; } },
-  treasurerBag: { name: 'Bolsa del tesorero', rar: 'raro', race: 'humano', keepGoldOnDeath: 0.5, text: () => 'Si morís, el 50 % del oro de la run vuelve a la aldea como Oro' },
+  treasurerBag: { name: 'Bolsa del tesorero', rar: 'raro', race: 'humano', keepGoldOnDeath: 0.5, text: () => 'Si morís, el 50 % del oro de la run vuelve a tu castillo como Oro' },
   runicAnvil: { name: 'Yunque rúnico', rar: 'raro', race: 'enano', noWallCap: true, text: () => 'El muro que te llevás entre peleas no tiene tope' },
   warCrown: { name: 'Corona de guerra', rar: 'jefe', plays: 1, hand: -1, text: () => '+1 jugada por turno, pero tu mano es 1 menos' },
   stolenThrone: { name: 'Trono robado', rar: 'jefe', text: () => 'Tu rey actúa cada 3 turnos, pero arranca desmayado 2 turnos en cada pelea', onBattleStart(g, me) { const p = g.players[me]; p.kingPeriod = 3; p.kingStun = Math.max(p.kingStun || 0, 2); } },
@@ -576,7 +576,8 @@ ENEMIES.orco = {
     bug({ name: 'Tótem de guerra', tier: 2, kind: 'campamento', atk: 0, res: U(1, 2, 1, 0, 6, 0, 5, 40), capWall: 10, minion: TOTEM, pattern: [343], rules: [{ k: 'minion', ...TOTEM }] }),
   ],
   t3: [
-    { name: 'Campeón de la arena', tier: 3, kind: 'castillo', race: null, king: false, ai: 'normal', hand: 3, plays: 2, res: U(1, 3, 1, 6, 12, 4, 15, 50),
+    // (Juan 07/12, crítica StS 5 §4.7) castillo 50 → 43 (−14 %): cortaba el 35 % de las runs que lo cruzaban, más que cualquier Heraldo
+    { name: 'Campeón de la arena', tier: 3, kind: 'castillo', race: null, king: false, ai: 'normal', hand: 3, plays: 2, res: U(1, 3, 1, 6, 12, 4, 15, 43),
       deck: deckOf({ 198: 2, 8: 3, 6: 3, 2: 3, 36: 2, 34: 1 }), rules: [{ k: 'execute' }] },
     bug({ name: 'Bruto', tier: 3, kind: 'campamento', atk: 0, res: U(1, 1, 1, 0, 0, 0, 0, 45), capWall: 0, pattern: [313, 314, 314, 315], rules: [{ k: 'buildRage', amount: 3 }] }),
   ],
@@ -656,7 +657,8 @@ ENEMIES.drow = {
       deck: deckOf({ 196: 4, 197: 3, 2: 2, 6: 2, 36: 2 }), minion: ANTORCHAS, rules: [{ k: 'minion', ...ANTORCHAS }, { k: 'curseEvery', every: 5, ids: [192, 194, 193] }] },
   ],
   t3: [
-    bug({ name: 'Némesis', tier: 3, kind: 'bestia', atk: 2, res: U(1, 1, 1, 0, 0, 0, 0, 55), capWall: 0, pattern: [380, 381], rules: [{ k: 'intangibleEvery', id: 380 }] }),
+    // (Juan 07/12, crítica StS 5 §4.7) vida 55 → 48 (−13 %): pierde el 34 %
+    bug({ name: 'Némesis', tier: 3, kind: 'bestia', atk: 2, res: U(1, 1, 1, 0, 0, 0, 0, 48), capWall: 0, pattern: [380, 381], rules: [{ k: 'intangibleEvery', id: 380 }] }),
     bug({ name: 'Domadora', tier: 3, kind: 'campamento', atk: 1, res: U(1, 1, 1, 0, 0, 0, 5, 55), capWall: 10, pattern: [382, 383, 383, 383], rules: [{ k: 'daggers', id: 382, hp: 14, turns: 3, dmg: 24 }] }),
   ],
   lor: { name: 'Lor Zhar, el Maldito', tier: 4, kind: 'castillo', race: 'drow', king: false, ai: 'normal', hand: 3, plays: 1.5, atk: 1, res: U(1, 2, 2, 6, 6, 8, 10, 46), /* (S03 09/11) 55 → 62: con las T2 más blandas, el Lor tiene que ser el escalón */
@@ -701,7 +703,7 @@ export const HERALDOS = {
   ],
   orco: [
     HER({ id: 'carnicero', name: 'El Carnicero', race: 'orco', desc: 'Se cura con lo que te pega; tus golpes chicos (menos de 6) lo enfurecen', res: U(1, 3, 1, 4, 10, 2, 5, 52),
-      deck: deckOf({ 114: 3, 147: 1, 145: 3, 112: 2, 8: 2, 6: 2 }), rules: [{ k: 'butcher', heal: 0.35, small: 6, rage: 2 }], marca: { rules: [{ k: 'butcher', heal: 0.1 }] } }),
+      deck: deckOf({ 114: 3, 147: 1, 145: 3, 112: 2, 8: 2, 6: 2 }), rules: [{ k: 'butcher', heal: 0.25, small: 6, rage: 1 }] /* (Juan 07/12) cura 35 → 25 % y enfurece +1 (era +2): con 3 sellos le ganaba el 45-50 % de las peleas a humano, elfo, drow y enano */, marca: { rules: [{ k: 'butcher', heal: 0.1 }] } }),
     HER({ id: 'bestias', name: 'El Señor de las Bestias', race: 'orco', desc: 'Invoca huargos que te muerden cada turno y se acumulan: matalos antes', res: U(1, 2, 1, 4, 8, 4, 10, 44),
       deck: deckOf({ 117: 3, 112: 2, 145: 2, 6: 2, 2: 2, 119: 2 }), rules: [{ k: 'pack', every: 2, max: 4, hp: 6, bite: 2, start: 1 }], marca: { rules: [{ k: 'pack', every: 4, max: 2, hp: 5, bite: 1, start: 0 }] } }),
     HER({ id: 'tambor', name: 'El Tambor de Guerra', race: 'orco', desc: 'Anuncia un golpe enorme con cuenta 3-2-1: preparate el muro', res: U(2, 3, 1, 6, 10, 4, 12, 44),

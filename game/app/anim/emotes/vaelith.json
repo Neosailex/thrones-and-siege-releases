@@ -1,0 +1,37 @@
+{
+ "rey": "vaelith",
+ "w": 300,
+ "h": 384,
+ "poses": [
+  "neutro",
+  "saludo",
+  "risa",
+  "enojo",
+  "llanto",
+  "respeto",
+  "burla",
+  "risa2"
+ ],
+ "joints": {
+  "base": [
+   144,
+   362
+  ],
+  "cuello": [
+   144,
+   240
+  ],
+  "corona": [
+   144,
+   14
+  ],
+  "hombroI": [
+   43,
+   285
+  ],
+  "hombroD": [
+   253,
+   285
+  ]
+ }
+}

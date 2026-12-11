@@ -1,0 +1,37 @@
+{
+ "rey": "thorgrim",
+ "w": 321,
+ "h": 384,
+ "poses": [
+  "neutro",
+  "saludo",
+  "risa",
+  "enojo",
+  "llanto",
+  "respeto",
+  "burla",
+  "risa2"
+ ],
+ "joints": {
+  "base": [
+   150,
+   364
+  ],
+  "cuello": [
+   150,
+   205
+  ],
+  "corona": [
+   150,
+   14
+  ],
+  "hombroI": [
+   50,
+   240
+  ],
+  "hombroD": [
+   255,
+   240
+  ]
+ }
+}
