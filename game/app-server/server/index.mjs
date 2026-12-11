@@ -20,6 +20,7 @@ import * as CUENTA from './cuenta.mjs';
 import * as GH from './fantasmas.mjs';
 import * as EQ from './equipos.mjs';
 import * as ES from './estadisticas.mjs';
+import { dominio } from './dominio.mjs';
 import { apiCodes } from './codigos.mjs';
 
 // Último instalador de Windows (Releases del repo público). Se consulta a GitHub como mucho 1 vez cada 15 min;
@@ -52,6 +53,7 @@ const cacheHeaders = (r, file, st) => {
   else { r.setHeader('Cache-Control', 'no-cache'); r.setHeader('ETag', contentTag(file, st)); }
 };
 const serve = (dir) => express.static(dir, { lastModified: false, setHeaders: cacheHeaders });
+const DOM = dominio(app, ENG); // (S08 11/12) las páginas van a https://thronesandsiege.com cuando el dominio ya anda (dominio.mjs)
 // la app de escritorio (origen app://) y otros sitios leen el ranking y los jugadores online
 app.use(['/api', '/stats'], (q, r, next) => { r.setHeader('Access-Control-Allow-Origin', '*'); if (q.method === 'OPTIONS') { r.setHeader('Access-Control-Allow-Methods', 'GET, POST'); r.setHeader('Access-Control-Allow-Headers', 'content-type'); return r.sendStatus(204); } next(); });
 app.use('/api', apiCodes); // errores con código para cada idioma ({ error, err }) — codigos.mjs

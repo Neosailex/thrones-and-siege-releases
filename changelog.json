@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.91.1",
+  "date": "2026-12-11",
+  "notes": "• Nueva pantalla de entrada: Continuar con Google o Jugar como invitado\n• Castillo de campaña: muralla de salida de frente y pegada al palacio"
+ },
+ {
   "version": "0.91.0",
   "date": "2026-12-11",
   "notes": "• Entrar con Google: tu cuenta y tu progreso con un toque\n• Zoom y desplazamiento en la partida (rueda o pellizco)\n• Emotes con las caras de los 6 reyes\n• Ataque del rey con cartel propio y cámara que sigue a los reyes\n• Barandas por raza que se rompen con la vida del castillo\n• Pulido de toda la partida: HUD, As, historial, fin, cartas raras en plata y míticas con cinta\n• Campaña: tope de 4 sellos, arranque más corto (la primera victoria llega antes), 4 pisos por región, élites y Carnicero más justos\n• El Castillo (ex Aldea): ventanas que se encienden, torres por nivel, reloj gnomo y mejor en celular\n• Nuevas ilustraciones de campaña y colores y luces realzados (se apagan en Ajustes)\n• Estadísticas de juego anónimas para mejorar el balance (se apagan en Ajustes)\n• Política de privacidad en la web\n• Muchos arreglos de pantalla en PC y celular"

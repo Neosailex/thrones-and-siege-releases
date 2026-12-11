@@ -2,6 +2,11 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.91.1 · 2026-12-11
+
+- Nueva pantalla de entrada: Continuar con Google o Jugar como invitado
+- Castillo de campaña: muralla de salida de frente y pegada al palacio
+
 ## 0.91.0 · 2026-12-11
 
 - Entrar con Google: tu cuenta y tu progreso con un toque
