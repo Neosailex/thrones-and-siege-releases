@@ -1225,6 +1225,193 @@
    "poses": [
     "entera"
    ]
+  },
+  "heraldo_estandartes": {
+   "tipo": "suelo",
+   "w": 371,
+   "h": 760,
+   "cx": 170.9,
+   "cy": 425.6,
+   "piso": 756,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_inquisidor": {
+   "tipo": "suelo",
+   "w": 328,
+   "h": 760,
+   "cx": 191.2,
+   "cy": 430.1,
+   "piso": 756,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_yunque": {
+   "tipo": "suelo",
+   "w": 693,
+   "h": 760,
+   "cx": 370.6,
+   "cy": 394.6,
+   "piso": 756,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_desenterrador": {
+   "tipo": "suelo",
+   "w": 608,
+   "h": 760,
+   "cx": 321.6,
+   "cy": 379.6,
+   "piso": 756,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_cadenas": {
+   "tipo": "suelo",
+   "w": 423,
+   "h": 760,
+   "cx": 202.8,
+   "cy": 397.6,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_carnicero": {
+   "tipo": "suelo",
+   "w": 417,
+   "h": 760,
+   "cx": 224.0,
+   "cy": 407.6,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_bestias": {
+   "tipo": "suelo",
+   "w": 340,
+   "h": 760,
+   "cx": 179.6,
+   "cy": 357.8,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_tambor": {
+   "tipo": "suelo",
+   "w": 411,
+   "h": 760,
+   "cx": 227.8,
+   "cy": 401.6,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_cazadora": {
+   "tipo": "suelo",
+   "w": 337,
+   "h": 760,
+   "cx": 196.8,
+   "cy": 336.2,
+   "piso": 759,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_raices": {
+   "tipo": "suelo",
+   "w": 400,
+   "h": 760,
+   "cx": 217.4,
+   "cy": 370.4,
+   "piso": 720,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_espejo": {
+   "tipo": "suelo",
+   "w": 361,
+   "h": 760,
+   "cx": 185.5,
+   "cy": 402.2,
+   "piso": 755,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_relojero": {
+   "tipo": "suelo",
+   "w": 580,
+   "h": 760,
+   "cx": 298.7,
+   "cy": 356.0,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_ingeniero": {
+   "tipo": "suelo",
+   "w": 382,
+   "h": 760,
+   "cx": 195.9,
+   "cy": 387.2,
+   "piso": 758,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_alquimista": {
+   "tipo": "suelo",
+   "w": 385,
+   "h": 760,
+   "cx": 208.2,
+   "cy": 401.3,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_arana": {
+   "tipo": "suelo",
+   "w": 1135,
+   "h": 760,
+   "cx": 589.3,
+   "cy": 379.6,
+   "piso": 722,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_sinrostro": {
+   "tipo": "suelo",
+   "w": 327,
+   "h": 760,
+   "cx": 203.9,
+   "cy": 399.6,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
+  },
+  "heraldo_pozo": {
+   "tipo": "suelo",
+   "w": 411,
+   "h": 760,
+   "cx": 234.2,
+   "cy": 430.3,
+   "piso": 757,
+   "poses": [
+    "quieto"
+   ]
   }
  },
  "minero/entera": {
@@ -2250,5 +2437,73 @@
  "huevo/entera": {
   "w": 549,
   "h": 420
+ },
+ "heraldo_estandartes/quieto": {
+  "w": 371,
+  "h": 760
+ },
+ "heraldo_inquisidor/quieto": {
+  "w": 328,
+  "h": 760
+ },
+ "heraldo_yunque/quieto": {
+  "w": 693,
+  "h": 760
+ },
+ "heraldo_desenterrador/quieto": {
+  "w": 608,
+  "h": 760
+ },
+ "heraldo_cadenas/quieto": {
+  "w": 423,
+  "h": 760
+ },
+ "heraldo_carnicero/quieto": {
+  "w": 417,
+  "h": 760
+ },
+ "heraldo_bestias/quieto": {
+  "w": 340,
+  "h": 760
+ },
+ "heraldo_tambor/quieto": {
+  "w": 411,
+  "h": 760
+ },
+ "heraldo_cazadora/quieto": {
+  "w": 337,
+  "h": 760
+ },
+ "heraldo_raices/quieto": {
+  "w": 400,
+  "h": 760
+ },
+ "heraldo_espejo/quieto": {
+  "w": 361,
+  "h": 760
+ },
+ "heraldo_relojero/quieto": {
+  "w": 580,
+  "h": 760
+ },
+ "heraldo_ingeniero/quieto": {
+  "w": 382,
+  "h": 760
+ },
+ "heraldo_alquimista/quieto": {
+  "w": 385,
+  "h": 760
+ },
+ "heraldo_arana/quieto": {
+  "w": 1135,
+  "h": 760
+ },
+ "heraldo_sinrostro/quieto": {
+  "w": 327,
+  "h": 760
+ },
+ "heraldo_pozo/quieto": {
+  "w": 411,
+  "h": 760
  }
 }

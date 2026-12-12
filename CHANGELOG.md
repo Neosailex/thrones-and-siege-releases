@@ -2,6 +2,14 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.91.2 · 2026-12-12
+
+- Arranque más liviano: primero la entrada, después carga cada sección cuando la usás
+- La música arranca en el menú
+- Descargar según tu compu (Windows, Mac o Linux)
+- Los 18 Heraldos de la campaña con su dibujo propio y animados
+- Castillo de campaña: salida con patio de armas, garita y foso
+
 ## 0.91.1 · 2026-12-11
 
 - Nueva pantalla de entrada: Continuar con Google o Jugar como invitado

@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.91.2",
+  "date": "2026-12-12",
+  "notes": "• Arranque más liviano: primero la entrada, después carga cada sección cuando la usás\n• La música arranca en el menú\n• Descargar según tu compu (Windows, Mac o Linux)\n• Los 18 Heraldos de la campaña con su dibujo propio y animados\n• Castillo de campaña: salida con patio de armas, garita y foso"
+ },
+ {
   "version": "0.91.1",
   "date": "2026-12-11",
   "notes": "• Nueva pantalla de entrada: Continuar con Google o Jugar como invitado\n• Castillo de campaña: muralla de salida de frente y pegada al palacio"

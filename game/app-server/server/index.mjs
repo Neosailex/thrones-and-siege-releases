@@ -23,17 +23,22 @@ import * as ES from './estadisticas.mjs';
 import { dominio } from './dominio.mjs';
 import { apiCodes } from './codigos.mjs';
 
-// Último instalador de Windows (Releases del repo público). Se consulta a GitHub como mucho 1 vez cada 15 min;
-// si falla, se manda a la página de la última versión.
+// Instaladores (Releases del repo público, los arma instalador.yml): Windows .exe, Mac .dmg (Apple Silicon e Intel) y
+// Linux .AppImage. Se consulta a GitHub como mucho 1 vez cada 15 min; si falla o falta uno, se manda a la página de la
+// última versión. /descargar?os=win|mac|mac-intel|linux (sin ?os se adivina por el navegador). (S08 11/12: por sistema)
 const RELEASES = 'https://github.com/Neosailex/thrones-and-siege-releases/releases/latest';
-let INST = { url: RELEASES, at: 0 };
-async function latestInstaller() {
-  if (Date.now() - INST.at < 15 * 60000) return INST.url;
+let INST = { at: 0, so: {}, version: null };
+export const SO_INST = { win: /\.exe$/i, mac: /Mac-arm64\.dmg$/i, 'mac-intel': /Mac-x64\.dmg$/i, linux: /\.AppImage$/i };
+export async function instaladores() {
+  if (Date.now() - INST.at < 15 * 60000) return INST;
   INST.at = Date.now();
   try { const j = await (await fetch('https://api.github.com/repos/Neosailex/thrones-and-siege-releases/releases/latest', { headers: { 'User-Agent': 'thrones-and-siege' }, signal: AbortSignal.timeout(5000) })).json();
-    const a = (j.assets || []).find((x) => /\.exe$/i.test(x.name)); INST.url = a?.browser_download_url || RELEASES; } catch { INST.url = RELEASES; }
-  return INST.url;
+    const so = {}; for (const [k, re] of Object.entries(SO_INST)) { const a = (j.assets || []).find((x) => re.test(x.name)); if (a) so[k] = a.browser_download_url; }
+    INST = { at: INST.at, so, version: String(j.tag_name || j.name || '').replace(/^v/, '') || null };
+  } catch { INST.so = INST.so || {}; }
+  return INST;
 }
+export const soDe = (ua = '') => (/Mac OS X|Macintosh/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : /Linux|X11/i.test(ua) && !/Android/i.test(ua) ? 'linux' : 'win');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export async function startServer({ port = Number(process.env.PORT) || 2567, staticDir = path.join(ROOT, 'dist') } = {}) {
 const PORT = port;
@@ -64,7 +69,9 @@ app.get('/', (q, r, next) => { if (q.query.server || process.env.NO_LANDING) ret
 app.get('/ranking', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'ranking.html')); }); // ranking y perfiles en la web (?p=<id público>)
 app.use('/sitio', serve(path.join(SITE, 'sitio'))); // imágenes y estilos de la página de presentación (S04)
 app.use('/jugar', serve(staticDir));
-app.get('/descargar', async (_q, r) => r.redirect(302, await latestInstaller()));
+app.get('/descargar', async (q, r) => { const so = SO_INST[q.query.os] ? q.query.os : soDe(q.get('user-agent')); r.redirect(302, (await instaladores()).so[so] || RELEASES); });
+// qué descargar en la portada (S08 11/12): con STEAM_URL (fly.toml) el botón grande pasa a "Descargar en Steam"
+app.get('/api/descargas', async (_q, r) => { const I = await instaladores(); r.setHeader('Cache-Control', 'no-cache'); r.json({ steam: process.env.STEAM_URL || null, version: I.version, so: Object.fromEntries(Object.keys(SO_INST).map((k) => [k, !!I.so[k]])) }); });
 app.use(serve(staticDir));
 app.get('/health', (_q, r) => r.send('ok'));
 app.get('/version', (_q, r) => { r.setHeader('Access-Control-Allow-Origin', '*'); r.json({ eng: ENG }); }); // huella del motor (ver version.mjs)
