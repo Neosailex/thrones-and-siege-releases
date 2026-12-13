@@ -351,7 +351,7 @@ export const RULES = {
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], o = g.players[1 - me]; p.rs.tm = (p.rs.tm || 0) + 1; if (p.rs.tm % (r.every || 1)) return; const hi = topRes(o), lo = lowRes(o); if (o[hi] === o[lo]) return; [o[hi], o[lo]] = [o[lo], o[hi]]; info.fx.push(`rule:transmute:${hi}:${lo}`); },
     intent: (g, me, r) => { const p = g.players[me], o = g.players[1 - me]; if (((p.rs.tm || 0) + 1) % (r.every || 1)) return null; const hi = topRes(o), lo = lowRes(o); return o[hi] === o[lo] ? null : I('transmute', { hi: RES_NAME[hi], a: o[hi], lo: RES_NAME[lo], b: o[lo] }, 'Cambia tus {hi} ({a}) por tus {lo} ({b})'); } },
   // Araña Madre: veneno que no baja (`venom` por turno) y huevos (secuaz de `hp` cada uno) cada `every` turnos: a los `hatch` turnos se abren (arañas: sus ataques +`atk`)
-  brood: { text: (r) => `Te pone ${r.venom} de veneno por turno y su veneno no baja${r.every ? `; cada ${r.every} turnos pone un huevo (vida ${r.hp}): si no lo rompés en ${r.hatch} turnos, nace una araña (sus ataques +${r.atk})` : ''}`,
+  brood: { corta: (r) => !r.every, text: (r) => `Te pone ${r.venom} de veneno por turno y su veneno no baja${r.every ? `; cada ${r.every} turnos pone un huevo (vida ${r.hp}): si no lo rompés en ${r.hatch} turnos, nace una araña (sus ataques +${r.atk})` : ''}`,
     onBattleStart(g, me) { g.players[me].venomNoDecay = true; },
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], o = g.players[1 - me]; E.campVenom(o, r.venom); info.fx.push('venom:' + o.venom); if (!r.every) return;
       const eggs = (p.rs.eggs || []).slice(-packCount(p, r.hp)).map((a) => a + 1), born = eggs.filter((a) => a >= r.hatch).length, left = eggs.filter((a) => a < r.hatch);
@@ -458,7 +458,10 @@ for (const [k, x] of Object.entries(TPL)) Object.assign(RULES[k], x);
 RULES.minion.tpl = variants('minion', [['base', []], ['h', ['heal']], ['a', ['atk']], ['ha', ['heal', 'atk']], ['r', ['rage']], ['hr', ['heal', 'rage']], ['ar', ['atk', 'rage']], ['har', ['heal', 'atk', 'rage']]]);
 RULES.minion.vars = (r) => ({ v: (r.heal ? 'h' : '') + (r.atk ? 'a' : '') + (r.rage ? 'r' : '') || 'base', name: strI(r.name || 'torre') });
 // (S06 13/11) la traducción recibe también los datos calculados (vars: porcentajes, nombre de carta, variante v), no solo r
-export const ruleText = (r) => (RULES[r.k] ? tr('rules', r.k, { ...r, ...(RULES[r.k].vars ? RULES[r.k].vars(r) : {}) }, () => RULES[r.k].text(r)) : r.k);
+// (S02 12/12, informe campaña E3) una regla puede quedarse con la primera parte de su texto según sus números (`corta(r)`): la marca de
+// la Araña Madre (brood con every 0) no pone huevos y su texto traducido quedaba "cada 0 turnos pone un huevo (vida {hp})…"
+const corte = (t, r) => (RULES[r.k].corta?.(r) ? String(t).split(/\s*[;；؛。]/)[0] : t);
+export const ruleText = (r) => (RULES[r.k] ? corte(tr('rules', r.k, { ...r, ...(RULES[r.k].vars ? RULES[r.k].vars(r) : {}) }, () => RULES[r.k].text(r)), r) : r.k);
 export function ruleHooks(rules = []) {
   const h = {};
   for (const name of ['onBattleStart', 'onTurnStart', 'onCardPlayed', 'onDamage', 'onKingAct']) {

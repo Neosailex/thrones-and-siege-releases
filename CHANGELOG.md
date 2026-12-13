@@ -2,6 +2,14 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.91.3 · 2026-12-13
+
+- Celular: la última carta jugada en chico, al tocarla ves las últimas 4
+- Celular: la mano entra entera, pantalla completa y queda acostado en Android
+- Campaña: informe de Maestría al final de cada run, con desbloqueos
+- Campaña: 60 íconos de equipo nuevos, el Apóstol y la sala del Consejo
+- Campaña: Pelear ya no se cuelga al recargar, campo más despejado y castillo que arranca alejado
+
 ## 0.91.2 · 2026-12-12
 
 - Arranque más liviano: primero la entrada, después carga cada sección cuando la usás

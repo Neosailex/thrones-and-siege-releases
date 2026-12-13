@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.91.3",
+  "date": "2026-12-13",
+  "notes": "• Celular: la última carta jugada en chico, al tocarla ves las últimas 4\n• Celular: la mano entra entera, pantalla completa y queda acostado en Android\n• Campaña: informe de Maestría al final de cada run, con desbloqueos\n• Campaña: 60 íconos de equipo nuevos, el Apóstol y la sala del Consejo\n• Campaña: Pelear ya no se cuelga al recargar, campo más despejado y castillo que arranca alejado"
+ },
+ {
   "version": "0.91.2",
   "date": "2026-12-12",
   "notes": "• Arranque más liviano: primero la entrada, después carga cada sección cuando la usás\n• La música arranca en el menú\n• Descargar según tu compu (Windows, Mac o Linux)\n• Los 18 Heraldos de la campaña con su dibujo propio y animados\n• Castillo de campaña: salida con patio de armas, garita y foso"

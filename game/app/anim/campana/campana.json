@@ -1412,6 +1412,20 @@
    "poses": [
     "quieto"
    ]
+  },
+  "heraldo_apostol": {
+   "tipo": "suelo",
+   "w": 508,
+   "h": 760,
+   "cx": 294.5,
+   "cy": 418.7,
+   "piso": 752,
+   "poses": [
+    "quieto",
+    "alza",
+    "ataca",
+    "muere"
+   ]
   }
  },
  "minero/entera": {
@@ -2504,6 +2518,22 @@
  },
  "heraldo_pozo/quieto": {
   "w": 411,
+  "h": 760
+ },
+ "heraldo_apostol/quieto": {
+  "w": 508,
+  "h": 760
+ },
+ "heraldo_apostol/alza": {
+  "w": 508,
+  "h": 760
+ },
+ "heraldo_apostol/ataca": {
+  "w": 508,
+  "h": 760
+ },
+ "heraldo_apostol/muere": {
+  "w": 508,
   "h": 760
  }
 }
