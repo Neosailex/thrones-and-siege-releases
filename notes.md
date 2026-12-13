@@ -1,5 +1,5 @@
-• Celular: la última carta jugada en chico, al tocarla ves las últimas 4
-• Celular: la mano entra entera, pantalla completa y queda acostado en Android
-• Campaña: informe de Maestría al final de cada run, con desbloqueos
-• Campaña: 60 íconos de equipo nuevos, el Apóstol y la sala del Consejo
-• Campaña: Pelear ya no se cuelga al recargar, campo más despejado y castillo que arranca alejado
+• Repeticiones: cada partida queda guardada; mirala con play, velocidad y jugada por jugada
+• Perfil: pestaña Partidas, y Compartir con link e imagen para redes
+• Cartel de turno nuevo en la cinta roja
+• Campaña: los 17 Heraldos con poses pintadas, cabeceras de pelea, finales, eventos, mesa de guerra y veneno pintados
+• Íconos pintados en lugar de emojis; el rey del Consejo aparece en la tarima

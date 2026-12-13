@@ -1,0 +1,4 @@
+Imagen para redes de las partidas compartidas (server/partidas.mjs, S08 13/12).
+- portada_<raza>.jpg: retratos de los reyes (arte propio, client/public/ui2/portada_<raza>_1.webp), los arma tools/art/og_build.py.
+- cinzel-700.ttf y alegreya-sans-500.ttf: las letras del juego (@fontsource/cinzel y @fontsource/alegreya-sans, licencia SIL OFL 1.1),
+  pasadas de .woff a .ttf con fontTools porque resvg no lee woff.

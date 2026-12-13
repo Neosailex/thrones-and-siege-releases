@@ -73,7 +73,7 @@ function dealHands(g) {
 function takeSleeve(p, id) { const k = p.deck.indexOf(id); if (k < 0) return false; p.deck.splice(k, 1); p.sleeve = id; return true; }
 // Fase 'sleeve': el jugador elige su As (id de una carta de su mazo; null = sin manga). Se puede cambiar hasta que eligen los dos.
 // Devuelve { type: 'sleeve', seat } y, si con esta elección ya eligieron los dos, además `deal` (el reparto, ver dealHands).
-export function chooseSleeve(g, seat, id) {
+function chooseSleeve__(g, seat, id) {
   if (g.phase !== 'sleeve') return null; const p = g.players[seat]; if (!p) return null;
   if (id != null && (!CARDS[id] || stuck(id) || (!p.deck.includes(id) && p.sleeve !== id))) return null;
   if (p.sleeve != null) { p.deck.push(p.sleeve); p.sleeve = null; }
@@ -112,7 +112,7 @@ export const SLEEVE_MULT = 4 / 3;
 // Juan 27/10 (paquete "para llegar a 8"): descartar +3 del recurso de la carta, piso al robo, mítica sin el rey del turno y 1 unidad, manga +1, Sed de sangre solo al muro, Puerta la mitad
 export const OPT = { discardGain: 3, cycles: 0, noX2King: true, drowMult: 1.5, prodFloor: 0, sleeveAdd: 1, thorgrim: 5, fizzBest: false, gorrak: 13, finalSiege: 0, siegeRamp: 0.5, cheapFrom: 35, cheapStep: 0.1, cheapMax: 0.5, pesteNoDrow: false, pesteNoUnits: false, woundedMin: 1, guardNoMythic: true, gateCap: 0, sleeveLegend: 1, discardPick: true, stealFloor: true, mythicNoKingTurn: true, mythicOneUnit: true, x2Wall: true, gateHalf: true, ash: 3 / 2, sleeveTier: true, thorgrimCap: 70 }; // Juan 27/10 (informe 4): herida produce 1, Guardia real no frena la mítica, legendarias +1 desde la manga
 // (Sin fase de elección, para DEV/campaña) Elegir o cambiar la carta de la manga ya repartida: solo antes de la primera acción del jugador. Saca una copia del mazo (o de la mano, si todas están ahí).
-export function setSleeve(g, seat, id) {
+function setSleeve__(g, seat, id) {
   if (g.phase === 'sleeve') return chooseSleeve(g, seat, id);
   const p = g.players[seat]; if (!p || p.acted || g.winner != null || !CARDS[id] || stuck(id)) return null;
   if (p.sleeve != null) { p.deck.push(p.sleeve); p.sleeve = null; shuffle(p.deck, g._rnd); }
@@ -349,7 +349,7 @@ export function cardVectors(g, p, o, id, sleeve = false) {
   return { s, op, siege, pas7 };
 }
 // i = posición en la mano, o 'sleeve' para jugar la carta de la manga (cuesta +2 de cada recurso y no se repone).
-export function play(g, i, choice = null) { // choice: elección de la carta (Trueque: { give, get, n })
+function play__(g, i, choice = null) { // choice: elección de la carta (Trueque: { give, get, n })
   const mine = glBegin(g), prev = g._glCtx;
   let ev = null; g._choice = choice; try { ev = playInner(g, i); } finally { g._choice = null; if (!mine && g._gl) { glMark(g); g._glCtx = prev; } }
   const gl = glEnd(g, mine); if (ev && mine) ev.golpes = gl;
@@ -737,7 +737,7 @@ function boilerRelease(g, p, mode, fx) {
 export function boilerAuto(g, p) { if ((p.pressure || 0) < BOILER_CFG.auto) return 'hold'; return p.wall < 8 || other(g, p).wall > 20 ? 'wall' : 'dmg'; }
 function boilerEnd(g, p, fx) { const m = p.boilerMode || boilerAuto(g, p); p.boilerMode = null; if (m === 'hold') return; boilerRelease(g, p, m, fx); }
 // La UI elige qué hacer con la caldera al terminar este turno: 'dmg' | 'wall' | 'hold' (si no elige, decide boilerAuto)
-export function boilerSet(g, mode) { const p = g.players[g.turn]; if (!p?.boilerOn || !['dmg', 'wall', 'hold'].includes(mode)) return null; p.boilerMode = mode; return { type: 'boiler', seat: g.turn, mode }; }
+function boilerSet__(g, mode) { const p = g.players[g.turn]; if (!p?.boilerOn || !['dmg', 'wall', 'hold'].includes(mode)) return null; p.boilerMode = mode; return { type: 'boiler', seat: g.turn, mode }; }
 /* ---------- Flechas y Puntería del elfo (S03 08/11, razas.md §1) ----------
    Flecha (440): costo 0, daño 2 + Puntería, Se quema, no gasta jugada (g.freePlay); las que no tirás se pierden al terminar el turno.
    p.aim = Puntería (la pelea), p.aimTurn (este turno), p.arrowPlusTurn (Flechas encadenadas), p.nextArrowX2 (Susurro), p.nextArrowPlus (Flecha de plata).
@@ -828,7 +828,7 @@ export const handCap = (p) => handSize(p) + (p.race === 'elfo' ? 3 : 1);
 // Cambiar carta: todos pueden cambiar 1 carta por turno sin perder el turno; los elfos, 2
 export const cycleMax = (p) => (p.mantle ? 99 : (p.race === 'elfo' ? 2 : 1) + (p.camp ? 0 : OPT.cycles) + (p.cycleBonus || 0)); // campaña: Brisa / Bosque que responde suman; Manto del bosque sin límite
 export const cyclesLeft = (g) => Math.max(0, cycleMax(g.players[g.turn]) - (g.cycles || 0));
-export function cycle(g, i) {
+function cycle__(g, i) {
   if (g.winner != null || g.pending || g.phase === 'sleeve' || !cyclesLeft(g)) return null;
   const p = g.players[g.turn]; if (i < 0 || i >= p.hand.length || stuck(p.hand[i])) return null;
   if (p.mantle && (g.cycles || 0) >= 3) { if (p.crystal < 1) return null; p.crystal -= 1; } // Manto del bosque: desde el 4.º cambio, 1 cristal
@@ -846,12 +846,12 @@ export function aiMaybeCycle(g) {
 }
 
 // Campaña: pasar el turno (botón): corta las jugadas que queden y después hay que llamar a endTurn como siempre
-export function passTurn(g) {
+function passTurn__(g) {
   if (g.winner != null || g.pending || !g.campaign || g.phase === 'sleeve') return null;
   g.playsLeft = 0; g.extraTurn = 0; g.rapidPending = false; g.freePlay = false; g.passed = true; return { type: 'pass', seat: g.turn };
 }
 // Cortar las jugadas extra del Reloj de arena antes de tiempo
-export function passExtra(g) {
+function passExtra__(g) {
   if (g.winner != null || g.pending || !g.inExtra) return null;
   g.extraTurn = 0; return { type: 'pass', seat: g.turn };
 }
@@ -877,7 +877,7 @@ export function discardAuto(p, ids, hand = p.hand) {
   }
   return bv > 0 ? best : { j: best.j, k: opts.find((o) => o.k === lowestRes(p) )?.k || best.k };
 }
-export function discard(g, idxs, pick = null) {
+function discard__(g, idxs, pick = null) {
   if (g.winner != null || g.pending || g.phase === 'sleeve') return null;
   // (S03 10/11, pedido de S10) en la campaña también se pueden descartar maldiciones y estados, gastando la jugada (la maldición vuelve al mazo; el estado se va)
   const list = [...new Set(idxs)].filter((i) => i >= 0 && i < g.players[g.turn].hand.length && (g.campaign || !stuck(g.players[g.turn].hand[i]))).slice(0, 3);
@@ -901,7 +901,7 @@ export function discard(g, idxs, pick = null) {
 }
 
 // Resuelve el Sabotaje: descarta la carta k del rival (como en el original, no vuelve al mazo).
-export function sabotage(g, k) {
+function sabotage__(g, k) {
   if (g.pending?.type !== 'sabotage') return null;
   const o = g.players[1 - g.pending.seat]; if (k < 0 || k >= o.hand.length) k = 0;
   const card = o.hand[k]; o.hand[k] = draw(g, o);
@@ -909,10 +909,10 @@ export function sabotage(g, k) {
   if (g.pending.steal) { const p = g.players[g.pending.seat]; p.hand.push(card); (p.oneUse ||= []).push(card); ev.steal = true; if ((g.pending.left || 1) > 1 && o.hand.length) { g.pending = { ...g.pending, left: g.pending.left - 1 }; return ev; } } // Robo del balcón (mítica elfa): te la quedás, se juega una vez
   g.pending = null; return ev;
 }
-export function spyDone(g) { if (g.pending?.type !== 'spy') return null; const free = !!g.pending.free; g.pending = null; return { type: 'spyDone', free }; }
+function spyDone__(g) { if (g.pending?.type !== 'spy') return null; const free = !!g.pending.free; g.pending = null; return { type: 'spyDone', free }; }
 
 // Cierra el turno: chequea victoria (como el original, primero el jugador 1) y aplica producción del siguiente.
-export function endTurn(g) {
+function endTurn__(g) {
   const mine = glBegin(g);
   let ev = null; try { ev = endTurnInner(g); } finally { if (!mine && g._gl) glMark(g); }
   const gl = glEnd(g, mine); if (ev && mine) ev.golpes = gl;
@@ -1062,8 +1062,11 @@ function aiBelief(g, seat) {
 // muestreando manos posibles con las cartas que le quedan (no espía su mano real).
 
 function cloneGame(g) {
-  const cp = (p) => ({ ...p, deck: p.deck.slice(), used: p.used.slice(), hand: p.hand.slice(), effects: (p.effects || []).map((e) => ({ ...e })), ...(p.rs ? { rs: { ...p.rs } } : {}), ...(p.camp ? campClone(p) : {}) });
-  return { ...g, players: [cp(g.players[0]), cp(g.players[1])], pending: g.pending ? { ...g.pending } : null, _noGl: true, _gl: null };
+  // (S02 13/12) TODAS las listas del jugador se copian: antes oneUse/handSleeve quedaban compartidas y las simulaciones de la IA
+  // las tocaban (splice) en la partida de verdad (cartas robadas por el elfo que dejaban de ser "de un solo uso"). Lo encontró
+  // la prueba de repeticiones (tools/tests/replay_sim.mjs).
+  const cp = (p) => { const q = { ...p }; for (const k in q) if (Array.isArray(q[k])) q[k] = q[k].slice(); return Object.assign(q, { effects: (p.effects || []).map((e) => ({ ...e })), ...(p.rs ? { rs: { ...p.rs } } : {}), ...(p.camp ? campClone(p) : {}) }); };
+  return { ...g, players: [cp(g.players[0]), cp(g.players[1])], pending: g.pending ? { ...g.pending } : null, _noGl: true, _gl: null, _rep: null, _repD: 0 };   // (las simulaciones no se graban)
 }
 const clampV = (v, cap, slope) => (v <= cap ? v : cap + (v - cap) * slope);
 
@@ -1322,3 +1325,27 @@ export function cardTags(id) {
   if (GNOME_MACHINES.includes(id)) t.push('maquina');
   return t;
 }
+
+// ---------- Repeticiones (S02, Juan 13/12) ----------
+// Si la partida se graba (g._rep = [], ver shared/replay.js), cada acción que llega de afuera queda anotada en orden como
+// [nombre, ...argumentos]. Las que el motor se llama a sí mismo y las simulaciones de la IA (cloneGame) no se anotan.
+// Con la misma semilla en newGame({ rnd }) y estas acciones, la partida sale idéntica (shared/replay.js: reproducir).
+function REC(nombre, f) {
+  return function (g, ...a) {
+    if (!g?._rep || g._repD) return f(g, ...a);
+    g._rep.push([nombre, ...JSON.parse(JSON.stringify(a, (k, v) => (v === undefined ? null : v)))]); g._repD = 1;
+    try { return f(g, ...a); } finally { g._repD = 0; }
+  };
+}
+export const chooseSleeve = REC('chooseSleeve', chooseSleeve__);
+export const setSleeve = REC('setSleeve', setSleeve__);
+export const play = REC('play', play__);
+export const cycle = REC('cycle', cycle__);
+export const passTurn = REC('passTurn', passTurn__);
+export const passExtra = REC('passExtra', passExtra__);
+export const discard = REC('discard', discard__);
+export const sabotage = REC('sabotage', sabotage__);
+export const spyDone = REC('spyDone', spyDone__);
+export const endTurn = REC('endTurn', endTurn__);
+export const boilerSet = REC('boilerSet', boilerSet__);
+export const ACCIONES = { chooseSleeve, setSleeve, play, cycle, passTurn, passExtra, discard, sabotage, spyDone, endTurn, boilerSet };

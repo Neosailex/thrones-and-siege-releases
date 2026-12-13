@@ -5,7 +5,7 @@
 // /health, /version y /descargar NO se redirigen: la app de escritorio sigue hablando con la dirección de Fly.
 // DOMINIO_CHEQUEO: solo pruebas (otra dirección para el chequeo; tools/tests/dominio.mjs).
 // Redirección 302 (no queda guardada en los navegadores: si un día el dominio falla, se apaga sola).
-const PAGINAS = /^\/(jugar(\/.*)?|ranking|diario|privacidad|cuenta|sitio\/.*)?$/;
+const PAGINAS = /^\/(jugar(\/.*)?|ranking|diario|privacidad|cuenta|sitio\/.*|partida\/.*)?$/;
 export function dominio(app, ENG) {
   const D = String(process.env.DOMINIO || '').toLowerCase().trim(); if (!D) return { activo: () => false };
   let listo = false;

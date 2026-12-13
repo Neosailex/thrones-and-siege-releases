@@ -8,8 +8,8 @@ import crypto from 'node:crypto';
 import * as DB from './db.mjs';
 import { cleanName } from './abuso.mjs';
 
-export const SECTIONS = ['mazos', 'campana', 'perfil', 'ajustes'];
-export const MAX_SECTION = 256 * 1024, MAX_TOTAL = 512 * 1024;   // bytes por parte y por jugador
+export const SECTIONS = ['mazos', 'campana', 'perfil', 'ajustes', 'partidas'];   // (S02 13/12) partidas: las últimas 30 repeticiones
+export const MAX_SECTION = 256 * 1024, MAX_TOTAL = 768 * 1024;     // bytes por parte y por jugador
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE_LEN = 6;
 const CODE_MS = Number(process.env.NUBE_CODE_MS) || 10 * 60e3;   // vida del código (10 min)
 const FAILS_MAX = 10, FAILS_WINDOW = 10 * 60e3;                  // intentos fallidos de código por IP cada 10 min

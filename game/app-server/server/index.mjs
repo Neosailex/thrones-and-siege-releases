@@ -21,6 +21,7 @@ import * as GH from './fantasmas.mjs';
 import * as EQ from './equipos.mjs';
 import * as ES from './estadisticas.mjs';
 import { dominio } from './dominio.mjs';
+import * as REP from './partidas.mjs';
 import { apiCodes } from './codigos.mjs';
 
 // Instaladores (Releases del repo público, los arma instalador.yml): Windows .exe, Mac .dmg (Apple Silicon e Intel) y
@@ -62,8 +63,9 @@ const DOM = dominio(app, ENG); // (S08 11/12) las páginas van a https://thrones
 // la app de escritorio (origen app://) y otros sitios leen el ranking y los jugadores online
 app.use(['/api', '/stats'], (q, r, next) => { r.setHeader('Access-Control-Allow-Origin', '*'); if (q.method === 'OPTIONS') { r.setHeader('Access-Control-Allow-Methods', 'GET, POST'); r.setHeader('Access-Control-Allow-Headers', 'content-type'); return r.sendStatus(204); } next(); });
 app.use('/api', apiCodes); // errores con código para cada idioma ({ error, err }) — codigos.mjs
-app.use('/api/nube', express.json({ limit: '600kb' })); // progreso en la nube: el guardado completo puede pesar
+app.use('/api/nube', express.json({ limit: '900kb' })); // progreso en la nube: el guardado completo puede pesar
 app.use('/api/estad', express.json({ limit: '64kb' })); // (S08 11/12) estadísticas: hasta 40 partidas juntas
+app.use('/api/partidas', express.json({ limit: '128kb' })); // (S08 13/12) repeticiones: una partida pesa unos pocos KB (tope 96 KB)
 app.use('/api', express.json({ limit: '4kb' }));
 app.get('/', (q, r, next) => { if (q.query.server || process.env.NO_LANDING) return next(); r.setHeader('Cache-Control', 'no-cache'); r.sendFile(LANDING, (e) => e && next()); });
 app.get('/ranking', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'ranking.html')); }); // ranking y perfiles en la web (?p=<id público>)
@@ -100,6 +102,19 @@ app.post('/api/cuenta/navegador/iniciar', (q, r) => ctaAns(r, CUENTA.sesionInici
 app.post('/api/cuenta/navegador/google', async (q, r) => ctaAns(r, await CUENTA.sesionGoogle(q.body || {})));
 app.post('/api/cuenta/navegador/estado', (q, r) => ctaAns(r, CUENTA.sesionEstado(q.body || {})));
 app.post('/api/cuenta/desconectar', (q, r) => ctaAns(r, CUENTA.desconectar(q.body || {})));
+// (S08 13/12) repeticiones en el servidor (partidas.mjs; formato docs/repeticiones.md)
+const BASE = (q) => (process.env.DOMINIO ? 'https://' + process.env.DOMINIO : `${q.protocol}://${q.get('host')}`);
+const paAns = (r, x) => r.status(x?.error ? (x.error === 'identidad' ? 403 : 400) : 200).json(x);
+app.post('/api/partidas/subir', (q, r) => { const x = REP.subir(q.body || {}); paAns(r, x.ok ? { ...x, url: `${BASE(q)}/partida/${x.id}` } : x); });
+app.post('/api/partidas/mias', (q, r) => paAns(r, REP.mias(q.body || {})));
+app.post('/api/partidas/estado', (q, r) => { const x = REP.estado(q.body || {}); paAns(r, x.ok ? { ...x, url: `${BASE(q)}/partida/${x.id}` } : x); });
+app.post('/api/partidas/privada', (q, r) => paAns(r, REP.privada(q.body || {})));
+app.post('/api/partidas/compartir', (q, r) => { const x = REP.compartir(q.body || {}); paAns(r, x.ok ? { ...x, url: `${BASE(q)}/partida/${x.id}` } : x); });
+app.get('/api/partidas/jugador/:pub', (q, r) => r.json(REP.deJugador(q.params.pub)));
+app.get('/api/partida/:id', (q, r) => { const p = REP.obtener(q.params.id); p ? r.json(p) : r.status(404).json({ error: 'no existe' }); });
+app.post('/api/partida/:id', (q, r) => { const p = REP.obtener(q.params.id, q.body || {}); p ? r.json(p) : r.status(404).json({ error: 'no existe' }); }); // las propias (también privadas)
+app.get('/partida/:id', (q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.type('html').send(REP.pagina(q.params.id, BASE(q))); });
+app.get('/partida/:id/imagen.png', async (q, r) => { const b = await REP.imagen(q.params.id); if (!b) return r.redirect(302, '/sitio/og.jpg'); r.setHeader('Cache-Control', 'public, max-age=86400'); r.type('png').send(b); });
 app.post('/api/cuenta/borrar', (q, r) => ctaAns(r, CUENTA.borrar(q.body || {})));
 app.get('/privacidad', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'privacidad.html')); }); // política de privacidad pública (la pide Google para "Entrar con Google")
 app.get('/cuenta', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'cuenta.html')); }); // entrar con Google desde la app

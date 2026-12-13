@@ -2,6 +2,14 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.92.0 · 2026-12-13
+
+- Repeticiones: cada partida queda guardada; mirala con play, velocidad y jugada por jugada
+- Perfil: pestaña Partidas, y Compartir con link e imagen para redes
+- Cartel de turno nuevo en la cinta roja
+- Campaña: los 17 Heraldos con poses pintadas, cabeceras de pelea, finales, eventos, mesa de guerra y veneno pintados
+- Íconos pintados en lugar de emojis; el rey del Consejo aparece en la tarima
+
 ## 0.91.3 · 2026-12-13
 
 - Celular: la última carta jugada en chico, al tocarla ves las últimas 4

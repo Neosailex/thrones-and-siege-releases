@@ -1,12 +1,14 @@
 import { Room, matchMaker } from '@colyseus/core';
 import { schema, t } from '@colyseus/schema';
 import * as E from '../shared/engine.js';
+import { nuevaGrabada, grabacion } from '../shared/replay.js';
 import { validateDeck, PRESETS, RACES, STYLE_DECKS, padDeck, CARDS } from '../shared/cards.js';
 import * as DB from './db.mjs';
 import { ENG } from './version.mjs';
 import { joinError, deckProblem } from './codigos.mjs';
 import { cleanName, ipOf, checkJoin, takeSeat, freeSeat } from './abuso.mjs';
 import * as GH from './fantasmas.mjs';
+import * as PA from './partidas.mjs';
 import * as FD from './fondos.mjs';
 import * as HO from './hora.mjs';
 import * as CPU from './cpu.mjs';
@@ -152,7 +154,7 @@ export class AsedioRoom extends Room {
     this.autoDispose = false;                       // (18/11) si se van los dos, la CPU termina igual la partida (la cierra finish)
     this.cpu = [false, false]; this.cpuTurns = [0, 0]; this.turnos = [0, 0];
     this.vsExtra = VS_MS; this.starter = Math.random() < 0.5 ? 0 : 1;
-    this.g = E.newGame({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true }); // arranca en la fase de elegir el As
+    this.g = nuevaGrabada({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true }); // (S02 13/12) grabada: semilla + jugadas (docs/repeticiones.md) // arranca en la fase de elegir el As
     for (const [seat] of this.seats.entries()) this.clientOf(seat)?.send('start', this.info(seat));
     const pre = []; for (const [seat, x] of this.seats.entries()) if (x.sleeve != null) { const ev = E.chooseSleeve(this.g, seat, x.sleeve); if (ev) pre.push(ev); } // "Guardar mítica siempre": el As ya viene elegido desde el cliente
     this.sync(pre);
@@ -278,7 +280,9 @@ export class AsedioRoom extends Room {
       const w = this.seats[winner], rk = ratings?.[winner]?.rk;
       if (w && !w.ai && w.pid && rk && !rk.noCuenta && rk.delta > 0) { const v = RT.victoria(w.pid, w.race); if (v) { retratos = [null, null]; retratos[winner] = { raza: w.race, victorias: v.n, meta: RT.VICT_META, nuevo: v.nuevo }; } }
     } catch (e) { console.error('Retratos', e); }
-    this.broadcast('over', { winner, reason, ratings, ...(retratos ? { retratos } : {}), ...(hora?.some(Boolean) ? { hora } : {}), ...(this.priv ? { score: this.score || [0, 0] } : {}) });
+    let rep = null; try { rep = grabacion(this.g); } catch {}   // (S02 13/12) la repetición para que cada uno la guarde (docs/repeticiones.md)
+    let repId = null; if (rep && !this.priv) try { repId = PA.guardarOnline({ seats: this.seats, rep, winner, reason, turns: this.g?.turnNo ?? 0, ranked: this.seats.some((x) => !x.ai && x.rk), fin: [this.g?.winner ?? null, this.g?.turnNo ?? 0, ...(this.g?.players || []).map((p) => p.castle)] }); } catch (e) { console.error('guardar repetición', e); }   // (S08 13/12) la guarda el servidor (perfil y link para compartir)
+    this.broadcast('over', { winner, reason, ratings, ...(rep ? { rep } : {}), ...(repId ? { repId } : {}), ...(retratos ? { retratos } : {}), ...(hora?.some(Boolean) ? { hora } : {}), ...(this.priv ? { score: this.score || [0, 0] } : {}) });
     this.closeTimer = this.clock.setTimeout(() => this.disconnect(), this.priv && reason !== 'abandon' ? REMATCH_WAIT_MS : 30000);
   }
 

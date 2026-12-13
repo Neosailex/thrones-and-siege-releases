@@ -387,7 +387,9 @@ export function deletePlayer(id) {
   if (!db) return;
   db.exec('BEGIN'); try { qr.del.forEach((st, i) => (i === 2 ? st.run(id, id) : st.run(id))); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
   try { db.prepare('DELETE FROM estad WHERE jug = ?').run(id); } catch {}   // (S08 11/12) estadísticas de juego (estadisticas.mjs)
+  for (const f of AL_BORRAR) try { f(id); } catch (e) { console.error('borrar jugador', e); }   // (S08 13/12) repeticiones (partidas.mjs)
 }
+export const AL_BORRAR = [];   // otros módulos que guardan cosas del jugador se anotan acá (no pueden importarse desde db.mjs)
 // Para revisar (con la clave ADMIN_KEY): reportes pendientes agrupados por jugador
 export const pendingReports = () => (db ? qr.pending.all() : []);
 // acciones: hide (sacar del ranking), unhide, rename (nombre "Jugador" y bloqueado), unlock (puede volver a cambiar el nombre), done (archivar)
