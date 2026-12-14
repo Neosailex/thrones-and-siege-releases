@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.92.1",
+  "date": "2026-12-14",
+  "notes": "• Arreglo: en online ya no queda \"Buscando rival\" encima de la partida (Cancelar la trababa)\n• Pantalla del versus más liviana y sin el ondulado\n• Elegir raza: se ve la cara entera de cada rey\n• Al entrar con Google vuelve directo, sin cartel\n• Campaña: intro de la historia al empezar"
+ },
+ {
   "version": "0.92.0",
   "date": "2026-12-13",
   "notes": "• Repeticiones: cada partida queda guardada; mirala con play, velocidad y jugada por jugada\n• Perfil: pestaña Partidas, y Compartir con link e imagen para redes\n• Cartel de turno nuevo en la cinta roja\n• Campaña: los 17 Heraldos con poses pintadas, cabeceras de pelea, finales, eventos, mesa de guerra y veneno pintados\n• Íconos pintados en lugar de emojis; el rey del Consejo aparece en la tarima"

@@ -2,6 +2,14 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.92.1 · 2026-12-14
+
+- Arreglo: en online ya no queda "Buscando rival" encima de la partida (Cancelar la trababa)
+- Pantalla del versus más liviana y sin el ondulado
+- Elegir raza: se ve la cara entera de cada rey
+- Al entrar con Google vuelve directo, sin cartel
+- Campaña: intro de la historia al empezar
+
 ## 0.92.0 · 2026-12-13
 
 - Repeticiones: cada partida queda guardada; mirala con play, velocidad y jugada por jugada
