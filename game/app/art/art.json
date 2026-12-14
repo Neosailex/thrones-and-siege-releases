@@ -120,9 +120,9 @@
   "h": 269
  },
  "gnomo_techo": {
-  "file": "art/gnomo_techo.png",
-  "w": 420,
-  "h": 446
+  "file": "art/gnomo_techo_punta.png",
+  "w": 256,
+  "h": 416
  },
  "gnomo_muro_top": {
   "file": "art/gnomo_muro_top.png",

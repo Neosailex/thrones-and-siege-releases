@@ -2,6 +2,11 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.92.2 · 2026-12-14
+
+- Menú sin las chispas que volaban
+- Castillo gnomo: vuelve el techo en punta
+
 ## 0.92.1 · 2026-12-14
 
 - Arreglo: en online ya no queda "Buscando rival" encima de la partida (Cancelar la trababa)

@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.92.2",
+  "date": "2026-12-14",
+  "notes": "• Menú sin las chispas que volaban\n• Castillo gnomo: vuelve el techo en punta"
+ },
+ {
   "version": "0.92.1",
   "date": "2026-12-14",
   "notes": "• Arreglo: en online ya no queda \"Buscando rival\" encima de la partida (Cancelar la trababa)\n• Pantalla del versus más liviana y sin el ondulado\n• Elegir raza: se ve la cara entera de cada rey\n• Al entrar con Google vuelve directo, sin cartel\n• Campaña: intro de la historia al empezar"
