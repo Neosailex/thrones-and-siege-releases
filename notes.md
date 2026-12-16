@@ -1,6 +1,3 @@
-• Pantalla fija: el juego ya no se mueve ni se reacomoda solo (ni con los carteles del navegador)
-• PC: elegí la Resolución en Ajustes (reemplaza la Escala de interfaz); el zoom del navegador ya no agranda el juego
-• Celular y tablet: tamaño fijo para cada pantalla, sin bailes
-• Robo, Sabotaje y Espía: si se acaba el tiempo, se elige al azar y la ventana se cierra sola
-• Campaña: bestias por región, nuevos íconos, botín siempre a la vista y baranda drow nueva
-• Tropas con brazos y pies más prolijos
+• Celular acostado: partida rediseñada, más aire y nada tapado (recursos bajo cada castillo, mano en abanico, botones fijos abajo)
+• Nada se mueve en la partida: los recursos y la última carta jugada tienen su lugar fijo
+• Tropas con brazos en piezas que se mueven mejor y muertes más prolijas

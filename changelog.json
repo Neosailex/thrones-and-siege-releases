@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.93.1",
+  "date": "2026-12-16",
+  "notes": "• Celular acostado: partida rediseñada, más aire y nada tapado (recursos bajo cada castillo, mano en abanico, botones fijos abajo)\n• Nada se mueve en la partida: los recursos y la última carta jugada tienen su lugar fijo\n• Tropas con brazos en piezas que se mueven mejor y muertes más prolijas"
+ },
+ {
   "version": "0.93.0",
   "date": "2026-12-16",
   "notes": "• Pantalla fija: el juego ya no se mueve ni se reacomoda solo (ni con los carteles del navegador)\n• PC: elegí la Resolución en Ajustes (reemplaza la Escala de interfaz); el zoom del navegador ya no agranda el juego\n• Celular y tablet: tamaño fijo para cada pantalla, sin bailes\n• Robo, Sabotaje y Espía: si se acaba el tiempo, se elige al azar y la ventana se cierra sola\n• Campaña: bestias por región, nuevos íconos, botín siempre a la vista y baranda drow nueva\n• Tropas con brazos y pies más prolijos"

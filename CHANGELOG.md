@@ -2,6 +2,12 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.93.1 · 2026-12-16
+
+- Celular acostado: partida rediseñada, más aire y nada tapado (recursos bajo cada castillo, mano en abanico, botones fijos abajo)
+- Nada se mueve en la partida: los recursos y la última carta jugada tienen su lugar fijo
+- Tropas con brazos en piezas que se mueven mejor y muertes más prolijas
+
 ## 0.93.0 · 2026-12-16
 
 - Pantalla fija: el juego ya no se mueve ni se reacomoda solo (ni con los carteles del navegador)
