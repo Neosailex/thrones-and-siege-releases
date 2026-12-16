@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.93.0",
+  "date": "2026-12-16",
+  "notes": "• Pantalla fija: el juego ya no se mueve ni se reacomoda solo (ni con los carteles del navegador)\n• PC: elegí la Resolución en Ajustes (reemplaza la Escala de interfaz); el zoom del navegador ya no agranda el juego\n• Celular y tablet: tamaño fijo para cada pantalla, sin bailes\n• Robo, Sabotaje y Espía: si se acaba el tiempo, se elige al azar y la ventana se cierra sola\n• Campaña: bestias por región, nuevos íconos, botín siempre a la vista y baranda drow nueva\n• Tropas con brazos y pies más prolijos"
+ },
+ {
   "version": "0.92.2",
   "date": "2026-12-14",
   "notes": "• Menú sin las chispas que volaban\n• Castillo gnomo: vuelve el techo en punta"

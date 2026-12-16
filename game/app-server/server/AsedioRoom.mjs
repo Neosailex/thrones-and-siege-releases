@@ -237,14 +237,14 @@ export class AsedioRoom extends Room {
       return this.sync(evs);
     }
     const seat = g.pending?.seat ?? g.turn, evs = [];
-    if (g.pending?.type === 'sabotage') evs.push(E.sabotage(g, E.aiSabotageSmart(g)));
+    if (g.pending?.type === 'sabotage') evs.push(...E.sabotageAlAzar(g));   // (Juan 15/12) la persona no eligió: al azar (y todas las del robo de una vez)
     else if (g.pending?.type === 'spy') evs.push(E.spyDone(g));
     else {
       const cy = E.aiMaybeCycle(g); if (cy) evs.push(cy);
       const a = E.aiChooseLevel(g, 'normal');
       const ev = a.type === 'play' ? E.play(g, a.index) : E.discard(g, a.indexes); if (!ev) return;
       ev.auto = true; evs.push(ev);
-      if (g.pending?.type === 'sabotage') evs.push(E.sabotage(g, E.aiSabotageSmart(g)));
+      if (g.pending?.type === 'sabotage') evs.push(...E.sabotageAlAzar(g));
       if (g.pending?.type === 'spy') evs.push(E.spyDone(g));
     }
     this.broadcast('info', { code: 'room.turnTimeout', params: { seat, name: this.seats[seat]?.name ?? '' }, text: `${this.seats[seat]?.name || 'Jugador'} se quedó sin tiempo: jugó la CPU por él.` }); // text: solo para clientes viejos

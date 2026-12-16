@@ -1348,4 +1348,15 @@ export const sabotage = REC('sabotage', sabotage__);
 export const spyDone = REC('spyDone', spyDone__);
 export const endTurn = REC('endTurn', endTurn__);
 export const boilerSet = REC('boilerSet', boilerSet__);
+// (Juan 15/12) Se acabó el tiempo con un Sabotaje/Robo pendiente de una PERSONA: se elige al azar entre las cartas que el rival
+// tiene de verdad (no la mejor, como haría la CPU), y si el robo era de varias cartas, todas de una vez. Cada elección queda
+// grabada como un sabotage(g, k) normal, así la repetición sale igual. La CPU sigue eligiendo con aiSabotageSmart.
+export function sabotageAlAzar(g, rnd = Math.random) {
+  const evs = [];
+  for (let n = 0; g.pending?.type === 'sabotage' && n < 10; n++) {
+    const o = g.players[1 - g.pending.seat], k = o.hand.length ? Math.floor(rnd() * o.hand.length) : 0;
+    const ev = sabotage(g, k); if (!ev) break; ev.auto = true; evs.push(ev);
+  }
+  return evs;
+}
 export const ACCIONES = { chooseSleeve, setSleeve, play, cycle, passTurn, passExtra, discard, sabotage, spyDone, endTurn, boilerSet };
