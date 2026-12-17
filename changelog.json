@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.94.0",
+  "date": "2026-12-17",
+  "notes": "• Rendimiento: la partida arranca con TODAS las animaciones listas (nunca más una de reemplazo)\n• Animaciones comprimidas para la placa de video: menos memoria y más fluidez (HD en PC, livianas en celular lento)\n• Las 54 tropas con piezas separadas en los 3 niveles y del mismo tamaño al subir de nivel\n• El reloj del As online arranca cuando los dos terminaron de cargar\n• Campaña: costos reales en pantalla e intención del enemigo con íconos pintados"
+ },
+ {
   "version": "0.93.1",
   "date": "2026-12-16",
   "notes": "• Celular acostado: partida rediseñada, más aire y nada tapado (recursos bajo cada castillo, mano en abanico, botones fijos abajo)\n• Nada se mueve en la partida: los recursos y la última carta jugada tienen su lugar fijo\n• Tropas con brazos en piezas que se mueven mejor y muertes más prolijas"

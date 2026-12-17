@@ -17,6 +17,9 @@ import * as RT from './retratos.mjs';
 // Estado público mínimo (las manos son secretas: cada jugador recibe su propia vista por mensaje).
 export const LobbyState = schema({ phase: t.string() }, 'LobbyState');
 
+// (S08 16/12, pedido de S01) el reloj del As arranca cuando los dos mandaron 'listo' (terminaron de cargar animaciones y
+// cerró el versus), con un tope de LISTO_MAX_MS por si uno no lo manda nunca (clientes viejos, colgados). Antes arrancaba al mandar 'start'.
+const LISTO_MAX_MS = Number(process.env.ASEDIO_TEST && process.env.LISTO_MAX_MS) || 45000;
 const VS_MS = 3500; // (26/11) pantalla de VERSUS al empezar: se suma al tiempo de elegir el As (no demora la partida)
 const TURN_MS = 45000, PENDING_MS = 20000, SLEEVE_MS = 20000, RECONNECT_S = 40, EMOTES = 8;
 const CPU_RECONNECT_S = 30 * 60; // (18/11) mientras juega la CPU por él, puede volver hasta 30 min (o hasta que termine la partida) // SLEEVE_MS: tiempo para elegir el As al empezar
@@ -70,6 +73,7 @@ export class AsedioRoom extends Room {
       const ev = E.chooseSleeve(g, seat, m?.id == null ? null : Number(m.id)); if (!ev) return;
       this.sync([ev], null, !ev.deal); // con el reparto arranca el reloj del turno; si no, sigue el de la elección
     });
+    this.onMessage('listo', (c) => { const seat = this.seatOf(c); if (seat < 0 || !this.listo) return; this.listo[seat] = true; this.revisarListo(); });
     this.onMessage('pass', (c) => this.act(c, () => E.passExtra(this.g)));
     this.onMessage('discard', (c, m) => this.act(c, () => E.discard(this.g, Array.isArray(m?.indexes) ? m.indexes.map(Number) : [], m?.pick && typeof m.pick === 'object' ? { card: Number(m.pick.card), res: String(m.pick.res) } : null)));
     this.onMessage('sabotage', (c, m) => this.act(c, () => E.sabotage(this.g, Number(m?.index)), true));
@@ -154,6 +158,8 @@ export class AsedioRoom extends Room {
     this.autoDispose = false;                       // (18/11) si se van los dos, la CPU termina igual la partida (la cierra finish)
     this.cpu = [false, false]; this.cpuTurns = [0, 0]; this.turnos = [0, 0];
     this.vsExtra = VS_MS; this.starter = Math.random() < 0.5 ? 0 : 1;
+    this.listo = this.seats.map((x) => !!x.ai); this.relojAs = false; this.t0 = Date.now();   // (S08 16/12) el reloj del As espera los 'listo'
+    this.listoTimer?.clear(); this.listoTimer = this.clock.setTimeout(() => this.arrancarRelojAs(), LISTO_MAX_MS);
     this.g = nuevaGrabada({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true }); // (S02 13/12) grabada: semilla + jugadas (docs/repeticiones.md) // arranca en la fase de elegir el As
     for (const [seat] of this.seats.entries()) this.clientOf(seat)?.send('start', this.info(seat));
     const pre = []; for (const [seat, x] of this.seats.entries()) if (x.sleeve != null) { const ev = E.chooseSleeve(this.g, seat, x.sleeve); if (ev) pre.push(ev); } // "Guardar mítica siempre": el As ya viene elegido desde el cliente
@@ -182,7 +188,10 @@ export class AsedioRoom extends Room {
 
   sync(events, only = null, keepTimer = false) {
     const g = this.g;
-    if (only == null && !keepTimer) this.deadline = g.winner != null ? 0 : Date.now() + (g.phase === 'sleeve' ? SLEEVE_MS + (this.vsExtra || 0) : g.pending ? PENDING_MS : TURN_MS);
+    // (S08 16/12) mientras no llegaron los dos 'listo' (cargando animaciones), el reloj (del As, o del primer turno si los dos traían
+    // el As guardado) suma lo que falte del tope LISTO_MAX_MS; cuando llegan, arrancarRelojAs lo pone a contar desde cero
+    const espera = this.relojAs === false && this.t0 ? Math.max(0, this.t0 + LISTO_MAX_MS - Date.now()) : 0;
+    if (only == null && !keepTimer) this.deadline = g.winner != null ? 0 : Date.now() + espera + (g.phase === 'sleeve' ? SLEEVE_MS : g.pending ? PENDING_MS : TURN_MS);
     for (const [seat] of this.seats.entries()) {
       const c = this.clientOf(seat); if (!c || (only != null && seat !== only)) continue;
       const evs = E.eventsFor(events, seat).map((e) => (e.type === 'discard' && e.seat !== seat ? { ...e, cards: e.cards.map(() => 0) } : e)); // trampas ocultas: la del rival llega tapada
@@ -192,6 +201,14 @@ export class AsedioRoom extends Room {
     if (only != null || keepTimer) return;
     this.timer?.clear();
     if (g.winner == null) this.timer = this.clock.setTimeout(() => this.timeout(), this.deadline - Date.now());
+  }
+
+  // (S08 16/12) los dos listos (o la CPU por el que se cortó) → arranca el reloj del As: 20 s desde ahora
+  revisarListo() { if (this.listo && [0, 1].every((s) => this.listo[s] || this.cpu?.[s])) this.arrancarRelojAs(); }
+  arrancarRelojAs() {
+    this.listoTimer?.clear(); this.listoTimer = null;
+    if (this.relojAs !== false || !this.g || this.g.winner != null) { this.relojAs = true; return; }
+    this.relojAs = true; this.sync([]);   // manda la vista con el reloj nuevo (As: now + SLEEVE_MS; si ya repartió, el turno) y reprograma el tiempo
   }
 
   // ---- la IA: el rival fantasma/bot (aiSeat) o la CPU Normal por el que se desconectó (this.cpu[seat], 18/11) ----
@@ -293,7 +310,7 @@ export class AsedioRoom extends Room {
     if (this.state.phase !== 'playing' || seat < 0) return;
     this.seats[seat].connected = false;
     const cpu = !!(this.g && this.g.winner == null && this.cpu);
-    if (cpu) { this.cpu[seat] = true; CPU.corte(this.seats[seat].pid); }
+    if (cpu) { this.cpu[seat] = true; CPU.corte(this.seats[seat].pid); this.revisarListo(); }
     this.broadcast('status', { seat, connected: false, cpu, seconds: cpu ? 0 : RECONNECT_S });
     this.allowReconnection(client, cpu ? CPU_RECONNECT_S : RECONNECT_S);
     if (cpu) this.scheduleAi();
