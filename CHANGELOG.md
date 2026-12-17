@@ -2,6 +2,11 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.94.1 · 2026-12-17
+
+- Arreglo: las tropas ya no quedan invisibles (en algunos equipos desaparecían trabajadores, soldados y magos)
+- Campaña: las salas del castillo redibujadas a escala (granero, tesoro, consejo, santuario), sin recortes ni gigantes
+
 ## 0.94.0 · 2026-12-17
 
 - Rendimiento: la partida arranca con TODAS las animaciones listas (nunca más una de reemplazo)

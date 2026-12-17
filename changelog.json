@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.94.1",
+  "date": "2026-12-17",
+  "notes": "• Arreglo: las tropas ya no quedan invisibles (en algunos equipos desaparecían trabajadores, soldados y magos)\n• Campaña: las salas del castillo redibujadas a escala (granero, tesoro, consejo, santuario), sin recortes ni gigantes"
+ },
+ {
   "version": "0.94.0",
   "date": "2026-12-17",
   "notes": "• Rendimiento: la partida arranca con TODAS las animaciones listas (nunca más una de reemplazo)\n• Animaciones comprimidas para la placa de video: menos memoria y más fluidez (HD en PC, livianas en celular lento)\n• Las 54 tropas con piezas separadas en los 3 niveles y del mismo tamaño al subir de nivel\n• El reloj del As online arranca cuando los dos terminaron de cargar\n• Campaña: costos reales en pantalla e intención del enemigo con íconos pintados"
