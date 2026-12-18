@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.94.3",
+  "date": "2026-12-18",
+  "notes": "• Celular: el juego se juega siempre acostado (si está parado, te pide girarlo)\n• Si abrís el juego desde un link de WhatsApp u otra app, te avisa cómo abrirlo a pantalla completa\n• Campaña: enfermería, gremio, herrería y biblioteca redibujadas"
+ },
+ {
   "version": "0.94.2",
   "date": "2026-12-18",
   "notes": "• Fin de partida: los magos que caen de la torre son de tu raza y nivel, con caída más natural\n• Campaña: salas del castillo con nicho de piedra nítido, trono nuevo, llamas que titilan\n• Campaña: al morir un bicho o un campamento ya no explota como un castillo"

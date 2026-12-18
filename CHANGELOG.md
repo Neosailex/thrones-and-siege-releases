@@ -2,6 +2,12 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.94.3 · 2026-12-18
+
+- Celular: el juego se juega siempre acostado (si está parado, te pide girarlo)
+- Si abrís el juego desde un link de WhatsApp u otra app, te avisa cómo abrirlo a pantalla completa
+- Campaña: enfermería, gremio, herrería y biblioteca redibujadas
+
 ## 0.94.2 · 2026-12-18
 
 - Fin de partida: los magos que caen de la torre son de tu raza y nivel, con caída más natural
