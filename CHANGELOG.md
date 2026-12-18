@@ -2,6 +2,12 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.94.2 · 2026-12-18
+
+- Fin de partida: los magos que caen de la torre son de tu raza y nivel, con caída más natural
+- Campaña: salas del castillo con nicho de piedra nítido, trono nuevo, llamas que titilan
+- Campaña: al morir un bicho o un campamento ya no explota como un castillo
+
 ## 0.94.1 · 2026-12-17
 
 - Arreglo: las tropas ya no quedan invisibles (en algunos equipos desaparecían trabajadores, soldados y magos)
