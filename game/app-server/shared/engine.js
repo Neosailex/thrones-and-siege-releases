@@ -566,12 +566,13 @@ function campAtkBonus(p) { let b = (p.turnAtk || 0) + (p.nextAtk || 0); for (con
 function campCtx(g, p, o, id, fx) {
   const x = { g, p, o, id, plus: !!FX[id]?.plus, fx };
   x.draw = (n) => { for (let i = 0; i < n; i++) { const d = draw(g, p); if (d == null) break; p.hand.push(d); p.drawnBattle++; } };
-  x.give = (q, cid, n = 1) => { for (let i = 0; i < n; i++) { q.hand.push(cid); if (q !== p && isState(cid)) { p.statesGiven++; if (p.poisonVial || q.poisonVial) q.keepStates = Math.max(q.keepStates || 0, 1); } } fx.push('give:' + cid); };
+  x.give = (q, cid, n = 1) => { for (let i = 0; i < n; i++) { if (q !== p) aLaMano(q, cid); else q.hand.push(cid); if (q !== p && isState(cid)) { p.statesGiven++; if (p.poisonVial || q.poisonVial) q.keepStates = Math.max(q.keepStates || 0, 1); } } fx.push('give:' + cid); };
   x.giveDeck = (q, cid, n = 1) => { for (let i = 0; i < n; i++) q.deck.splice(Math.floor(g._rnd() * (q.deck.length + 1)), 0, cid); fx.push('giveDeck:' + cid); };
   x.states = (q) => q.hand.filter(isState).length;
   x.hurt = (dmg, direct = 0, q = o, origen = 'obra:' + id) => { if (dmg <= 0 && direct <= 0) return; const pc = glCtx(g, 'efecto', origen); statRemove(g, q, [0, 0, 0, 0, 0, 0, dmg, direct], false, fx, q !== p); glRestore(g, pc); };
-  x.grow = (gid, n = 1) => { p.grown[gid] = (p.grown[gid] || 0) + n; fx.push('grow:' + gid); };
-  x.growth = (gid) => (p.grow[gid] || 0) + (p.grown[gid] || 0) + (p.grow[gid + PLUS] || 0) + (p.grown[gid + PLUS] || 0);
+  // (Juan 21/12) p.grow/p.grown pueden faltar (copia de campClone o jugador armado sin el inicio de campaña): antes rompía la pelea entera (Banco de la Corona, 217)
+  x.grow = (gid, n = 1) => { p.grown ||= {}; p.grown[gid] = (p.grown[gid] || 0) + n; fx.push('grow:' + gid); };
+  x.growth = (gid) => { const g = p.grow || {}, gn = p.grown || {}; return (g[gid] || 0) + (gn[gid] || 0) + (g[gid + PLUS] || 0) + (gn[gid + PLUS] || 0); };
   x.runWorks = (times = 1, mult = 1) => { for (let t = 0; t < times; t++) for (const w of p.works.slice()) FX[w.id]?.camp?.work?.tick?.({ ...campCtx(g, p, o, w.id, fx), w, mult }); };
   x.addWork = (wid) => campAddWork(g, p, o, wid, fx);
   // Veneno y Pactos (drow)
@@ -595,7 +596,7 @@ function campAddWork(g, p, o, id, fx) {
   const slots = (w) => FX[w]?.camp?.work?.slots || 1, need = slots(id);
   while (p.works.length && p.works.reduce((a, w) => a + slots(w.id), 0) + need > WORK_MAX) { const old = p.works.shift(); fx.push('workGone:' + old.id); }
   p.works.push({ id, age: 0 }); fx.push('work:' + id);
-  if (owns(p, 259)) { const pl = [p.deck, p.hand, p.used, p.burned].some((l) => l.includes(259 + PLUS)); p.grown[259] = (p.grown[259] || 0) + (pl ? 2 : 1); } // Patente: cada Obra construida en la run
+  if (owns(p, 259)) { p.grown ||= {}; const pl = [p.deck, p.hand, p.used, p.burned || []].some((l) => l.includes(259 + PLUS)); p.grown[259] = (p.grown[259] || 0) + (pl ? 2 : 1); } // Patente: cada Obra construida en la run
 }
 function campAfter(g, p, o, id, special, fx, s, op, c) {
   const k = special?.camp, attack = op[6] > 0 || op[7] > 0;
@@ -776,7 +777,16 @@ function campView(p) { return { ...Object.fromEntries(CAMP_COST_KEYS.filter((k) 
 function campClone(p) { return { ...(p.runes ? { runes: p.runes.slice() } : {}), works: (p.works || []).map((w) => ({ ...w })), burned: (p.burned || []).slice(), grown: { ...(p.grown || {}) } }; }
 function campValue(p) { let v = 0; if (p.venom > 0) v -= p.venom * (p.venom + 1) / 2 * 0.9; if (p.veil) v += p.veil * 0.8; if (p.boilerOn) { const pr = p.pressure || 0, mx = boilerMax(p); v += pr * 1.6 - (pr > mx - 2 ? (pr - mx + 2) * 6 : 0); } if (p.aimOn) v += p.hand.filter((h) => h === ARROW || h === ARROW + PLUS).length * arrowDmg(p) * 0.3 + (p.aim || 0) * 3 + (p.arrowTurn || 0) * 5 + (p.eyeTurn || 0) * 2; if (p.furyOn) v += (p.fury || 0) * 1.4 + (p.frenzy || 0) * 7; if (p.runes) for (const t of p.runes) v += (RUNE_V[t] || 2) * (p.runeTimes || 1); for (const w of p.works || []) v += FX[w.id]?.camp?.work?.value ?? 6; if (p.halfNext) v += 5; if (p.castleShield) v += 4; if (p.wallFloor != null) v += 4; return v; }
 // Campaña: meter una carta (maldición/estado) en la mano de un jugador; si la mano está llena, igual entra (la mano se agranda)
-export function giveCard(g, p, id) { if (!CARDS[id]) return false; p.hand.push(id); if (p.poisonVial && isState(id)) p.keepStates = Math.max(p.keepStates || 0, 1); /* Frasco de veneno (contra): los estados del rival a vos también duran un turno más */ return true; }
+// (S10 21/12, Juan: "las maldiciones tienen que ocupar lugar en la mano, no sumarse") una maldición o estado que te mete el rival
+// con la mano llena ocupa el lugar de una carta tuya (la última normal), que vuelve arriba del mazo: no se pierde, la levantás después
+export const CURSE_SLOT = { on: true };
+function aLaMano(q, cid) {
+  if (CURSE_SLOT.on && (isCurse(cid) || isState(cid)) && q.hand.length >= handSize(q)) {
+    for (let k = q.hand.length - 1; k >= 0; k--) if (!isCurse(q.hand[k]) && !isState(q.hand[k])) { q.deck.unshift(q.hand[k]); q.hand[k] = cid; return; }
+  }
+  q.hand.push(cid);
+}
+export function giveCard(g, p, id) { if (!CARDS[id]) return false; aLaMano(p, id); if (p.poisonVial && isState(id)) p.keepStates = Math.max(p.keepStates || 0, 1); /* Frasco de veneno (contra): los estados del rival a vos también duran un turno más */ return true; }
 // Campaña: sacar una maldición/estado de la mano (fogata, mercader, templo). Devuelve true si la sacó.
 export function removeCard(g, seat, i) { const p = g.players[seat]; if (i < 0 || i >= p.hand.length) return false; p.hand.splice(i, 1); while (p.hand.length < handSize(p)) p.hand.push(draw(g, p)); return true; }
 

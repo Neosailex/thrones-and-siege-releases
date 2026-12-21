@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.94.5 · 2026-12-21
+
+- Arreglo: peleas de campaña que se colgaban (Banco de la Corona y cartas que crecen). Edric, el príncipe: su mítica animada. Paneles y carteles de campaña más prolijos. Las maldiciones ocupan lugar en la mano. Cartel de errores (Ctrl+Shift+E).
+
 ## 0.94.4 · 2026-12-21
 
 - Menú: el fondo queda quieto; Ataque del rey sin zoom: se ve todo el tablero
