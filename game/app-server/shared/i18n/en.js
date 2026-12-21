@@ -621,6 +621,7 @@ export const campaignRules = {
   pitVoice: "Every turn it shuffles a curse into your deck; wall +{shield} for each curse in your hand",
 };
 export const camp = {
+  "208": ["Heir's Oath", "King's Strike: damage {o6}. Heir's Oath: for the rest of the fight your attacks +3, and you remove 1 curse from your hand or deck. Only with your king awake and not on the turn he acted alone; then he is knocked out for 2 turns"],   // (S10 21/12) mítica del príncipe
  "190": ["Rat Plague","Curse: cannot be played or discarded; takes up a slot in your hand"],
  "191": ["Debt","Curse: cannot be played or discarded; at the start of your turn you lose 1 brick"],
  "192": ["Fear","Curse: cannot be played or discarded; while it is in your hand your attacks deal 1 less"],

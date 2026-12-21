@@ -38,7 +38,7 @@ export const HITS = {
   152: h('piedra', 'alto'), 157: h('asalto', 'medio'), 159: h('asalto', 'medio'), 162: h('asalto', 'medio'), 166: h('asalto', 'medio'),
   174: h('magia', 'medio', 'drow'), 178: h('asalto', 'medio'),
   // míticas: el Ataque del rey de cada uno
-  180: h('asalto', 'medio'), 181: h('asalto', 'alto'), 182: h('flechas', 'alto'), 183: h('magia', 'medio', 'drow'), 184: h('explosion', 'medio'), 185: h('asalto', 'medio'),
+  180: h('asalto', 'medio'), 208: h('asalto', 'medio'),   /* 208: mítica del príncipe (campaña) */ 181: h('asalto', 'alto'), 182: h('flechas', 'alto'), 183: h('magia', 'medio', 'drow'), 184: h('explosion', 'medio'), 185: h('asalto', 'medio'),
   // campaña (cartas de bicho)
   196: h('fuego', 'medio'), 197: h('flechas', 'alto'), 198: h('asalto', 'medio'),
   // campaña estilo StS (25/10, 210-284; la versión + usa el de su carta base; las Obras pegan con el de su carta: origen 'obra:<id>')

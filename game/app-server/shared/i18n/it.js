@@ -1067,6 +1067,7 @@ export const cards = {
  ]
 };
 export const camp = {
+  "208": ["Giuramento dell'erede", "Attacco del re: danno {o6}. Giuramento dell'erede: per il resto dello scontro i tuoi attacchi +3, e rimuovi 1 maledizione dalla mano o dal mazzo. Solo con il re sveglio e non nel turno in cui ha agito da solo; poi resta svenuto 2 turni"],   // (S10 21/12) mítica del príncipe
  "190": [
   "Peste dei ratti",
   "Maledizione: non si può giocare né scartare; occupa un posto nella tua mano"

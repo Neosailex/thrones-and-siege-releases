@@ -28,6 +28,8 @@ export const CAMPAIGN_CARDS = {
   202: ['Red', 'Estado: mientras esté en tu mano no podés jugar ataques; desaparece al terminar tu turno', Z, Z, Z, { k: 'state' }],
   203: ['Herida', 'Maldición de pelea: no se juega ni se descarta; ocupa un lugar en tu mano y se va al terminar la pelea', Z, Z, Z, { k: 'curse', battle: true }],
   207: ['Escombros', 'Maldición de pelea: no se juega ni se descarta; ocupa un lugar en tu mano y se va al terminar la pelea', Z, Z, Z, { k: 'curse', battle: true }], // (S03 11/11) el derrumbe del Desenterrador
+  // (S10 21/12, Juan) mítica del príncipe (hijo de Aldric): solo campaña, se desbloquea con la Maestría humana al máximo y va en la manga
+  208: ['Juramento del heredero', 'Ataque del rey: daño 20. Juramento del heredero: lo que queda de la pelea tus ataques +3, y sacás 1 maldición de tu mano o tu mazo. Solo con tu rey despierto y no el turno en que actuó solo; después queda desmayado 2 turnos', [0, 10, 0, 10, 0, 0, 0, 0, 5], Z, [0, 0, 0, 0, 0, 0, 20, 0], { k: 'kingAttack', stun: 2, minCharge: 0, myth: 'principe' }]   /* números = MYTH.principe (races.js) */,
   205: ['Vulnerable', 'Estado: mientras esté en tu mano recibís 50 % más de daño; desaparece al terminar tu turno', Z, Z, Z, { k: 'state' }],
   206: ['Confusión', 'Estado: mientras esté en tu mano tus cartas cuestan de 2 menos a 2 más, al azar; desaparece al terminar tu turno', Z, Z, Z, { k: 'state' }],
   204: ['Quemadura', 'Estado: si te queda en la mano al terminar tu turno, perdés 3 de castillo; desaparece al terminar tu turno', Z, Z, Z, { k: 'state' }],

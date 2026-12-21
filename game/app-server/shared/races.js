@@ -176,7 +176,8 @@ const KO = [0, 0, 0, 0, 0, 0, 30, 0];
    Efectos de varios turnos: viven en p.effects (como los tácticos de 3 turnos) y el motor emite 'effectStart:<e>' al jugarla y
    'effectEnd:<e>' en el evento del turno en que se terminan. Números para balance en MYTH. */
 export const MYTH = {
-  humano: { e: 'blessing', turns: 3, per: 1 }, // Bendición de la luz: cada trabajador produce +1 (Juan: el doble por 5 turnos)
+  humano: { e: 'blessing', turns: 3, per: 1 },
+  principe: { atk: 3, purga: 1 }, // (S10 21/12, Juan) Juramento del heredero (carta 208, solo campaña, manga con Maestría humana 5): lo que queda de la pelea tus ataques +3 y saca 1 maldición // Bendición de la luz: cada trabajador produce +1 (Juan: el doble por 5 turnos)
   enano: { wall: 10 }, // Lluvia de escombros: +10 de muro (Juan 18/11; con +20 el enano 53 %, con +15 52,3 %, con +10 50,6 %) (va en el vector propio de la carta 181; el enano suma su +2 de muro)
   orco: { e: 'presence', turns: 5, add: 3 }, // Presencia del rey: tus cartas que hacen daño pegan +3 (bal: +2 por 3 turnos dejaba al orco en 47 %)
   elfo: { steal: true, n: 1 }, // Robo del balcón: elegís una carta de la mano rival y te la quedás (se juega una vez); bicho sin mano: le cancelás la próxima acción

@@ -1067,6 +1067,7 @@ export const cards = {
  ]
 };
 export const camp = {
+  "208": ["Serment de l'héritier", "Attaque du roi : dégâts {o6}. Serment de l'héritier : jusqu'à la fin du combat tes attaques +3, et tu retires 1 malédiction de ta main ou de ton deck. Seulement avec ton roi éveillé et pas au tour où il a agi seul ; ensuite il est assommé 2 tours"],   // (S10 21/12) mítica del príncipe
  "190": [
   "Peste des rats",
   "Malédiction : ne peut être ni jouée ni défaussée ; occupe une place dans votre main"

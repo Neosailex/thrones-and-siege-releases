@@ -1067,6 +1067,7 @@ export const cards = {
  ]
 };
 export const camp = {
+  "208": ["Juramento do herdeiro", "Ataque do rei: dano {o6}. Juramento do herdeiro: pelo resto da luta seus ataques +3, e você remove 1 maldição da mão ou do baralho. Só com seu rei acordado e não no turno em que agiu sozinho; depois ele fica desmaiado 2 turnos"],   // (S10 21/12) mítica del príncipe
  "190": [
   "Praga de Ratos",
   "Maldição: não pode ser jogada nem descartada; ocupa um espaço na sua mão"

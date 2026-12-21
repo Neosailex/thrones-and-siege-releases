@@ -1067,6 +1067,7 @@ export const cards = {
  ]
 };
 export const camp = {
+  "208": ["Sumpa ng Tagapagmana", "Atake ng Hari: pinsala {o6}. Sumpa ng Tagapagmana: sa natitirang laban +3 ang mga atake mo, at mag-alis ng 1 sumpa sa kamay o deck mo. Kapag gising lang ang hari mo at hindi sa tirang kumilos siyang mag-isa; pagkatapos ay walang malay siya nang 2 tira"],   // (S10 21/12) mítica del príncipe
  "190": [
   "Salot ng Daga",
   "Sumpa: hindi malalaro o maitatapon; sumasakop ng puwesto sa kamay mo"

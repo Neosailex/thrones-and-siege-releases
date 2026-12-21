@@ -360,6 +360,8 @@ function play__(g, i, choice = null) { // choice: elección de la carta (Trueque
 function mythEffect(g, p, o, id, seat, fx) {
   const r = FX[id]?.myth || raceOf(id), M = MYTH[r]; if (!M) return;
   fx.push('myth:' + r);
+  if (M.atk) { p.atkPlus = (p.atkPlus || 0) + M.atk; fx.push('atkPlus:' + M.atk); }   // (S10 21/12) Juramento del heredero (príncipe, campaña)
+  if (M.purga) { let n = M.purga; for (const L of [p.hand, p.deck, p.used]) { if (!L) continue; for (let i = L.length - 1; i >= 0 && n > 0; i--) if (isCurse(L[i])) { L.splice(i, 1); n--; fx.push('purga'); } } }
   if (M.e) { const extra = M.e === 'presence' ? 1 : 0; p.effects = p.effects.filter((e) => e.e !== M.e); p.effects.push({ e: M.e, turns: M.turns + extra, from: seat, ...(M.e === 'factory' ? { made: 0, drone: 0 } : {}) }); fx.push('effectStart:' + M.e); }
   if (M.steal) {
     if (o.pattern || o.weights || !o.hand.length) { o.rs ||= {}; o.rs.skipAct = (o.rs.skipAct || 0) + 1; fx.push('actionStolen'); }

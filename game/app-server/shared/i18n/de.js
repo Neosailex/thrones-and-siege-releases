@@ -1067,6 +1067,7 @@ export const cards = {
  ]
 };
 export const camp = {
+  "208": ["Eid des Erben", "Königsangriff: Schaden {o6}. Eid des Erben: für den Rest des Kampfes deine Angriffe +3, und du entfernst 1 Fluch aus Hand oder Deck. Nur mit wachem König und nicht in der Runde, in der er allein handelte; danach ist er 2 Runden bewusstlos"],   // (S10 21/12) mítica del príncipe
  "190": [
   "Rattenpest",
   "Fluch: Kann nicht gespielt oder abgeworfen werden; belegt einen Platz in deiner Hand"
