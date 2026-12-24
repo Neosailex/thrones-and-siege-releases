@@ -22,6 +22,7 @@ import * as EQ from './equipos.mjs';
 import * as ES from './estadisticas.mjs';
 import { dominio } from './dominio.mjs';
 import * as REP from './partidas.mjs';
+import * as ERR from './errores.mjs';
 import { apiCodes } from './codigos.mjs';
 
 // Instaladores (Releases del repo público, los arma instalador.yml): Windows .exe, Mac .dmg (Apple Silicon e Intel) y
@@ -66,6 +67,7 @@ app.use('/api', apiCodes); // errores con código para cada idioma ({ error, err
 app.use('/api/nube', express.json({ limit: '900kb' })); // progreso en la nube: el guardado completo puede pesar
 app.use('/api/estad', express.json({ limit: '64kb' })); // (S08 11/12) estadísticas: hasta 40 partidas juntas
 app.use('/api/partidas', express.json({ limit: '128kb' })); // (S08 13/12) repeticiones: una partida pesa unos pocos KB (tope 96 KB)
+app.use('/api/errores', express.json({ limit: '32kb' })); // (S08 22/12) errores del juego: hasta 10 juntos con su pila recortada
 app.use('/api', express.json({ limit: '4kb' }));
 app.get('/', (q, r, next) => { if (q.query.server || process.env.NO_LANDING) return next(); r.setHeader('Cache-Control', 'no-cache'); r.sendFile(LANDING, (e) => e && next()); });
 app.get('/ranking', (_q, r) => { r.setHeader('Cache-Control', 'no-cache'); r.sendFile(path.join(SITE, 'ranking.html')); }); // ranking y perfiles en la web (?p=<id público>)
@@ -133,6 +135,9 @@ const adminOk = (k) => !!process.env.ADMIN_KEY && typeof k === 'string' && k.len
 app.get('/api/admin/reports', (q, r) => (adminOk(q.query.key) ? r.json(DB.pendingReports()) : r.sendStatus(403)));
 app.post('/api/admin/action', (q, r) => (adminOk(q.body?.key) ? r.json(DB.adminAction(q.body.target, q.body.action)) : r.sendStatus(403)));
 // (S02 22/11) equipos con problemas (imágenes que no cargan, menos de 20 FPS): reporte corto sin datos personales (equipos.mjs)
+// (S08 22/12) errores del juego que llegan solos (errores.mjs; cliente game/errores.js). Sin datos personales; resumen con ADMIN_KEY
+app.post('/api/errores', (q, r) => { const x = ERR.guardar(q.body || {}, q.headers['user-agent'], q.headers['fly-client-ip'] || q.ip); r.status(x.ok ? 200 : x.error === 'muchos' ? 429 : 400).json(x); });
+app.get('/api/errores/resumen', (q, r) => (adminOk(q.query.key) ? r.json(ERR.resumen({ dias: q.query.dias, n: q.query.n })) : r.sendStatus(403)));
 app.post('/api/equipo', (q, r) => { const x = EQ.guardar(q.body || {}, q.headers['user-agent']); r.status(x.ok ? 200 : 400).json(x); });
 // (S08 11/12) estadísticas de juego: resumen de cada partida (estadisticas.mjs); se apagan en Ajustes. Página para Juan con ADMIN_KEY
 app.post('/api/estad', (q, r) => { const x = ES.guardar(q.body || {}); r.status(x.ok ? 200 : 400).json(x); });

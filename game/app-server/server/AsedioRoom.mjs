@@ -148,7 +148,7 @@ export class AsedioRoom extends Room {
   seatOf(client) { return this.seats.findIndex((s) => s.sessionId === client.sessionId); }
   clientOf(seat) { return this.clients.find((c) => c.sessionId === this.seats[seat]?.sessionId); }
   info(seat) { return { seat, pubs: this.seats.map((s) => s.pub), names: this.seats.map((s) => s.name), ratings: this.seats.map((s) => s.rating), rks: this.seats.map((s) => s.rk || null), races: this.seats.map((s) => s.race), priv: this.priv,
-    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), marcos: this.seats.map((s) => s.marco || 'clasico'), retratos: this.seats.map((s) => s.retrato || null), starter: this.starter ?? null, vsMs: VS_MS, botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
+    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), union: this.parUnion(seat), marcos: this.seats.map((s) => s.marco || 'clasico'), retratos: this.seats.map((s) => s.retrato || null), starter: this.starter ?? null, vsMs: VS_MS, botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
 
   start() {
     this.lock();
@@ -161,9 +161,19 @@ export class AsedioRoom extends Room {
     this.listo = this.seats.map((x) => !!x.ai); this.relojAs = false; this.t0 = Date.now();   // (S08 16/12) el reloj del As espera los 'listo'
     this.listoTimer?.clear(); this.listoTimer = this.clock.setTimeout(() => this.arrancarRelojAs(), LISTO_MAX_MS);
     this.g = nuevaGrabada({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true }); // (S02 13/12) grabada: semilla + jugadas (docs/repeticiones.md) // arranca en la fase de elegir el As
+    // (S08 23/12) los fondos de los dos y su par de unión van ANTES de 'start' (el cliente carga art2/union/<izq>_<der> durante el VS);
+    // 'start' los sigue trayendo igual (clientes viejos: todo como antes)
+    for (const [seat] of this.seats.entries()) this.clientOf(seat)?.send('fondos', { seat, fondos: this.seats.map((x) => x.fondo || 'a'), union: this.parUnion(seat) });
     for (const [seat] of this.seats.entries()) this.clientOf(seat)?.send('start', this.info(seat));
     const pre = []; for (const [seat, x] of this.seats.entries()) if (x.sleeve != null) { const ev = E.chooseSleeve(this.g, seat, x.sleeve); if (ev) pre.push(ev); } // "Guardar mítica siempre": el As ya viene elegido desde el cliente
     this.sync(pre);
+  }
+
+  // (S08 23/12) par de unión de los fondos visto desde `seat`: su mitad a la izquierda, la del rival a la derecha. Los corrompidos usan
+  // la franja de su set base (a_corr|c → a_c); mismo set base de los dos lados → sin franja (null). Igual que parUnion() de game/sets.js.
+  parUnion(seat) {
+    const base = (x) => String(x || 'a').replace(/_corr$/, ''), l = base(this.seats[seat]?.fondo), r = base(this.seats[1 - seat]?.fondo);
+    return l === r ? null : `${l}_${r}`;
   }
 
   act(client, fn, pendingAction = false) {

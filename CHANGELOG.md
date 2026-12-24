@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.95.0 · 2026-12-24
+
+- Edric, el príncipe: mítica completa (aura, rayo y sonidos), caminata, desmayo, festejo y derrota, y su lugar en la campaña humana. Uniones pintadas entre los dos fondos de cada partida. Los bichos ya no usan tropas ni trabajadores de castillo y cada carta de bicho tiene su animación. Ejércitos de fondo también en el online y la campaña; en el online los fondos llegan antes de arrancar. Fábrica gnoma desde el balcón de Fizzwick. Edificios de fondo por raza. Humo del taller arreglado. El rey ya no crece en el Ataque del rey. Errores del juego llegan solos para arreglarlos más rápido.
+
 ## 0.94.5 · 2026-12-21
 
 - Arreglo: peleas de campaña que se colgaban (Banco de la Corona y cartas que crecen). Edric, el príncipe: su mítica animada. Paneles y carteles de campaña más prolijos. Las maldiciones ocupan lugar en la mano. Cartel de errores (Ctrl+Shift+E).

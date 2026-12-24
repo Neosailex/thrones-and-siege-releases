@@ -46,7 +46,7 @@ export const CAMPAIGN_CARDS = {
   309: ['Mordida', 'Daño 9', Z, Z, o({ dmg: 9 }), { k: 'bug' }],
   310: ['Cava', 'Su próximo golpe saltea tu muro', Z, Z, Z, { k: 'bug', then: 311, intent: 'Cava: su próximo golpe va directo a tu castillo', kind: 'effect' }],
   311: ['Emerge', '7 directo al castillo', Z, Z, o({ direct: 7 }), { k: 'bug' }],
-  312: ['Se entierra', 'Muro +8 hasta su próximo turno', Z, Z, Z, { k: 'bug', tempWall: 8, intent: 'Se entierra: muro +8 hasta su turno', kind: 'wall' }],
+  312: ['Se entierra', 'Escudo +8 hasta su próximo turno', Z, Z, Z, { k: 'bug', tempWall: 8, intent: 'Se entierra: escudo +8 hasta su turno', kind: 'wall' }],
   313: ['Rugido', 'Sus ataques +3 (toda la pelea)', Z, Z, Z, { k: 'bug', atkUp: 3, intent: 'Ruge: sus ataques +3', kind: 'effect' }],
   314: ['Garrotazo', 'Daño 12', Z, Z, o({ dmg: 12 }), { k: 'bug' }],
   315: ['Aplastar', 'Daño 7 y te mete Brecha', Z, Z, o({ dmg: 7 }), { k: 'bug', give: 193 }],
@@ -55,7 +55,7 @@ export const CAMPAIGN_CARDS = {
   318: ['Mordisco de murciélago', 'Daño 3', Z, Z, o({ dmg: 3 }), { k: 'bug' }],
   319: ['Junta piedras', 'No ataca: el próximo turno golpea fuerte', Z, Z, Z, { k: 'bug', intent: 'Junta piedras: el próximo turno golpea fuerte', kind: 'effect' }],
   320: ['Golpe de piedra', 'Daño 14', Z, Z, o({ dmg: 14 }), { k: 'bug' }],
-  321: ['Ronquido', 'Duerme: muro +6 (se despierta si le pegás)', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Duerme: muro +6 (si le pegás, se despierta)', kind: 'wall' }],
+  321: ['Ronquido', 'Duerme: escudo +6 (se despierta si le pegás)', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Duerme: escudo +6 (si le pegás, se despierta)', kind: 'wall' }],
   322: ['Zarpazo', 'Daño 8 y rival −1 mago', Z, Z, o({ dmg: 8, ma: 1 }), { k: 'bug' }],
   323: ['Rayo de la torre', 'Daño 10', Z, Z, o({ dmg: 10 }), { k: 'bug' }],
   324: ['Humo de la torre', 'Te mete Humo (no ves su intención)', Z, Z, Z, { k: 'bug', give: 195, intent: 'Te tira humo: no vas a ver su intención', kind: 'effect' }],
@@ -112,7 +112,7 @@ export const CAMPAIGN_CARDS = {
   375: ['Garra de sombra', 'Daño 3', Z, Z, o({ dmg: 3 }), { k: 'bug' }],
   377: ['Hilo maldito', 'Daño 4 y te mete una Plaga de ratas que se queda en tu mazo', Z, Z, o({ dmg: 4 }), { k: 'bug' }],
   378: ['Abrazo de telaraña', 'Daño 10', Z, Z, o({ dmg: 10 }), { k: 'bug' }],
-  379: ['Capullo', 'Muro +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Se envuelve: muro +8', kind: 'wall' }],
+  379: ['Capullo', 'Escudo +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Se envuelve: escudo +8', kind: 'wall' }],
   380: ['Se esfuma', 'Intangible hasta su próximo turno (cada golpe le hace 1) y te mete Quemadura', Z, Z, Z, { k: 'bug', give: 204, intent: 'Se esfuma: cada golpe le hace 1 y te mete Quemadura', kind: 'effect' }],
   381: ['Guadaña', 'Daño 6, dos veces', Z, Z, o({ dmg: 6 }), { k: 'bug', hits: 2 }],
   382: ['Invoca dagas', 'Invoca dagas (secuaz): si siguen vivas a los 3 turnos, explotan', Z, Z, Z, { k: 'bug', intent: 'Invoca dagas: explotan en 3 turnos si no las rompés', kind: 'effect' }],
@@ -140,7 +140,7 @@ export const CAMPAIGN_CARDS = {
   604: ['Hoguera', 'Daño 9', Z, Z, o({ dmg: 9 }), { k: 'bug' }],
   605: ['Penitencia', 'Daño 5 y te mete Miedo (si no tenés ya 2)', Z, Z, o({ dmg: 5 }), { k: 'bug', give: 192, giveMax: 2 }],
   606: ['Martillazo', 'Daño 10', Z, Z, o({ dmg: 10 }), { k: 'bug' }],
-  607: ['Reforjar', 'Muro +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Se reforja: muro +8', kind: 'wall' }],
+  607: ['Reforjar', 'Escudo +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Se reforja: escudo +8', kind: 'wall' }],
   608: ['Pico', 'Daño 8', Z, Z, o({ dmg: 8 }), { k: 'bug' }],
   609: ['Túnel', '6 directo al castillo', Z, Z, o({ direct: 6 }), { k: 'bug' }],
   610: ['Cadenazo', 'Daño 10', Z, Z, o({ dmg: 10 }), { k: 'bug' }],
@@ -150,26 +150,26 @@ export const CAMPAIGN_CARDS = {
   614: ['Látigo', 'Daño 5', Z, Z, o({ dmg: 5 }), { k: 'bug' }],
   615: ['Llamado de la jauría', 'Daño 3, dos veces', Z, Z, o({ dmg: 3 }), { k: 'bug', hits: 2 }],
   616: ['Golpe de maza', 'Daño 8', Z, Z, o({ dmg: 8 }), { k: 'bug' }],
-  617: ['Redoble', 'Muro +6', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Redobla: muro +6', kind: 'wall' }],
+  617: ['Redoble', 'Escudo +6', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Redobla: escudo +6', kind: 'wall' }],
   618: ['Flecha negra', 'Daño 7', Z, Z, o({ dmg: 7 }), { k: 'bug' }],
   619: ['Disparo doble', '5 directo al castillo', Z, Z, o({ direct: 5 }), { k: 'bug' }],
   620: ['Raíz', 'Daño 8', Z, Z, o({ dmg: 8 }), { k: 'bug' }],
-  621: ['Enredadera', 'Muro +5', Z, Z, Z, { k: 'bug', wallUp: 5, intent: 'Se enreda: muro +5', kind: 'wall' }],
+  621: ['Enredadera', 'Escudo +5', Z, Z, Z, { k: 'bug', wallUp: 5, intent: 'Se enreda: escudo +5', kind: 'wall' }],
   622: ['Rayo de luna', 'Daño 10', Z, Z, o({ dmg: 10 }), { k: 'bug' }],
-  623: ['Reflejo', 'Muro +6', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Se refleja: muro +6', kind: 'wall' }],
+  623: ['Reflejo', 'Escudo +6', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Se refleja: escudo +6', kind: 'wall' }],
   624: ['Engranaje', 'Daño 8', Z, Z, o({ dmg: 8 }), { k: 'bug' }],
-  625: ['Tic-tac', 'Muro +5', Z, Z, Z, { k: 'bug', wallUp: 5, intent: 'Tic-tac: muro +5', kind: 'wall' }],
+  625: ['Tic-tac', 'Escudo +5', Z, Z, Z, { k: 'bug', wallUp: 5, intent: 'Tic-tac: escudo +5', kind: 'wall' }],
   626: ['Llave inglesa', 'Daño 6', Z, Z, o({ dmg: 6 }), { k: 'bug' }],
-  627: ['Remache', 'Muro +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Remacha: muro +8 (cuida las torretas)', kind: 'wall' }],
+  627: ['Remache', 'Escudo +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Remacha: escudo +8 (cuida las torretas)', kind: 'wall' }],
   628: ['Frasco ácido', 'Daño 7', Z, Z, o({ dmg: 7 }), { k: 'bug' }],
   629: ['Explosión', 'Daño 10', Z, Z, o({ dmg: 10 }), { k: 'bug' }],
   630: ['Mordida venenosa', 'Daño 6 y veneno +1', Z, Z, o({ dmg: 6 }), { k: 'bug', venom: 1 }],
-  631: ['Telaraña', 'Muro +6', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Teje: muro +6', kind: 'wall' }],
+  631: ['Telaraña', 'Escudo +6', Z, Z, Z, { k: 'bug', wallUp: 6, intent: 'Teje: escudo +6', kind: 'wall' }],
   632: ['Puñal', 'Daño 7', Z, Z, o({ dmg: 7 }), { k: 'bug' }],
   634: ['Grito del pozo', 'Daño 9', Z, Z, o({ dmg: 9 }), { k: 'bug' }],
   635: ['Susurro del pozo', 'Daño 4 y te mete Miedo (si no tenés ya 2)', Z, Z, o({ dmg: 4 }), { k: 'bug', give: 192, giveMax: 2 }],
   636: ['Golpe del abismo', 'Daño 8', Z, Z, o({ dmg: 8 }), { k: 'bug' }],
-  637: ['Sello oscuro', 'Muro +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Se sella: muro +8', kind: 'wall' }],
+  637: ['Sello oscuro', 'Escudo +8', Z, Z, Z, { k: 'bug', wallUp: 8, intent: 'Se sella: escudo +8', kind: 'wall' }],
 };
 export const CURSE_IDS = [190, 191, 192];
 export const STATE_IDS = [193, 194, 195];
@@ -198,6 +198,9 @@ function def(id, name, race, rar, d) {
   mk(id, false); mk(id + PLUS, true); CAMP_INFO[id] = { race, rar, kw };
 }
 const ST = new Set([193, 194, 195]); // estados
+// (S02 22/12) estados en la mano rival: en la vista del jugador (viewFor) la mano rival viene oculta (null) y trae solo la cuenta (stHand);
+// antes Banquete de sombras (262) y Corte limpio (266) rompían el texto de la carta en la mano (salía en blanco)
+const stMano = (o) => (o.hand ? o.hand.filter((id) => ST.has(id)).length : o.stHand || 0);
 const pick = (x, a, b) => (x.plus ? b : a);
 
 /* ---------- Humanos: el Oro ---------- */
@@ -312,18 +315,18 @@ def(259, 'Patente', 'gnomo', 'poco', { cost: c(0, 0, 8), kw: ['crece'], text: 'C
 def(260, 'Telaraña', 'drow', 'comun', { cost: c(0, 0, 4), text: 'Le metés 2 Pánicos al rival', plusText: 'Le metés 3 Pánicos al rival', camp: { after: (x) => x.give(x.o, 194, pick(x, 2, 3)) } });
 def(261, 'Daga envenenada', 'drow', 'comun', { cost: c(0, 5), o: o({ dmg: 6 }), text: 'Daño 6 y le metés 1 Brecha al rival', plusText: 'Daño 9 y le metés 1 Brecha al rival', plus: { o: o({ dmg: 9 }) }, camp: { after: (x) => x.give(x.o, 193) } });
 def(262, 'Banquete de sombras', 'drow', 'comun', { cost: c(0, 0, 6), text: 'Daño 4 por cada estado en la mano rival', plusText: 'Daño 5 por cada estado en la mano rival',
-  camp: { dyn: (x) => { x.op[6] = pick(x, 4, 5) * x.o.hand.filter((id) => ST.has(id)).length; } } });
+  camp: { dyn: (x) => { x.op[6] = pick(x, 4, 5) * stMano(x.o); } } });
 def(263, 'Niebla', 'drow', 'comun', { cost: c(0, 0, 3), text: 'Le metés 1 Humo al rival y levantás 1 carta', plusText: 'Le metés 1 Humo al rival y levantás 2 cartas', camp: { after: (x) => { x.give(x.o, 195); x.draw(pick(x, 1, 2)); } } });
 def(264, 'Nido de arañas', 'drow', 'poco', { cost: c(0, 0, 8), kw: ['obra'], text: 'Obra: le metés 1 Pánico al rival al empezar cada turno tuyo', plusText: 'Obra: le metés 1 Pánico al rival al empezar cada turno tuyo, y 1 Brecha cada 2 turnos',
   camp: { work: { value: 6, tick: (x) => { x.give(x.o, 194); if (x.plus && x.w.age % 2 === 1) x.give(x.o, 193); } } } });
 def(265, 'Susurro venenoso', 'drow', 'poco', { cost: cf(0, 0, 5, 1), text: 'Esta pelea, el rival pierde 2 de castillo por cada estado que tenga en la mano al terminar su turno', plusText: 'Esta pelea, el rival pierde 3 de castillo por cada estado que tenga en la mano al terminar su turno',
   camp: { after: (x) => { x.p.poison = Math.max(x.p.poison || 0, pick(x, 2, 3)); } } });
 def(266, 'Corte limpio', 'drow', 'comun', { cost: c(0, 6), text: 'Daño 7; si el rival tiene un estado en la mano, daño 12', plusText: 'Daño 9; si el rival tiene un estado en la mano, daño 15',
-  camp: { dyn: (x) => { x.op[6] = x.o.hand.some((id) => ST.has(id)) ? pick(x, 12, 15) : pick(x, 7, 9); } } });
+  camp: { dyn: (x) => { x.op[6] = stMano(x.o) > 0 ? pick(x, 12, 15) : pick(x, 7, 9); } } });
 def(267, 'Maldición de Vaelith', 'drow', 'rara', { cost: cf(0, 0, 10, 3), kw: ['quema'], text: 'Le metés una Plaga de ratas en el mazo al rival (para toda la pelea)', plusText: 'Le metés 2 Plagas de ratas en el mazo al rival (para toda la pelea)',
   camp: { after: (x) => x.giveDeck(x.o, 190, pick(x, 1, 2)) } });
 def(268, 'Robo de sombras', 'drow', 'poco', { cost: c(0, 0, 6), text: 'Le robás 4 de cada recurso por cada estado en su mano (hasta 12 de cada uno)', plusText: 'Le robás 4 de cada recurso por cada estado en su mano (hasta 18 de cada uno)',
-  camp: { after: (x) => { const n = Math.min(pick(x, 12, 18), 4 * x.o.hand.filter((id) => ST.has(id)).length); for (const k of ['brick', 'weapon', 'crystal']) { const t = Math.min(n, x.o[k]); x.o[k] -= t; x.p[k] += t; } } } });
+  camp: { after: (x) => { const n = Math.min(pick(x, 12, 18), 4 * stMano(x.o)); for (const k of ['brick', 'weapon', 'crystal']) { const t = Math.min(n, x.o[k]); x.o[k] -= t; x.p[k] += t; } } } });
 def(269, 'Reina de las arañas', 'drow', 'rara', { cost: cf(0, 0, 12, 2), text: 'Daño 3 por cada estado que le metiste al rival en esta pelea', plusText: 'Daño 4 por cada estado que le metiste al rival en esta pelea',
   camp: { dyn: (x) => { x.op[6] = pick(x, 3, 4) * (x.p.statesGiven || 0); } } });
 

@@ -51,7 +51,8 @@ export const RULES = {
   // Ataque grande cada N turnos (T3): ese turno la IA juega su mejor ataque
   bigHit: { text: (r) => `Cada ${r.every} turnos lanza su mejor ataque`, onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.rs.big = (p.rs.big || 0) + 1; p.forceAttack = p.rs.big % r.every === 0; if (p.forceAttack) info.fx.push('rule:bigHit'); } },
   // Muro que se regenera (Lor enano)
-  regenWall: { text: (r) => `Su muro se regenera +${r.amount} por turno`, onTurnStart(g, me, r, info) { if (info.seat !== me) return; g.players[me].wall += r.amount; info.fx.push('rule:regenWall'); } },
+  // (S03 22/12) el texto depende del tipo de rival (r.tipo, lo pone marcarTipo/makeBattle): un mob no tiene muro, tiene escudo
+  regenWall: { text: (r) => `Su ${r.tipo === 'mob' ? 'escudo' : r.tipo === 'asentamiento' ? 'empalizada' : 'muro'} se regenera +${r.amount} por turno`, onTurnStart(g, me, r, info) { if (info.seat !== me) return; g.players[me].wall += r.amount; info.fx.push('rule:regenWall'); } },
   // Furia (Lor orco): cada ataque que recibe le suma +amount a su próximo ataque
   enrage: { text: (r) => `Cada ${r.every > 1 ? r.every + ' ataques tuyos le suman' : 'ataque tuyo le suma'} +${r.amount} a su próximo ataque`, onCardPlayed(g, me, r, info) { if (info.seat === me || !info.attack) return; const p = g.players[me]; p.rs.enr = (p.rs.enr || 0) + 1; if (p.rs.enr % (r.every || 1)) return; p.rage = (p.rage || 0) + r.amount; info.fx.push('rule:enrage'); } },
   // Castillo bajo pega más (Gorrak)
@@ -176,7 +177,7 @@ export const RULES = {
   // Escurridizo: la primera vez que recibe daño, ignora `amount`
   curlOnce: { text: (r) => `La primera vez que recibe daño, ignora ${r.amount}`, onDamage(g, me, r, info) { const p = g.players[me]; if (info.seat !== me || p.rs.curled || !((info.wall || 0) + (info.castle || 0) > 0)) return; p.rs.curled = true; const c = Math.min(r.amount, info.castle || 0); p.castle += c; p.wall += Math.min(r.amount - c, info.wall || 0); info.fx.push('rule:curlOnce'); } },
   // Gusano: cava (su próximo golpe saltea tu muro) y se entierra (muro de bicho hasta su turno): lo hacen sus acciones (310-312)
-  burrow: { text: () => 'Cava: su próximo golpe va directo a tu castillo; se entierra: muro +8 hasta su próximo turno' },
+  burrow: { text: () => 'Cava: su próximo golpe va directo a tu castillo; se entierra: escudo +8 hasta su próximo turno' },
   // Secuaz (minion en el enemigo): segundo muro con vida propia; mientras vive le cura `heal` por turno al castillo y sus ataques +atk; al caer, +rage
   minion: { text: (r) => `Tiene un secuaz (${r.name || 'torre'}, vida ${r.hp}): tus ataques le pegan primero` + (r.heal || r.atk ? `; mientras vive${r.heal ? ` le cura ${r.heal} por turno` : ''}${r.heal && r.atk ? ' y' : ''}${r.atk ? ` sus ataques +${r.atk}` : ''}` : '') + (r.rage ? `; cuando cae, sus ataques +${r.rage}` : ''),
     onBattleStart(g, me) { const p = g.players[me]; p.rs.c0 = p.castle; },
@@ -189,7 +190,7 @@ export const RULES = {
   woundOnHit: { text: () => 'Cada golpe que llega a tu castillo te mete una Herida', onDamage(g, me, r, info) { if (info.seat === me || info.from !== me || !(info.castle > 0)) return; E.giveCard(g, g.players[info.seat], r.id || 203); info.fx.push('curse:' + (r.id || 203)); } },
   /* ---- reino enano (S03 04/11) ---- */
   // Duerme N turnos (Oso): juega su acción de dormir (armadura); si le pegás, se despierta. Despierto, su patrón normal.
-  sleep: { text: (r) => `Duerme ${r.turns} turnos (gana muro); si le pegás, se despierta`,
+  sleep: { text: (r) => `Duerme ${r.turns} turnos (gana escudo); si le pegás, se despierta`,
     onBattleStart(g, me, r) { const p = g.players[me]; p.rs.asleep = r.turns; p.rs.next = r.id; },
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; if (p.rs.asleep > 0) { p.rs.asleep--; p.rs.next = r.id; if (!p.rs.asleep) { p.rs.next = null; info.fx.push('rule:wake'); } } },
     onDamage(g, me, r, info) { const p = g.players[me]; if (info.seat !== me || !(p.rs.asleep > 0) || !((info.wall || 0) + (info.castle || 0) > 0)) return; p.rs.asleep = 0; if (p.rs.next === r.id) p.rs.next = null; info.fx.push('rule:wake'); } },
@@ -212,14 +213,14 @@ export const RULES = {
   // (S03 17/11, S10) rendición: la agrega makeBattle (enemy.surrender), no se lista como regla
   surrender: { text: (r) => `Se rinde si su castillo baja al ${Math.round(r.at * 100)} % o menos`,
     onTurnStart(g, me, r, info) { const p = g.players[me]; if (info.seat === me || p.rs.surr || g.winner != null || p.castle > r.at * (p.castle0 || p.castle)) return; p.rs.surr = true; g.surrender = { at: r.at, castle: p.castle }; info.fx?.push('surrender'); if (info.ev) info.ev.surrender = true; } },
-  malleable: { text: (r) => `Cada golpe que recibe le da muro: ${r.start}, después ${r.start + 1}, ${r.start + 2}… (hasta ${r.max || 99}); en cada turno tuyo vuelve a ${r.start}`, onTurnStart(g, me, r, info) { if (info.seat !== me) g.players[me].rs.mal = r.start; }, onDamage(g, me, r, info) { const p = g.players[me]; if (info.seat !== me || !((info.wall || 0) + (info.castle || 0) > 0)) return; p.rs.mal = (p.rs.mal ?? r.start); p.wall += p.rs.mal; if (p.capWall != null) p.wall = Math.min(p.wall, p.capWall); p.rs.mal = Math.min(r.max || 99, p.rs.mal + 1); info.fx.push('rule:malleable'); } },
+  malleable: { text: (r) => `Cada golpe que recibe le da escudo: ${r.start}, después ${r.start + 1}, ${r.start + 2}… (hasta ${r.max || 99}); en cada turno tuyo vuelve a ${r.start}`, onTurnStart(g, me, r, info) { if (info.seat !== me) g.players[me].rs.mal = r.start; }, onDamage(g, me, r, info) { const p = g.players[me]; if (info.seat !== me || !((info.wall || 0) + (info.castle || 0) > 0)) return; p.rs.mal = (p.rs.mal ?? r.start); p.wall += p.rs.mal; if (p.capWall != null) p.wall = Math.min(p.wall, p.capWall); p.rs.mal = Math.min(r.max || 99, p.rs.mal + 1); info.fx.push('rule:malleable'); } },
   // Cura de castillo por turno (Ent)
   regenCastle: { text: (r) => `Se cura ${r.amount} por turno`, onBattleStart(g, me) { g.players[me].rs.c0 = g.players[me].castle; }, onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.castle = Math.min(p.rs.c0 || p.castle, p.castle + r.amount); info.fx.push('rule:regenCastle'); } },
   // Intangible un turno sí y uno no (Serpiente): el turno que juega "Se sumerge", hasta su próximo turno, cada golpe le hace 1
   intangibleEvery: { text: () => 'Un turno sí y uno no se vuelve intangible: cada golpe le hace 1', onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.intangible = false; }, onCardPlayed(g, me, r, info) { if (info.seat === me && info.id === r.id) g.players[me].intangible = true; } },
   /* ---- reino gnomo (S03 04/11) ---- */
   // Placas (Tortuga): cada turno vuelve a tener `n` de muro; cada golpe que le llega a la vida le baja 1 placa
-  plates: { text: (r) => `Placas: cada turno vuelve a tener ${r.n} de muro; cada golpe a su vida le saca una placa`, onBattleStart(g, me, r) { g.players[me].rs.plates = r.n; }, onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.wall = Math.max(p.wall, p.rs.plates || 0); }, onDamage(g, me, r, info) { const p = g.players[me]; if (info.seat === me && info.castle > 0 && p.rs.plates > 0) { p.rs.plates--; info.fx.push('rule:plates'); } } },
+  plates: { text: (r) => `Placas: cada turno vuelve a tener ${r.n} de escudo; cada golpe a su vida le saca una placa`, onBattleStart(g, me, r) { g.players[me].rs.plates = r.n; }, onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.wall = Math.max(p.wall, p.rs.plates || 0); }, onDamage(g, me, r, info) { const p = g.players[me]; if (info.seat === me && info.castle > 0 && p.rs.plates > 0) { p.rs.plates--; info.fx.push('rule:plates'); } } },
   // Estasis (Autómata): mientras sus orbes (secuaz) vivan, al empezar su turno te saca una carta de la mano
   stasis: { text: () => 'Mientras sus orbes vivan, cada turno te saca una carta de la mano', onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], o = g.players[1 - me]; if (!(p.minionHp > 0) || !o.hand.length) return; const i = Math.floor(g._rnd() * o.hand.length); o.used.push(o.hand[i]); o.hand.splice(i, 1); info.fx.push('rule:stasis'); } },
   // Devorador del tiempo: cada N cartas que jugás te corta el turno y gana +atk
@@ -273,9 +274,9 @@ export const RULES = {
   /* ---- Heraldos (S03 11/11, pedido de S10): los 18 jefes finales de región y sus marcas (la regla chica que le dejan al rey que corrompieron).
      Cada regla tiene `intent(g, me, r)`: lo que va a hacer al empezar su próximo turno (aiIntent lo antepone a la intención). ---- */
   // Tesorero Negro: al empezar su turno te roba `amount` de tu recurso más alto y se blinda con lo robado (muro +2 por cada uno)
-  hoard: { text: (r) => `Al empezar su turno te roba ${r.amount} de tu recurso más alto y se blinda: muro +${r.wall ?? 2} por cada uno`,
+  hoard: { text: (r) => `Al empezar su turno te roba ${r.amount} de tu recurso más alto y se blinda: escudo +${r.wall ?? 2} por cada uno`,
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], o = g.players[1 - me], k = topRes(o), n = Math.min(r.amount, o[k]); if (n <= 0) return; o[k] -= n; if (!p.mob) p[k] += n; p.wall += n * (r.wall ?? 2); /* (S03 16/11) un mob no se queda lo robado: solo armadura */ p.rs.stolen = (p.rs.stolen || 0) + n; info.fx.push('rule:hoard'); },
-    intent: (g, me, r) => { const o = g.players[1 - me], k = topRes(o), n = Math.min(r.amount, o[k]); return n > 0 ? I('hoard', { n, res: RES_NAME[k], w: n * (r.wall ?? 2) }, 'Te roba {n} {res} y se blinda (+{w} muro)') : null; } },
+    intent: (g, me, r) => { const o = g.players[1 - me], k = topRes(o), n = Math.min(r.amount, o[k]); return n > 0 ? I('hoard', { n, res: RES_NAME[k], w: n * (r.wall ?? 2) }, 'Te roba {n} {res} y se blinda (+{w} escudo)') : null; } },
   // Dama de los Estandartes: planta un estandarte cada `every` turnos (hasta `max`): +`atk` a sus ataques cada uno. Los estandartes son su secuaz (vida `hp` cada uno): tus ataques los rompen primero
   banners: { text: (r) => `Planta un estandarte cada ${r.every} turnos (hasta ${r.max}; vida ${r.hp} cada uno): sus ataques +${r.atk} por estandarte en pie. Tus ataques rompen primero los estandartes`,
     onBattleStart(g, me, r) { packSet(g.players[me], 'Estandartes', r.hp, r.start || 0, 'atk', r.atk); },
@@ -287,10 +288,10 @@ export const RULES = {
     onTurnStart(g, me, r, info) { const p = g.players[me], o = g.players[1 - me]; if (info.seat !== me) return; p.rs.inq = (p.rs.inq || 0) + 1; o.inqRes = 0; if (p.rs.inq % (r.every || 1)) return; o.inqRes = RES_IDX[topRes(o)]; info.fx.push('rule:inquisition:' + topRes(o)); },
     intent: (g, me, r) => { const p = g.players[me]; return ((p.rs.inq || 0) + 1) % (r.every || 1) ? null : I('inquisition', { res: RES_NAME[topRes(g.players[1 - me])] }, 'Prohíbe tus {res} (te cuestan el doble)'); } },
   // Yunque Hueco: al empezar su turno recupera `pct` del muro que perdió desde su turno anterior
-  hollowWall: { text: (r) => `Al empezar su turno recupera ${Math.round(r.pct * 100)} % del muro que le rompiste`,
+  hollowWall: { text: (r) => `Al empezar su turno recupera ${Math.round(r.pct * 100)} % del escudo que le rompiste`,
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], back = Math.floor((p.rs.wLost || 0) * r.pct); p.rs.wLost = 0; if (back > 0) { p.wall += back; info.fx.push('rule:hollowWall'); } },
     onDamage(g, me, r, info) { if (info.seat === me) g.players[me].rs.wLost = (g.players[me].rs.wLost || 0) + (info.wall || 0); },
-    intent: (g, me, r) => { const n = Math.floor((g.players[me].rs.wLost || 0) * r.pct); return n > 0 ? I('hollowWall', { n }, 'Recupera {n} de muro') : null; } },
+    intent: (g, me, r) => { const n = Math.floor((g.players[me].rs.wLost || 0) * r.pct); return n > 0 ? I('hollowWall', { n }, 'Recupera {n} de escudo') : null; } },
   // Desenterrador: cada `every` turnos, derrumbe: te tira `dmg` de muro (solo muro) y te mete `debris` Escombros en el mazo
   cavein: { text: (r) => `Cada ${r.every} turnos, derrumbe: te tira ${r.dmg} de muro y te mete ${r.debris} Escombro${r.debris > 1 ? 's' : ''} en el mazo`,
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], o = g.players[1 - me]; p.rs.cave = (p.rs.cave || 0) + 1; if (p.rs.cave % r.every) return; o.wall = Math.max(0, o.wall - r.dmg); for (let i = 0; i < r.debris; i++) o.deck.splice(Math.floor(g._rnd() * (o.deck.length + 1)), 0, DEBRIS); info.fx.push('rule:cavein'); },
@@ -325,22 +326,23 @@ export const RULES = {
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.rs.arw = (p.rs.arw || 0) + 1; const n = arrowsOf(p, r); E.campHit(g, g.players[1 - me], 0, n * r.dmg, info.fx); info.fx.push('rule:paleArrows:' + n); },
     intent: (g, me, r) => { const p = { rs: { arw: (g.players[me].rs.arw || 0) + 1 } }, n = arrowsOf(p, r); return I('paleArrows', { n, dmg: r.dmg }, (v) => `${v.n} flecha${v.n > 1 ? 's' : ''} de ${v.dmg} (ignoran tu muro)`); } },
   // Tejedor de Raíces: crece cada turno: castillo +`hp` (y su máximo) y sus ataques +`atk` (acumulativo)
-  roots: { text: (r) => `Crece cada turno: castillo +${r.hp}${r.atk ? ` y sus ataques +${r.atk} (acumulativo)` : ''}`,
+  roots: { text: (r) => `Crece cada turno: ${r.tipo === 'mob' ? 'vida' : 'castillo'} +${r.hp}${r.atk ? ` y sus ataques +${r.atk} (acumulativo)` : ''}`,   // (S03 22/12) mob: vida, no castillo
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me]; p.castle += r.hp; if (p.rs.c0) p.rs.c0 += r.hp; if (p.rs.castle0) p.rs.castle0 += r.hp; if (r.atk) p.atkPlus = (p.atkPlus || 0) + r.atk; info.fx.push('rule:roots'); },
-    intent: (g, me, r) => (r.atk ? I('rootsAtk', { hp: r.hp, atk: r.atk }, 'Crece: castillo +{hp}, ataques +{atk}') : I('roots', { hp: r.hp }, 'Crece: castillo +{hp}')) },
+    intent: (g, me, r) => (r.tipo === 'mob' ? (r.atk ? I('rootsAtkMob', { hp: r.hp, atk: r.atk }, 'Crece: vida +{hp}, ataques +{atk}') : I('rootsMob', { hp: r.hp }, 'Crece: vida +{hp}'))
+      : r.atk ? I('rootsAtk', { hp: r.hp, atk: r.atk }, 'Crece: castillo +{hp}, ataques +{atk}') : I('roots', { hp: r.hp }, 'Crece: castillo +{hp}')) },
   // Espejo de la Luna: el primer ataque tuyo de cada turno te vuelve `pct` del daño que hizo (primero a tu muro)
   mirror: { text: (r) => `El primer ataque tuyo de cada turno te vuelve el ${Math.round(r.pct * 100)} % del daño${r.once ? ' (una vez por pelea)' : ''}`,
     onTurnStart(g, me, r, info) { if (info.seat !== me) g.players[me].rs.mir = false; },
     onDamage(g, me, r, info) { const p = g.players[me], d = (info.wall || 0) + (info.castle || 0); if (info.seat !== me || info.from === me || g.turn === me || p.rs.mir || p.rs.mirDone || d <= 0) return; p.rs.mir = true; if (r.once) p.rs.mirDone = true; const back = Math.floor(d * r.pct); if (back > 0) { E.campHit(g, g.players[1 - me], back, 0, info.fx); info.fx.push('rule:mirror:' + back); } },
     intent: (g, me, r) => (g.players[me].rs.mirDone ? null : I('mirror', { pct: Math.round(r.pct * 100) }, 'Espejo: tu primer ataque te vuelve el {pct} %')) },
   // Relojero: cada `every` turnos rebobina su castillo y su muro a como estaban hace `back` turnos (si eran más)
-  rewind: { text: (r) => `Cada ${r.every} turnos rebobina su castillo y su muro a como estaban hace ${r.back} turnos`,
+  rewind: { text: (r) => `Cada ${r.every} turnos rebobina su vida y su escudo a como estaban hace ${r.back} turnos`,
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], h = (p.rs.hist ||= []); p.rs.rw = (p.rs.rw || 0) + 1;
       if (p.rs.rw % r.every === 0 && h.length >= r.back) { const [c, w] = h[h.length - r.back]; if (c > p.castle || w > p.wall) { p.castle = Math.max(p.castle, c); p.wall = Math.max(p.wall, w); info.fx.push('rule:rewind'); } }
       h.push([p.castle, p.wall]); if (h.length > 8) h.shift(); },
-    intent: (g, me, r) => { const p = g.players[me], k = r.every - ((p.rs.rw || 0) % r.every), h = p.rs.hist || []; if (k > 1) return I('rewindIn', { k }, 'Rebobina en {k} turnos'); const t = h[h.length - r.back]; return t ? I('rewind', { c: Math.max(p.castle, t[0]), w: Math.max(p.wall, t[1]) }, '¡Rebobina! Vuelve a castillo {c} y muro {w}') : null; } },
+    intent: (g, me, r) => { const p = g.players[me], k = r.every - ((p.rs.rw || 0) % r.every), h = p.rs.hist || []; if (k > 1) return I('rewindIn', { k }, 'Rebobina en {k} turnos'); const t = h[h.length - r.back]; return t ? I('rewind', { c: Math.max(p.castle, t[0]), w: Math.max(p.wall, t[1]) }, '¡Rebobina! Vuelve a vida {c} y escudo {w}') : null; } },
   // Ingeniero Loco: arma una torreta cada `every` turnos (hasta `max`): cada una te dispara `dmg` por turno (primero al muro). Están en su muro: si se lo rompés, se caen todas
-  turrets: { text: (r) => `Arma una torreta cada ${r.every} turnos (hasta ${r.max}): cada una te dispara ${r.dmg} por turno. Si le rompés el muro, se caen todas`,
+  turrets: { text: (r) => `Arma una torreta cada ${r.every} turnos (hasta ${r.max}): cada una te dispara ${r.dmg} por turno. Si le rompés el escudo, se caen todas`,
     onBattleStart(g, me, r) { if (r.start) g.players[me].rs.tur = r.start; },
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], n = p.rs.tur || 0; if (n) { E.campHit(g, g.players[1 - me], n * r.dmg, 0, info.fx); info.fx.push('rule:turrets:' + n); }
       p.rs.tt = (p.rs.tt || 0) + 1; if (p.rs.tt % r.every === 0 && n < r.max) { p.rs.tur = n + 1; info.fx.push('rule:turretAdd'); } },
@@ -367,7 +369,7 @@ export const RULES = {
     onCardPlayed(g, me, r, info) { if (info.seat === me || CAMP_STUCK.has(info.id)) return; const p = g.players[me]; (p.rs.seen ||= []).push(info.id); },
     intent: (g, me, r) => { const p = g.players[me]; if (((p.rs.fc || 0) + 1) % (r.every || 1)) return null; const L = (p.rs.seen || []).slice(-r.max); if (!L.length) return I('facelessNext', {}, 'Copia lo que juegues este turno'); const cards = L.map((id) => cardNameI(id, NAMES[id]?.[0])).join(I('and', {}, ' y ')); return I('faceless', { cards }, 'Copia {cards}'); } },
   // Voz del Pozo: cada `every` turnos te mete `curses` maldiciones en el mazo; al empezar su turno, muro +`shield` por cada maldición en tu mano
-  pitVoice: { text: (r) => `${r.every > 1 ? `Cada ${r.every} turnos` : 'Cada turno'} te mete ${r.curses > 1 ? r.curses + ' maldiciones' : 'una maldición'} en el mazo${r.shield ? `; muro +${r.shield} por cada maldición en tu mano` : ''}`,
+  pitVoice: { text: (r) => `${r.every > 1 ? `Cada ${r.every} turnos` : 'Cada turno'} te mete ${r.curses > 1 ? r.curses + ' maldiciones' : 'una maldición'} en el mazo${r.shield ? `; escudo +${r.shield} por cada maldición en tu mano` : ''}`,
     onTurnStart(g, me, r, info) { if (info.seat !== me) return; const p = g.players[me], o = g.players[1 - me]; if (r.shield) { const n = o.hand.filter((id) => CAMP_STUCK.has(id)).length; if (n) { p.wall += n * r.shield; info.fx.push('rule:pitShield:' + n); } }
       p.rs.pv = (p.rs.pv || 0) + 1; if (p.rs.pv % (r.every || 1)) return; for (let i = 0; i < r.curses; i++) { const id = PIT_CURSES[(p.rs.pv + i) % PIT_CURSES.length]; o.deck.splice(Math.floor(g._rnd() * (o.deck.length + 1)), 0, id); info.fx.push('curse:' + id); } },
     intent: (g, me, r) => { const p = g.players[me], o = g.players[1 - me], n = r.shield ? o.hand.filter((id) => CAMP_STUCK.has(id)).length : 0, add = ((p.rs.pv || 0) + 1) % (r.every || 1) === 0; return n || add ? [n ? I('pitShield', { n: n * r.shield }, 'Escudo +{n} (tus maldiciones)') : '', add ? I('pitCurse', { n: r.curses }, (v) => `te mete ${v.n > 1 ? v.n + ' maldiciones' : 'una maldición'} en el mazo`) : ''].filter(Boolean).join(I('and', {}, ' y ')) : null; } },
@@ -429,7 +431,11 @@ const cardsList = (ids) => { const L = ids.map((i) => cardNameI(i, NAMES[i]?.[0]
 // variantes sacadas del propio texto castellano: se llama text() con cada dato como {nombre} y las partes opcionales prendidas o apagadas
 const variants = (k, opts, fixed = {}) => Object.fromEntries(opts.map(([v, on]) => [v, RULES[k].text(new Proxy({ ...fixed }, { get: (t, p) => (p in t ? t[p] : typeof p !== 'string' ? undefined : on.includes(p) || !opts.some(([, o]) => o.includes(p)) ? `{${p}}` : undefined) }))]));
 const TPL = {
-  hollowWall: { tpl: 'Al empezar su turno recupera {pct} % del muro que le rompiste', vars: (r) => ({ pct: Math.round(r.pct * 100) }) },
+  hollowWall: { tpl: 'Al empezar su turno recupera {pct} % del escudo que le rompiste', vars: (r) => ({ pct: Math.round(r.pct * 100) }) },
+  regenWall: { tpl: { base: 'Su muro se regenera +{amount} por turno', mob: 'Su escudo se regenera +{amount} por turno', asent: 'Su empalizada se regenera +{amount} por turno' },
+    vars: (r) => ({ v: r.tipo === 'mob' ? 'mob' : r.tipo === 'asentamiento' ? 'asent' : 'base' }) },   // vocabulario fijo del rival (docs/idiomas/plan.md)
+  roots: { tpl: { base: 'Crece cada turno: castillo +{hp}', atk: 'Crece cada turno: castillo +{hp} y sus ataques +{atk} (acumulativo)', mob: 'Crece cada turno: vida +{hp}', mobAtk: 'Crece cada turno: vida +{hp} y sus ataques +{atk} (acumulativo)' },
+    vars: (r) => ({ v: r.tipo === 'mob' ? (r.atk ? 'mobAtk' : 'mob') : r.atk ? 'atk' : 'base' }) },
   butcher: { tpl: { base: 'Se cura {pct} % de lo que te pega', rage: 'Se cura {pct} % de lo que te pega; cada golpe tuyo de menos de {small} lo enfurece (+{rage} a su próximo ataque)' },
     vars: (r) => ({ v: r.small ? 'rage' : 'base', pct: Math.round(r.heal * 100) }) },
   mirror: { tpl: { base: 'El primer ataque tuyo de cada turno te vuelve el {pct} % del daño', once: 'El primer ataque tuyo de cada turno te vuelve el {pct} % del daño (una vez por pelea)' },
@@ -449,9 +455,9 @@ const TPL = {
   workTax: { tpl: 'Cada Obra cuesta +{amount}', vars: amt },
   runeStart: { tpl: Object.fromEntries(['piedra', 'fuego', 'oro', 'tormenta'].map((t) => [t, `Arrancás con {n} runa de ${t} grabada`])), vars: (r) => ({ v: r.t, n: r.n || 1 }) },
   runeSlot: { tpl: '+{amount} ranura de runa', vars: amt },
-  hoard: { tpl: 'Al empezar su turno te roba {amount} de tu recurso más alto y se blinda: muro +{wall} por cada uno', vars: (r) => ({ wall: r.wall ?? 2 }) },
+  hoard: { tpl: 'Al empezar su turno te roba {amount} de tu recurso más alto y se blinda: escudo +{wall} por cada uno', vars: (r) => ({ wall: r.wall ?? 2 }) },
   drum: { tpl: 'Tambor de guerra: cuenta {cuenta} y descarga un golpe de {dmg}; después vuelve a contar', vars: (r) => ({ cuenta: Array.from({ length: r.count }, (_, i) => r.count - i).join('-') }) },
-  malleable: { tpl: 'Cada golpe que recibe le da muro: {start}, después {s1}, {s2}… (hasta {max}); en cada turno tuyo vuelve a {start}', vars: (r) => ({ s1: r.start + 1, s2: r.start + 2, max: r.max || 99 }) },
+  malleable: { tpl: 'Cada golpe que recibe le da escudo: {start}, después {s1}, {s2}… (hasta {max}); en cada turno tuyo vuelve a {start}', vars: (r) => ({ s1: r.start + 1, s2: r.start + 2, max: r.max || 99 }) },
 };
 for (const [k, x] of Object.entries(TPL)) Object.assign(RULES[k], x);
 // minion: 8 variantes (cura / ataque / furia al caer), sacadas del texto; el nombre del secuaz pasa por la traducción de textos de campaña
@@ -485,7 +491,19 @@ const BUG = { race: null, king: false, ai: 'facil', hand: 2, plays: 1, noProd: t
 // Unidades: el motor nunca deja menos de 1 (validate, regla del PvP) y con 0 algunas cartas tuyas cambian de valor (medido: las peleas contra bichos
 // quedaban 5-15 puntos más difíciles); así que quedan en 1, sin producir (noProd) y la pantalla no las muestra. Recursos en 0.
 const MOB_RES = { builder: 1, recruit: 1, mage: 1, brick: 0, weapon: 0, crystal: 0 };
-const bug = (o) => { const mob = o.kind !== 'campamento' && o.kind !== 'castillo'; return { ...BUG, ...o, ...(mob ? { mob: true, res: { ...o.res, ...MOB_RES } } : {}), deck: deckOf(Object.fromEntries([...new Set([...(o.pattern || []), ...Object.keys(o.weights || {}).map(Number)])].map((id) => [id, 3]))) }; };
+// (S10 22/12, Juan) TIPO de rival, en UN solo lugar (lo preguntan el motor y todo el campo del cliente):
+//   'castillo'     castillo con su muro, rey, trabajadores, soldados y magos (guarniciones, Lores, Reyes…);
+//   'asentamiento' aldea, campamento o mina: su propio armado (carpas/empalizada), gente pero sin torre de magos ni rey;
+//   'mob'          monstruo o constructo (bestias, Heraldos, Apóstol, Demonio): vida, armadura (se ve como escudo), intención y
+//                  ataques propios; sin castillo, sin muro de piedra, sin trabajadores ni tropas, sin recursos.
+// Sale del `kind` del enemigo (cómo se dibuja): campamento → asentamiento; bestia/constructo (o Heraldo) → mob; el resto, castillo.
+export const TIPOS = ['castillo', 'asentamiento', 'mob'];
+// (S03 22/12) reglas cuyo texto cambia según el tipo de rival (mob: escudo / vida en vez de muro / castillo). marcarTipo las anota en los datos
+// (así la ficha antes de la pelea ya lo dice) y makeBattle también.
+export const TIPO_RULES = new Set(['regenWall', 'roots']);
+const marcarTipo = (e) => { if (!e || typeof e !== 'object') return; const t = tipoDe(e); for (const r of e.rules || []) if (TIPO_RULES.has(r.k)) r.tipo = t; for (const r of e.marca?.rules || []) if (TIPO_RULES.has(r.k)) r.tipo = 'castillo'; };
+export const tipoDe = (e) => (!e ? 'castillo' : e.tipo && TIPOS.includes(e.tipo) ? e.tipo : e.mob || e.kind === 'bestia' || e.kind === 'constructo' || (e.heraldo && e.kind !== 'campamento') ? 'mob' : e.kind === 'campamento' ? 'asentamiento' : 'castillo');
+const bug = (o) => { const mob = tipoDe(o) === 'mob'; return { ...BUG, ...o, ...(mob ? { mob: true, res: { ...o.res, ...MOB_RES } } : {}), deck: deckOf(Object.fromEntries([...new Set([...(o.pattern || []), ...Object.keys(o.weights || {}).map(Number)])].map((id) => [id, 3]))) }; };
 const SACERDOTISA = { name: 'Torre de la Sacerdotisa', hp: 10, heal: 1, atk: 1, rage: 1 }; // (doc: vida 18, cura 3: la pelea no terminaba, 40 % cortadas)
 export const ENEMIES = {
   humano: {
@@ -514,7 +532,7 @@ export const ENEMIES = {
       // (S03 12/11, informe de S10: mató 2 de 8 runs en el piso 2-3 de la región 1) muro 30 → 15, sin +1 de ataque, 1,5 jugadas, mejor ataque cada 3, 2 Cargas (eran 4)
       { name: 'Fortaleza de caballeros', tier: 3, kind: 'castillo', race: null, king: false, ai: 'normal', hand: 3, plays: 1.5, atk: 0, res: U(1, 3, 1, 6, 12, 4, 15, 70),
         deck: deckOf({ 198: 2, 8: 3, 37: 2, 6: 3, 34: 2, 36: 2, 60: 1 }), rules: [{ k: 'bigHit', every: 3 }] },
-      bug({ name: 'Ogro de las canteras', tier: 3, kind: 'campamento', res: U(1, 1, 1, 0, 0, 0, 0, 38), capWall: 0,
+      bug({ name: 'Ogro de las canteras', tier: 3, kind: 'bestia', res: U(1, 1, 1, 0, 0, 0, 0, 38), capWall: 0,
         pattern: [313, 314, 314, 315], rules: [{ k: 'buildRage', amount: 2 }] }),
       bug({ name: 'Libro maldito', tier: 3, kind: 'constructo', rare: true, res: U(1, 1, 1, 0, 0, 0, 10, 55), capWall: 10,
         pattern: [316], rules: [{ k: 'pages' }, { k: 'woundOnHit', id: 203 }] }),
@@ -576,7 +594,7 @@ ENEMIES.orco = {
       deck: deckOf({ 197: 4, 2: 3, 6: 3, 8: 1, 36: 2 }), rules: [] },
     bug({ name: 'Jabalí de guerra', tier: 2, kind: 'bestia', atk: 0, res: U(1, 1, 1, 0, 0, 0, 0, 50), capWall: 0, pattern: [339, 339, 340], rules: [] }),
     bug({ name: 'Negreros de la estepa', tier: 2, kind: 'campamento', atk: 0, res: U(1, 2, 1, 0, 8, 0, 10, 55), capWall: 15, pattern: [341, 343, 308], rules: [] }), // (S03 09/11) un solo Látigo por vuelta y hasta 2 Miedos: con 3 Miedos el turno quedaba muerto
-    bug({ name: 'Tótem de guerra', tier: 2, kind: 'campamento', atk: 0, res: U(1, 2, 1, 0, 6, 0, 5, 40), capWall: 10, minion: TOTEM, pattern: [343], rules: [{ k: 'minion', ...TOTEM }] }),
+    bug({ name: 'Tótem de guerra', tier: 2, kind: 'constructo', atk: 0, res: U(1, 2, 1, 0, 6, 0, 5, 40), capWall: 10, minion: TOTEM, pattern: [343], rules: [{ k: 'minion', ...TOTEM }] }),
   ],
   t3: [
     // (Juan 07/12, crítica StS 5 §4.7) castillo 50 → 43 (−14 %): cortaba el 35 % de las runs que lo cruzaban, más que cualquier Heraldo
@@ -654,7 +672,7 @@ ENEMIES.drow = {
     // (S03 09/11) las T2 drow mataban más que Lor y Reina: Guarnición y Coleccionista 1,5 jugadas, Elegida 60 → 50 y sin +1, Antorchas 16/+2 → 12/+1
     { name: 'Guarnición del abismo', tier: 2, kind: 'castillo', race: null, king: false, ai: 'normal', hand: 3, plays: 1.5, atk: 0, res: U(1, 2, 2, 4, 6, 6, 10, 25),
       deck: deckOf({ 197: 3, 196: 2, 2: 3, 6: 2, 92: 1, 36: 2 }), rules: [{ k: 'curseEvery', every: 3, id: 194 }] },
-    bug({ name: 'Elegida', tier: 2, kind: 'campamento', atk: 0, res: U(1, 1, 1, 0, 0, 0, 0, 50), capWall: 0, pattern: [384, 385, 386], patternLoop: 1, rules: [{ k: 'hex', id: 384 }] }),
+    bug({ name: 'Elegida', tier: 2, kind: 'bestia', atk: 0, res: U(1, 1, 1, 0, 0, 0, 0, 50), capWall: 0, pattern: [384, 385, 386], patternLoop: 1, rules: [{ k: 'hex', id: 384 }] }),
     bug({ name: 'Masa de telaraña', tier: 2, kind: 'bestia', atk: 0, res: U(1, 1, 1, 0, 0, 0, 0, 55), capWall: 30, weights: { 377: 25, 378: 45, 379: 30 }, rules: [{ k: 'reactive' }, { k: 'runCurse', id: 377, curse: 190 }] }),
     { name: 'Coleccionista', tier: 2, kind: 'castillo', race: null, king: false, ai: 'normal', hand: 3, plays: 1.5, res: U(1, 2, 1, 4, 6, 4, 10, 35),
       deck: deckOf({ 196: 4, 197: 3, 2: 2, 6: 2, 36: 2 }), minion: ANTORCHAS, rules: [{ k: 'minion', ...ANTORCHAS }, { k: 'curseEvery', every: 5, ids: [192, 194, 193] }] },
@@ -803,7 +821,7 @@ export function acceptSurrender(g) { if (!g?.surrender || g.surrender.declined |
 export function declineSurrender(g) { const s = g?.surrender; if (!s || s.accepted || s.declined || g.winner != null) return false; const O = g.players[1]; s.declined = true; O.surrRage = SURR_RAGE; O.atkPlus = (O.atkPlus || 0) + SURR_RAGE; s.cura = surrHeal(O); O.castle += s.cura; return true; }
 export const surrHeal = (O) => Math.round((O.castle0 || O.castle) * SURR_HEAL);   // se levanta con la mitad de su vida inicial
 export function makeBattle(player, enemy, { starter = 0, rnd = Math.random } = {}) {
-  const pr = player.rules || [], er = (enemy.rules || []).map((r) => fitRule(r, player));
+  const pr = player.rules || [], er = (enemy.rules || []).map((r) => fitRule(TIPO_RULES.has(r.k) ? { ...r, tipo: r.tipo ?? tipoDe(enemy) } : r, player));
   const seals = Math.max(0, Math.min(6, enemy.sellos | 0)), canSurr = enemy.surrender > 0 && SURRENDER_OK(enemy);
   const erH = canSurr ? er.concat([{ k: 'surrender', at: enemy.surrender }]) : er; // la rendición no se muestra como regla del enemigo
   const sum = (k) => pr.reduce((a, r) => a + (RULES[r.k]?.[k] || 0), 0); // equipo que cambia jugadas/mano (Corona de guerra, Ojo del vigía)
@@ -816,7 +834,7 @@ export function makeBattle(player, enemy, { starter = 0, rnd = Math.random } = {
       { deck: enemy.deck, hand: enemy.hand, res: sealRes(shortRes(enemy), seals), race: enemy.race, king: !!enemy.king, hooks: ruleHooks(erH), rules: er, plays: enemy.plays || 1, discardHand: !!enemy.discardHand, ...(enemy.capWall != null ? { capWall: enemy.capWall } : {}), noProd: !!enemy.noProd, mob: !!enemy.mob, boss: !!(enemy.king || enemy.heraldo), atk: enemy.atk || 0, pattern: enemy.pattern || null, patternLoop: enemy.patternLoop || 0, weights: enemy.weights || null, minion: enemy.minion || null, fly: enemy.fly || 0, immune: enemy.immune || 0, thorns: enemy.thorns || 0 },
     ],
   });
-  g.enemy = { name: enemy.name, tier: enemy.tier, ai: enemy.ai, kind: enemy.kind || 'castillo', rules: er.map((r) => ({ ...r, text: ruleText(r) })) };
+  g.enemy = { name: enemy.name, tier: enemy.tier, ai: enemy.ai, kind: enemy.kind || 'castillo', tipo: tipoDe(enemy), rules: er.map((r) => ({ ...r, text: ruleText(r) })) };
   for (const id of player.startStates || []) E.giveCard(g, g.players[0], id); // estados que trae de la pelea anterior (esporas → Vulnerable)
   if (enemy.pattern || enemy.weights) E.bugNext(g, g.players[1]); /* la primera acción queda elegida (la intención y la jugada coinciden) */
   if (player.sleeve != null) g.players[0].sleeve = player.sleeve; // (S03 10/11) manga de campaña: el As de un rey liberado (se juega una vez por pelea, pagando +1 de cada recurso)
@@ -927,3 +945,6 @@ export function campTextIndex(extraRules = []) {
   const heralds = Object.fromEntries(Object.values(HERALDOS).flat().map((h) => [h.id, { name: h.name, desc: h.desc }]));
   return { foes: Object.fromEntries(foes), heralds, rules: Object.fromEntries(rules) };
 }
+
+// (S03 22/12) anota el tipo de rival en las reglas cuyo texto depende de él (TIPO_RULES), en todos los enemigos (incluida la Grieta)
+{ const vistos = new Set(), walk = (o, d = 0) => { if (!o || typeof o !== 'object' || vistos.has(o) || d > 4) return; vistos.add(o); if (Array.isArray(o)) return o.forEach((x) => walk(x, d + 1)); if (Array.isArray(o.rules) && o.name) marcarTipo(o); for (const v of Object.values(o)) if (v && typeof v === 'object' && v !== o.rules) walk(v, d + 1); }; walk(ENEMIES); walk(HERALDOS); }
