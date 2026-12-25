@@ -1,13 +1,26 @@
 // Motor del Asedio. Sin dependencias de DOM ni de red: lo usan el servidor y el cliente.
 import { hitOf } from './hits.js';
 import { arrowDmg } from './campaign-cards.js';
-import { LEGENDARY, CARDS, SPECIAL, FX, DEFAULT_DECK, DEFAULT_RES, HAND, KINGS, FAVOR_MAX, ARROW_IDS, MELEE_IDS, RAPID, GNOME_MACHINES, NAMES, MYTHIC, RARE, RARE_RACE, padDeck, raceOf, MYTH } from './cards.js';
+import { LEGENDARY, CARDS, SPECIAL, FX, DEFAULT_DECK, DEFAULT_RES, HAND, KINGS, FAVOR_MAX, ARROW_IDS, MELEE_IDS, RAPID, GNOME_MACHINES, NAMES, MYTHIC, RARE, RARE_RACE, padDeck, raceOf, MYTH, PRINCES, PRINCE_MYTHIC } from './cards.js';
 
 const KEYS = ['builder', 'brick', 'recruit', 'weapon', 'mage', 'crystal', 'wall', 'castle'];
 export const stats = (p) => KEYS.map((k) => p[k]);
 
 function shuffle(a, rnd) { let n = a.length; if (!n) return; while (--n) { const j = Math.floor(rnd() * (n + 1)); [a[n], a[j]] = [a[j], a[n]]; } }
 
+// (S03 24/12) míticas del rey (180-185) y de los príncipes (580-585): mismo trato (manga, IA, recargo)
+const isMyth = (id) => MYTHIC.has(id) || PRINCE_MYTHIC.has(id);
+// Príncipe (docs/principes-pvp.md): el asiento juega con el príncipe de su raza en vez del rey. Su balcón actúa cada PRINCES[raza].period
+// con su buff (princeBuff) y la mítica de la raza se cambia por la suya en el mazo, la manga y lo que elija como As (pid).
+const kingMythOf = (race) => [...MYTHIC].find((id) => raceOf(id) === race) ?? null;
+const pid = (p, id) => (p.principe && id != null && id === kingMythOf(p.principe) ? PRINCES[p.principe].card : id);
+function setPrince(p) {
+  const P = PRINCES[p.race]; if (!P) return false;
+  p.principe = p.race; p.kingPeriod = P.period; const km = kingMythOf(p.race);
+  for (const arr of [p.deck, p.hand, p.used]) for (let i = 0; i < arr.length; i++) if (arr[i] === km) arr[i] = P.card;
+  if (p.sleeve === km) p.sleeve = P.card;
+  return true;
+}
 function makePlayer(counts, res, rnd, handSize = HAND) {
   const p = { ...res, noDamage: false, x2: false, statsType: 0, deck: [], used: [], hand: [], handSize, sleeve: null, acted: false };
   counts.forEach((n, i) => { for (let k = 0; k < n; k++) p.deck.push(i + 1); }); // el mazo puede tener cualquier largo (campaña: 15-40; PvP: 60)
@@ -26,7 +39,7 @@ export const kingPeriod = (p) => p.kingPeriod ?? (p.race && KINGS[p.race] ? KING
 //  sleeves = [id0, id1]: carta de la manga de cada asiento, elegida antes de repartir (CPU, simulaciones).
 //  setup = true: la partida arranca en la fase 'sleeve' (manos vacías); cada jugador elige su As con chooseSleeve y, cuando eligieron
 //          los dos, el motor reparte (evento 'deal'). Es el flujo de la partida real (cliente y online).
-export function newGame({ starter = 0, rnd = Math.random, decks = [DEFAULT_DECK, DEFAULT_DECK], res = DEFAULT_RES, races = [null, null], dev = false, seats = null, campaign = null, sleeves = null, setup = false } = {}) {
+export function newGame({ starter = 0, rnd = Math.random, decks = [DEFAULT_DECK, DEFAULT_DECK], res = DEFAULT_RES, races = [null, null], dev = false, seats = null, campaign = null, sleeves = null, setup = false, princes = null } = {}) {
   const sc = (i) => seats?.[i] || {};
   const mkp = (i) => makePlayer(sc(i).deck || decks[i], { ...res, ...(sc(i).res || {}) }, rnd, sc(i).hand ?? HAND);
   const g = { players: [mkp(0), mkp(1)], turn: starter, pending: null, winner: null, turnNo: 1, cycled: false, extraTurn: false, dev: dev ? { infinite: true, noWin: true } : null };
@@ -39,6 +52,7 @@ export function newGame({ starter = 0, rnd = Math.random, decks = [DEFAULT_DECK,
     if (campaign) g.playsLeft = Math.floor(g.players[starter].plays || 1);
   }
   g._rnd = rnd;
+  g.players.forEach((p, i) => { if (princes?.[i] || sc(i).principe) setPrince(p); });   // (S03 24/12) rey o príncipe
   if (setup) { g.phase = 'sleeve'; g.players.forEach((p) => { p.sleeveDone = false; }); devClamp(g); return g; } // manos vacías hasta que los dos elijan su As
   if (sleeves) for (let i = 0; i < 2; i++) if (sleeves[i] != null) takeSleeve(g.players[i], sleeves[i]);
   dealHands(g);
@@ -70,11 +84,11 @@ function dealHands(g) {
   return { type: 'deal', order, redeal, ...(sfx.length ? { fx: sfx } : {}) };
 }
 // saca una copia de `id` del mazo y la pone en la manga (antes de repartir)
-function takeSleeve(p, id) { const k = p.deck.indexOf(id); if (k < 0) return false; p.deck.splice(k, 1); p.sleeve = id; return true; }
+function takeSleeve(p, id) { id = pid(p, id); const k = p.deck.indexOf(id); if (k < 0) return false; p.deck.splice(k, 1); p.sleeve = id; return true; }
 // Fase 'sleeve': el jugador elige su As (id de una carta de su mazo; null = sin manga). Se puede cambiar hasta que eligen los dos.
 // Devuelve { type: 'sleeve', seat } y, si con esta elección ya eligieron los dos, además `deal` (el reparto, ver dealHands).
 function chooseSleeve__(g, seat, id) {
-  if (g.phase !== 'sleeve') return null; const p = g.players[seat]; if (!p) return null;
+  if (g.phase !== 'sleeve') return null; const p = g.players[seat]; if (!p) return null; id = pid(p, id);
   if (id != null && (!CARDS[id] || stuck(id) || (!p.deck.includes(id) && p.sleeve !== id))) return null;
   if (p.sleeve != null) { p.deck.push(p.sleeve); p.sleeve = null; }
   if (id != null) takeSleeve(p, id);
@@ -86,7 +100,7 @@ function chooseSleeve__(g, seat, id) {
 // Fase 'sleeve': las cartas del mazo para elegir el As, una por tipo, con la mítica primero: [{ id, n }]
 export function sleeveChoices(p) {
   const n = {}; for (const id of p.deck) if (!stuck(id)) n[id] = (n[id] || 0) + 1; if (p.sleeve != null) n[p.sleeve] = (n[p.sleeve] || 0) + 1;
-  return Object.keys(n).map(Number).sort((a, b) => (MYTHIC.has(b) - MYTHIC.has(a)) || a - b).map((id) => ({ id, n: n[id] }));
+  return Object.keys(n).map(Number).sort((a, b) => (isMyth(b) - isMyth(a)) || a - b).map((id) => ({ id, n: n[id] }));
 }
 // IA / timeout: elige el As para un asiento en la fase 'sleeve' (la mítica si la tiene; si no, su ataque más grande)
 export function aiChooseSleeve(g, seat) { const p = g.players[seat], c = []; for (const id of p.deck) c[id - 1] = (c[id - 1] || 0) + 1; for (let i = 0; i < c.length; i++) c[i] = c[i] || 0; return chooseSleeve(g, seat, aiSleevePick(c)); }
@@ -114,7 +128,7 @@ export const OPT = { discardGain: 3, cycles: 0, noX2King: true, drowMult: 1.5, p
 // (Sin fase de elección, para DEV/campaña) Elegir o cambiar la carta de la manga ya repartida: solo antes de la primera acción del jugador. Saca una copia del mazo (o de la mano, si todas están ahí).
 function setSleeve__(g, seat, id) {
   if (g.phase === 'sleeve') return chooseSleeve(g, seat, id);
-  const p = g.players[seat]; if (!p || p.acted || g.winner != null || !CARDS[id] || stuck(id)) return null;
+  const p = g.players[seat]; if (!p) return null; id = pid(p, id); if (p.acted || g.winner != null || !CARDS[id] || stuck(id)) return null;
   if (p.sleeve != null) { p.deck.push(p.sleeve); p.sleeve = null; shuffle(p.deck, g._rnd); }
   let k = p.deck.indexOf(id); if (k >= 0) p.deck.splice(k, 1);
   else { k = p.hand.indexOf(id); if (k < 0) return null; p.hand[k] = draw(g, p); }
@@ -202,6 +216,7 @@ function statRemove(g, p, a, keep, fx, foe = g.turn !== g.players.indexOf(p), pa
     const x2on = OPT.x2Wall ? a[6] > 0 : hits; // Sed de sangre: solo duplica el daño al muro (no el directo); si el ataque es solo directo, sigue esperando
     const m = o.x2 && x2on ? 2 : 1; if (m === 2) { if (!keep) o.x2 = false; fx.push('double'); }
     let dw = a[6] * m; let dc = a[7] * (OPT.x2Wall ? 1 : m);
+    if (p.runeGuard && foe && dw > 0) { dw = Math.ceil(dw / 2); p.runeGuard = false; fx.push('runeGuard'); } // (S03 24/12) Runa de guardia (balcón de Brannor): el próximo ataque a tu muro pega la mitad
     if (p.camp && hits) { // campaña: Soborno de guardia (mitad), Escudo de runas (el muro no baja de…), Piel de jabalí (castillo a salvo)
       if (p.halfNext) { dw = Math.floor(dw / 2); dc = Math.floor(dc / 2); p.halfNext = false; fx.push('camp:half'); }
       if (p.wallFloor != null && p.wall - dw < p.wallFloor) { dw = Math.max(0, p.wall - p.wallFloor); fx.push('camp:runes'); }
@@ -256,13 +271,14 @@ export function costOf(p, id, sleeve = false) {
   if (p.race === 'gnomo' && !p.noPassive && GNOME_MACHINES.includes(id)) for (const i of [1, 3, 5]) if (c[i] > 0) c[i] = Math.max(1, c[i] - 2); // inventores: sus máquinas cuestan 2 menos (antes: cartas de 6+ armas 1 menos, pisaba al orco)
   if (lutoOn(p)) for (const i of [1, 3, 5]) if (c[i] > 0) c[i] += 2;
   if (p.halfId === id) for (const i of [1, 3, 5, 8]) c[i] = 0; // invento del rey gnomo: gratis ese turno
+  if (p.halfCost || (p.halfMachine && GNOME_MACHINES.includes(id))) for (const i of [1, 3, 5, 8]) if (c[i] > 0) c[i] = Math.ceil(c[i] / 2); // (S03 24/12) príncipes: Arenga del heredero (tu próxima carta) y Puesta a punto (tu próxima máquina) cuestan la mitad
   if (p.costMod) for (const i of [1, 3, 5]) if (c[i] > 0) c[i] = Math.max(1, c[i] + (p.costMod[i] || 0)); // campaña: regla de jefe o equipo que encarece/abarata
   if (p.inqRes && c[p.inqRes] > 0) c[p.inqRes] *= 2; // (S03 11/11) Heraldo Inquisidor: el recurso prohibido cuesta el doble
   if (p.chains?.includes(id) && !ka) { let m = 1; for (const i of [3, 5]) if (c[i] > c[m]) m = i; c[m] += p.chainCost || 3; } // Forjador de Cadenas: soltar la carta encadenada cuesta 3 más
   if (p.hand?.includes(194)) for (const i of [1, 3, 5]) if (c[i] > 0) c[i] += 1; // estado Pánico: todo cuesta 1 más
   if (p.hand?.includes(CONFUSE_ID)) for (const i of [1, 3, 5]) if (c[i] > 0) c[i] = Math.max(0, c[i] + ((id * 7 + (p.confSeed || 0)) % 5) - 2); // estado Confusión: cada carta cuesta de −2 a +2 al azar (fijo en el turno)
   if (sleeve && OPT.sleeveTier) { // Juan 27/10: recargo de la manga por rareza: mítica +2 de cada recurso, legendaria +1, rara +1 solo en el recurso más caro ("+0,5"), común 0
-    const add = MYTHIC.has(id) ? 2 : LEGENDARY.has(id) ? 1 : 0; if (add) { for (const i of [1, 3, 5, 8]) if (c[i] > 0) c[i] += add; }
+    const add = isMyth(id) ? 2 : LEGENDARY.has(id) ? 1 : 0; if (add) { for (const i of [1, 3, 5, 8]) if (c[i] > 0) c[i] += add; }
     else if (RARE.has(id) || RARE_RACE.has(id)) { let m = -1; for (const i of [1, 3, 5, 8]) if (c[i] > 0 && (m < 0 || c[i] > c[m])) m = i; if (m >= 0) c[m] += 1; }
   } else if (sleeve) for (const i of [1, 3, 5, 8]) if (c[i] > 0) c[i] = OPT.sleeveAdd ? c[i] + (OPT.sleeveLegend && LEGENDARY.has(id) ? OPT.sleeveLegend : OPT.sleeveAdd) : Math.ceil(c[i] * SLEEVE_MULT); // desde la manga: 1/3 más (o un recargo fijo)
   if (p.camp) campCost(p, id, c); // campaña: Juramento, Plan de batalla, Cuerno de batalla, Talismán de hoja
@@ -329,7 +345,11 @@ export function cardVectors(g, p, o, id, sleeve = false) {
   if (p.race === 'elfo' && !p.noPassive && ARROW_IDS.has(id) && (op[6] > 0 || op[7] > 0)) { if (op[6] > 0) op[6] += 3; else op[7] += 3; }
   // tambores de guerra: ataques +3
   if (p.effects?.some((e) => e.e === 'drums') && (op[6] > 0 || op[7] > 0)) { if (op[6] > 0) op[6] += 4; else op[7] += 4; }
-  if (p.effects?.some((e) => e.e === 'presence') && (op[6] > 0 || op[7] > 0)) { const a = MYTH.orco.add; if (op[6] > 0) op[6] += a; else op[7] += a; } // Presencia del rey (mítica orca, S03 18/11)
+  if (op[6] > 0 || op[7] > 0) { // (S03 18/11 y 24/12) Presencia del rey / Grito de la manada (míticas orcas), Aullido (balcón de Grukk), flechas del príncipe elfo
+    let a = 0; for (const e of p.effects || []) { if (e.e === 'presence') a += MYTH[e.mk || 'orco']?.add ?? MYTH.orco.add; else if (e.e === 'howl') a += e.add || 0; else if (e.e === 'moonArrows' && ARROW_IDS.has(id)) a += MYTH.p_elfo.add; }
+    if (p.nextArrow && ARROW_IDS.has(id)) a += p.nextArrow;
+    if (a) { if (op[6] > 0) op[6] += a; else op[7] += a; }
+  }
   // gnomos, máquinas de asedio: contra un muro de 25 o más, sus ataques de 10+ (contando Tambores) mandan además 4 directo al castillo
   let pas7 = 0; if (p.race === 'gnomo' && !p.noPassive && op[6] >= 10 && o && o.wall >= 25 && special?.k !== 'kingAttack') { op[7] += 4; pas7 = 4; } // (el rey no es máquina de asedio)
   // campaña: furia acumulada (regla de jefe), ataque extra con castillo bajo, maldición Miedo (−1 al daño), estado Brecha (muro a la mitad)
@@ -362,17 +382,22 @@ function mythEffect(g, p, o, id, seat, fx) {
   fx.push('myth:' + r);
   if (M.atk) { p.atkPlus = (p.atkPlus || 0) + M.atk; fx.push('atkPlus:' + M.atk); }   // (S10 21/12) Juramento del heredero (príncipe, campaña)
   if (M.purga) { let n = M.purga; for (const L of [p.hand, p.deck, p.used]) { if (!L) continue; for (let i = L.length - 1; i >= 0 && n > 0; i--) if (isCurse(L[i])) { L.splice(i, 1); n--; fx.push('purga'); } } }
-  if (M.e) { const extra = M.e === 'presence' ? 1 : 0; p.effects = p.effects.filter((e) => e.e !== M.e); p.effects.push({ e: M.e, turns: M.turns + extra, from: seat, ...(M.e === 'factory' ? { made: 0, drone: 0 } : {}) }); fx.push('effectStart:' + M.e); }
+  if (M.e) { const extra = M.e === 'presence' || M.e === 'moonArrows' ? 1 : 0; p.effects = p.effects.filter((e) => e.e !== M.e); p.effects.push({ e: M.e, turns: M.turns + extra, from: seat, mk: r, ...(M.e === 'factory' ? { made: 0, drone: 0, ...(M.first ? { first: factoryFirst(g, p, o) } : {}) } : {}) }); fx.push('effectStart:' + M.e); }
+  if (M.web) { o.webbed = true; fx.push('web'); } // (S03 24/12) Danza de sombras: el rival no cambia cartas en su próximo turno
   if (M.steal) {
     if (o.pattern || o.weights || !o.hand.length) { o.rs ||= {}; o.rs.skipAct = (o.rs.skipAct || 0) + 1; fx.push('actionStolen'); }
     else { g.pending = { type: 'sabotage', seat, steal: true, left: M.n || 1 }; fx.push('steal'); }
   }
 }
 // Fábrica industrial (mítica gnoma): una tirada al empezar cada turno tuyo. Devuelve qué salió (para el registro y la animación).
+// (S03 24/12) Sobrecarga (Bolto): el primer resultado lo elegís vos (play(…, { first })); sin elección (IA), el que mejor viene
+const FACTORY_KEYS = ['worker', 'res', 'cannon', 'drone'];
+function factoryFirst(g, p, o) { const c = g._choice?.first; if (FACTORY_KEYS.includes(c)) return c; if (o.castle + o.wall <= MYTH.gnomo.cannon) return 'cannon'; if (o.sleeve != null && isMyth(o.sleeve)) return 'drone'; return p.builder + p.recruit + p.mage < 9 ? 'worker' : 'res'; }
 function factoryRoll(g, p, o, e) {
   const M = MYTH.gnomo, w = { worker: e.made < M.workerMax ? M.w.worker[Math.min(e.made, M.w.worker.length - 1)] : 0, res: M.w.res, cannon: M.w.cannon, drone: e.drone ? 0 : M.w.drone };
   const tot = w.worker + w.res + w.cannon + w.drone; let q = g._rnd() * tot, k = 'res';
   for (const key of ['worker', 'res', 'cannon', 'drone']) { if ((q -= w[key]) < 0) { k = key; break; } }
+  if (e.first) { k = e.first; e.first = null; if (k === 'drone' && e.drone) k = 'res'; if (k === 'worker' && e.made >= M.workerMax) k = 'res'; }
   if (k === 'worker') { const u = ['builder', 'recruit', 'mage'][Math.floor(g._rnd() * 3)]; p[u] += 1; e.made++; return 'worker:' + u; }
   if (k === 'res') { const n = M.res[Math.floor(g._rnd() * M.res.length)]; p.brick += n; p.weapon += n; p.crystal += n; return 'res:' + n; }
   if (k === 'cannon') { statRemove(g, o, [0, 0, 0, 0, 0, 0, M.cannon, 0], false, []); return 'cannon:' + M.cannon; }
@@ -417,7 +442,7 @@ function playInner(g, i) {
     if (fired) { fx.push('trap:' + t); const tv = t === 'moat' ? o6 + o7 - op[6] - op[7] : t === 'irongate' ? o7 : t === 'mirage' ? o6 + o7 : 0; if (tv) fx.push('trapv:' + tv); o.trap = null; o.trapSeen = false; }
   }
   if (sp === 'spy' || sp === 'sabotage') {
-    if (id >= 50 || id === 5) payCost(p, c); // las de raza y el Espía pagan; el Sabotaje original no
+    if (id >= 50 || id === 5) { payCost(p, c); if (p.halfCost) { p.halfCost = false; fx.push('halfCost'); } } // las de raza y el Espía pagan; el Sabotaje original no
     g.pending = { type: sp, seat };
     if (id === 5) { // Espía: además de ver la mano, quema la próxima carta del mazo rival (sale del juego)
       const o = g.players[1 - seat]; const burned = draw(g, o); if (burned != null) { g.pending.burned = burned; fx.push('burn:' + burned); }
@@ -427,6 +452,7 @@ function playInner(g, i) {
   }
   if (c[8]) p.favor = Math.max(0, (p.favor || 0) - c[8]);
   glMark(g); payCost(p, c); glMark(g, 'costo', id);
+  if (p.halfCost) { p.halfCost = false; fx.push('halfCost'); } if (p.halfMachine && GNOME_MACHINES.includes(id)) { p.halfMachine = false; fx.push('halfMachine'); } // (S03 24/12) buffs de príncipe: se gastan con esta carta
   if (p.camp) campPay(p, id, c, fx);
   if (cancelled) { fx.push('cancelled'); devClamp(g); return { type: 'play', seat, card: id, fx, before, after: [stats(g.players[0]), stats(g.players[1])] }; }
   // efectos de las cartas originales (después del Contrahechizo: si la anula, no pasa nada)
@@ -495,6 +521,7 @@ function playInner(g, i) {
   if (p.rage && (op[6] > 0 || op[7] > 0)) p.rage = 0; // la furia acumulada se gasta en el ataque
   if (p.camp) campAfter(g, p, o, id, special, fx, s, op, c);
   if (p.castle <= 0) p.castle = 0;
+  if (p.nextArrow && ARROW_IDS.has(id)) { p.nextArrow = 0; fx.push('nextArrow'); } // Carcaj de luna: la flecha ya pegó con su +N
   if (p.castleMin != null && p.castle < p.castleMin) p.castleMin = p.castle;
   if (RAPID.has(id) && (g.rapidUsed || 0) < 1) { g.rapidUsed = (g.rapidUsed || 0) + 1; g.rapidPending = true; fx.push('rapid'); }
   devClamp(g);
@@ -797,10 +824,24 @@ function kingAct(g, p) {
 }
 // Fizzwick elige (opción): la máquina que deja mejor la posición para él
 function fizzPick(g, p) { const seat = g.players.indexOf(p); let best = GNOME_MACHINES[0], bv = -Infinity; for (const id of GNOME_MACHINES) { const c = cloneGame(g); const q = c.players[seat]; q.hand.push(id); q.halfId = id; c.pending = null; c.inExtra = false; c._kingInvent = true; if (!play(c, q.hand.length - 1)) continue; const v = evaluate(c, seat); if (v > bv) { bv = v; best = id; } } return best; }
+/* (S03 24/12, Juan) buff del balcón de cada príncipe: levemente mejor que el del rey y de OTRO tipo. fx: 'p:<buff>' (+ 'effectStart:<e>' si deja
+   un efecto de varios turnos). Lo que queda pendiente: p.halfCost (próxima carta a mitad), p.runeGuard (próximo golpe al muro a la mitad),
+   p.nextArrow (próxima flecha +N), p.halfMachine (próxima máquina a mitad); efectos: 'arana' (en el rival) y 'howl'. */
+function princeBuff(g, p, o, fx) {
+  const B = PRINCES[p.principe].buff, seat = g.players.indexOf(p); fx.push('p:' + B.k);
+  switch (B.k) {
+    case 'arenga': p.castle += B.castle; p.halfCost = true; break;
+    case 'runa': p.wall += B.wall; p.runeGuard = true; break;
+    case 'carcaj': p.weapon += B.weapon; p.nextArrow = B.arrow; break;
+    case 'arana': o.effects = o.effects.filter((e) => e.e !== 'arana'); o.effects.push({ e: 'arana', turns: B.turns, dmg: B.dmg, ...(B.direct ? { direct: true } : {}), from: seat }); fx.push('effectStart:arana'); break;
+    case 'punto': p.brick += B.res; p.weapon += B.res; p.crystal += B.res; p.halfMachine = true; break;
+    case 'aullido': p.weapon += B.weapon; p.effects = p.effects.filter((e) => e.e !== 'howl'); p.effects.push({ e: 'howl', turns: B.turns, add: B.add, from: seat }); fx.push('effectStart:howl'); break;
+  }
+}
 function kingActInner(g, p) {
   const o = other(g, p), fx = [], before = [stats(g.players[0]), stats(g.players[1])], kw = p.kingWeak || 0; // kingWeak: Anillo de carga (contra), el efecto es 1 menor
   if (kw) fx.push('eq:anillo_carga');
-  switch (p.race) {
+  if (p.principe) princeBuff(g, p, o, fx); else switch (p.race) {
     case 'humano': p.brick += 4 - kw; p.weapon += 4 - kw; p.crystal += 4 - kw; break;
     case 'enano': { const heal = (n) => { if (!OPT.thorgrimCap || g.campaign) p.castle += n; else if (p.castle < OPT.thorgrimCap) p.castle = Math.min(OPT.thorgrimCap, p.castle + n); }; if (g.campaign && p !== g.players[0]) { p.wall += 12 - kw; break; } /* (S03 10/11) Thorgrim enemigo en la campaña: muro +12, sin curar castillo (las peleas no terminaban) */
       if (g.campaign && p === g.players[0]) { /* (S03 08/11) campaña, el enano jugador: Thorgrim no cura el castillo (curaba en cada pelea y el enano ganaba 9 de cada 10): muro RUNE_CFG.thorg (la mitad con 30+) */ p.wall += (p.wall >= 30 ? RUNE_CFG.thorg / 2 : RUNE_CFG.thorg) - kw; break; } if (p.wall >= 30) heal(OPT.thorgrim - kw); else { p.wall += 12 - kw; heal(3 - kw); } break; } // Juan 29/10: cura castillo solo hasta 70 // 30 (antes 40): con el Ataque del rey en juego el enano caía a 45 %
@@ -824,7 +865,7 @@ function kingActInner(g, p) {
     case 'orco': { const x2 = OPT.noX2King ? p.x2 : null; if (x2 != null) p.x2 = false; statRemove(g, o, [0, 0, 0, 0, 0, 0, OPT.gorrak - kw, 0], false, fx); if (x2 != null) p.x2 = x2; if (p.furyOn && FURY_CFG.kingFury) furyAdd(g, p, FURY_CFG.kingFury, fx); break; }
   }
   if (p.castle <= 0) p.castle = 0;
-  const kev = { race: p.race, fx, before, after: [stats(g.players[0]), stats(g.players[1])] };
+  const kev = { race: p.race, ...(p.principe ? { principe: PRINCES[p.principe].n } : {}), fx, before, after: [stats(g.players[0]), stats(g.players[1])] };
   if (g.hooks) fire(g, 'onKingAct', { seat: g.players.indexOf(p), ev: kev, fx });
   return kev;
 }
@@ -834,14 +875,15 @@ export function devSetCard(g, seat, i, id) { if (!g.dev || !CARDS[id] || i < 0 |
 export function devSetRace(g, seat, race, passives = true) {
   if (!g.dev) return null; const p = g.players[seat]; p.devRace = race || null; p.race = passives ? p.devRace : null;
   // la mítica de la manga sigue a la raza (Ataque del rey de ese rey)
-  if (race && p.sleeve != null && MYTHIC.has(p.sleeve)) { const m = [...MYTHIC].find((id) => raceOf(id) === race); if (m) p.sleeve = m; }
+  if (race && p.principe && PRINCES[race]) { p.principe = race; p.kingPeriod = PRINCES[race].period; }   // (S03 24/12) con príncipe, sigue el príncipe de esa raza
+  if (race && p.sleeve != null && isMyth(p.sleeve)) { const m = p.principe ? PRINCES[race]?.card : [...MYTHIC].find((id) => raceOf(id) === race); if (m) p.sleeve = m; }
   return { type: 'devRace', seat, race };
 }
 export function devPassives(g, on) { if (!g.dev) return; for (const p of g.players) p.race = on ? (p.devRace ?? p.race) : null; g.dev.passives = on; }
 // Tope de mano: la base es HAND (5); se puede pasar con cartas extra hasta 6, los elfos hasta 8
 export const handCap = (p) => handSize(p) + (p.race === 'elfo' ? 3 : 1);
 // Cambiar carta: todos pueden cambiar 1 carta por turno sin perder el turno; los elfos, 2
-export const cycleMax = (p) => (p.mantle ? 99 : (p.race === 'elfo' ? 2 : 1) + (p.camp ? 0 : OPT.cycles) + (p.cycleBonus || 0)); // campaña: Brisa / Bosque que responde suman; Manto del bosque sin límite
+export const cycleMax = (p) => (p.webTurn ? 0 : p.mantle ? 99 : (p.race === 'elfo' ? 2 : 1) + (p.camp ? 0 : OPT.cycles) + (p.cycleBonus || 0)); // campaña: Brisa / Bosque que responde suman; Manto del bosque sin límite
 export const cyclesLeft = (g) => Math.max(0, cycleMax(g.players[g.turn]) - (g.cycles || 0));
 function cycle__(g, i) {
   if (g.winner != null || g.pending || g.phase === 'sleeve' || !cyclesLeft(g)) return null;
@@ -985,9 +1027,13 @@ function endTurnInner(g) {
       case 'siegelock': effectsLog.push('siegelock'); break;
       case 'drums': effectsLog.push('drums'); break;
       case 'presence': effectsLog.push('presence'); break;
+      case 'howl': effectsLog.push('howl'); break;
+      case 'moonArrows': effectsLog.push('moonArrows'); break;
+      case 'cimientos': { const w = MYTH.p_enano.wall; p.wall += w; effectsLog.push('cimientos:' + w); break; }   // (S03 24/12) Puño de la montaña
+      case 'arana': { const ow = other(g, p), x2 = ow.x2; ow.x2 = false; statRemove(g, p, e.direct ? [0, 0, 0, 0, 0, 0, 0, e.dmg || 4] : [0, 0, 0, 0, 0, 0, e.dmg || 4, 0], true, [], true); ow.x2 = x2; effectsLog.push('arana:' + (e.dmg || 4)); break; }   // Veneno de araña (balcón de Zaeryn): lo sufre el rival al empezar su turno
       case 'sleep': effectsLog.push('sleep'); break;
-      case 'blessing': { const n = MYTH.humano.per; p.brick += p.builder * n; p.weapon += p.recruit * n; p.crystal += p.mage * n; effectsLog.push('blessing'); break; }
-      case 'shadow': { const M = MYTH.drow, bare = o3.mob || o3.noProd || o3.pattern || o3.weights, d = bare ? M.flat : Math.min(M.max, Math.round(M.pct * (Math.max(0, o3.brick) + Math.max(0, o3.weapon) + Math.max(0, o3.crystal)))); if (d > 0) statRemove(g, o3, [0, 0, 0, 0, 0, 0, d, 0], false, []); effectsLog.push('shadow:' + d); break; }
+      case 'blessing': { const n = MYTH[e.mk || 'humano']?.per ?? MYTH.humano.per; p.brick += p.builder * n; p.weapon += p.recruit * n; p.crystal += p.mage * n; effectsLog.push('blessing'); break; }
+      case 'shadow': { const M = MYTH[e.mk || 'drow'] || MYTH.drow, bare = o3.mob || o3.noProd || o3.pattern || o3.weights, d = bare ? M.flat : Math.min(M.max, Math.round(M.pct * (Math.max(0, o3.brick) + Math.max(0, o3.weapon) + Math.max(0, o3.crystal)))); if (d > 0) statRemove(g, o3, [0, 0, 0, 0, 0, 0, d, 0], false, []); effectsLog.push('shadow:' + d); break; }
       case 'factory': { const r = factoryRoll(g, p, o3, e); effectsLog.push('factory:' + r); if (r === 'drone') effectsLog.push('effectStart:sleep'); break; }
     }
     if (e.turns <= 0) { effectsLog.push('effectEnd:' + e.e); if (e.e === 'sleep') { p.noPassive = !!p._np; delete p._np; } }
@@ -1000,7 +1046,7 @@ function endTurnInner(g) {
   let king = null;
   // desmayo: este turno el rey no carga (stunTurn) y, si fue Luto, las cartas cuestan 2 más; al terminar el desmayo se va el Luto
   if (p.kingStun > 0) { p.kingStun--; p.stunTurn = true; } else { p.stunTurn = false; p.luto = false; }
-  p.kingAuto = false; p.tradeTurn = false;
+  p.kingAuto = false; p.tradeTurn = false; p.webTurn = !!p.webbed; p.webbed = false;
   if (hasKing(p)) {
     const per = kingPeriod(p);
     if (p.stunTurn) { /* desmayado: no carga */ }
@@ -1033,7 +1079,7 @@ function aiScoreUse(p, id) {
 export function aiChoose(g) {
   const p = g.players[g.turn];
   const usable = []; p.hand.forEach((id, i) => { if (playable(p, id)) usable.push(i); });
-  if (playableSleeve(p) && (MYTHIC.has(p.sleeve) || !usable.length)) return { type: 'play', index: 'sleeve' }; // Fácil: la mítica apenas puede; otra carta, si no tiene nada
+  if (playableSleeve(p) && (isMyth(p.sleeve) || !usable.length)) return { type: 'play', index: 'sleeve' }; // Fácil: la mítica apenas puede; otra carta, si no tiene nada
   if (usable.length) {
     let best = usable[0], bs = aiScoreUse(p, p.hand[best]);
     for (const i of usable) { const s = aiScoreUse(p, p.hand[i]); if (s > bs) { bs = s; best = i; } }
@@ -1055,7 +1101,7 @@ export const aiSabotagePick = (rnd = Math.random) => Math.floor(rnd() * HAND);
 
 // Vista de la partida para un asiento: oculta la mano rival salvo que un Espía o Sabotaje propio la revele.
 export function viewFor(g, seat) {
-  const pub = (p, mine) => ({ race: p.race || null, siegeCut: p.siegeCut || 0, handCount: p.hand.length, builder: p.builder, brick: p.brick, recruit: p.recruit, weapon: p.weapon, mage: p.mage, crystal: p.crystal, wall: p.wall, castle: p.castle, noDamage: p.noDamage, x2: p.x2, statsType: p.statsType, deckCount: p.deck.length, usedCount: p.used.length, kingCharge: p.kingCharge, kingStun: p.kingStun, kingGuard: p.kingGuard, kingAuto: !!p.kingAuto, tradeTurn: !!p.tradeTurn, ...(p.devKA ? { devKA: true } : {}), favor: p.favor || 0, ...(mine && p.handSleeve?.length ? { handSleeve: p.handSleeve.slice() } : {}), ...(p.prodBonus ? { prodBonus: { ...p.prodBonus } } : {}), ...(p.seals ? { seals: p.seals } : {}), trap: p.trap && (mine || p.trapSeen) ? p.trap : p.trap ? 'oculta' : null, hasTrap: !!p.trap, trapSeen: !!(p.trap && p.trapSeen), effects: (p.effects || []).map((e) => ({ e: e.e, turns: e.turns, from: e.from })), lastDamage: p.lastDamage || 0, kingDouble: !!p.kingDouble, halfId: p.halfId || null, luto: !!p.luto, stunTurn: !!p.stunTurn, kingPeriod: hasKing(p) ? kingPeriod(p) : 0, handSize: handSize(p), noKing: !!p.noKing, rage: p.rage || 0, sleeve: p.sleeve != null, sleeveReady: !!(p.sleeve != null && playableSleeve(p)) /* el rival ve que podés pagar tu As, no cuál es (críticos) */, sleeveDone: p.sleeveDone !== false, acted: !!p.acted, wounded: woundedList(p), ...(p.possessed ? { possessed: true } : {}), ...(p.camp ? campView(p) : {}) });
+  const pub = (p, mine) => ({ race: p.race || null, siegeCut: p.siegeCut || 0, handCount: p.hand.length, builder: p.builder, brick: p.brick, recruit: p.recruit, weapon: p.weapon, mage: p.mage, crystal: p.crystal, wall: p.wall, castle: p.castle, noDamage: p.noDamage, x2: p.x2, statsType: p.statsType, deckCount: p.deck.length, usedCount: p.used.length, kingCharge: p.kingCharge, kingStun: p.kingStun, kingGuard: p.kingGuard, kingAuto: !!p.kingAuto, tradeTurn: !!p.tradeTurn, ...(p.devKA ? { devKA: true } : {}), favor: p.favor || 0, ...(p.principe ? { principe: p.principe, kingPeriod: kingPeriod(p) } : {}), ...(p.halfCost ? { halfCost: true } : {}), ...(p.runeGuard ? { runeGuard: true } : {}), ...(p.nextArrow ? { nextArrow: p.nextArrow } : {}), ...(p.halfMachine ? { halfMachine: true } : {}), ...(p.webTurn || p.webbed ? { web: true } : {}), ...(mine && p.handSleeve?.length ? { handSleeve: p.handSleeve.slice() } : {}), ...(p.prodBonus ? { prodBonus: { ...p.prodBonus } } : {}), ...(p.seals ? { seals: p.seals } : {}), trap: p.trap && (mine || p.trapSeen) ? p.trap : p.trap ? 'oculta' : null, hasTrap: !!p.trap, trapSeen: !!(p.trap && p.trapSeen), effects: (p.effects || []).map((e) => ({ e: e.e, turns: e.turns, from: e.from })), lastDamage: p.lastDamage || 0, kingDouble: !!p.kingDouble, halfId: p.halfId || null, luto: !!p.luto, stunTurn: !!p.stunTurn, kingPeriod: hasKing(p) ? kingPeriod(p) : 0, handSize: handSize(p), noKing: !!p.noKing, rage: p.rage || 0, sleeve: p.sleeve != null, sleeveReady: !!(p.sleeve != null && playableSleeve(p)) /* el rival ve que podés pagar tu As, no cuál es (críticos) */, sleeveDone: p.sleeveDone !== false, acted: !!p.acted, wounded: woundedList(p), ...(p.possessed ? { possessed: true } : {}), ...(p.camp ? campView(p) : {}) });
   const me = g.players[seat], op = g.players[1 - seat];
   const reveal = g.pending && g.pending.seat === seat;
   return { seat, phase: g.phase || 'play', turn: g.turn, ...(g.campaign ? { playsLeft: g.turn === seat ? Math.max(0, g.playsLeft ?? 1) + (g.extraTurn > 0 ? g.extraTurn : 0) + (g.rapidPending ? 1 : 0) : 0 } : {}), winner: g.winner, pending: g.pending, turnNo: g.turnNo, campaign: g.campaign || null, intent: g.intent && g.intent.seat !== seat ? g.intent : null, cycled: g.cycled, cyclesLeft: g.turn === seat ? cyclesLeft(g) : 0, inExtra: !!g.inExtra, extraLeft: g.inExtra ? g.extraTurn + 1 : 0, rapid: !!g.rapidMode, races: [g.players[0].race, g.players[1].race], me: { ...pub(me, true), hand: me.hand.slice(), sleeveChoices: g.phase === 'sleeve' ? sleeveChoices(me) : null, sleeveCard: me.sleeve, sleevePlayable: g.turn === seat && playableSleeve(me), sleeveCost: me.sleeve != null ? costOf(me, me.sleeve, true) : null }, op: { ...pub(op, false), hand: reveal ? op.hand.slice() : null, ...(op.camp && !reveal ? { stHand: op.hand.filter((id) => id >= 193 && id <= 195).length } : {}) } };   // (S02 22/12) estados que le metiste: los sabés (texto de 262/266)
@@ -1110,7 +1156,7 @@ export function evaluate(g, seat, Wt = W) {
     if (p.noDamage) v += W.shield;
     if (p.x2) v += W.x2;
     if (p.statsType >= 1 && p.statsType <= 3) v += 3;
-    if (p.sleeve != null) v += MYTHIC.has(p.sleeve) ? 10 : 3;
+    if (p.sleeve != null) v += isMyth(p.sleeve) ? 10 : 3;
     if (p.wounded) v -= woundedList(p).length * 3; // unidad herida: un turno sin producir // la carta guardada en la manga vale algo
     if (hasKing(p)) {
       const per = kingPeriod(p), ch = p.kingCharge || 0, near = ch / per; // cuanto más cerca de actuar, más vale el rey (y más duele que lo desmayen)

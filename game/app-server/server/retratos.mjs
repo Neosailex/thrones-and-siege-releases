@@ -32,6 +32,8 @@ export function validar(pid, id, race) {
   const r = RAZAS.includes(race) ? race : 'humano', x = parse(id);
   return x && x.r === r && tiene(pid, x.id) ? x.id : `${r}_1`;
 }
+// (S08 24/12) victorias con una raza (también desbloquean el príncipe: server/principes.mjs)
+export const victoriasDe = (pid, race) => (pid && RAZAS.includes(race) ? st()?.vicUno.get(pid, race)?.n || 0 : 0);
 export function estado(pid) {
   const des = new Set(RAZAS.map((r) => `${r}_1`));
   for (const x of st()?.list.all(pid) || []) if (parse(x.id)) des.add(x.id);

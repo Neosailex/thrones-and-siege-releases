@@ -76,15 +76,15 @@
   (async () => {
     const info = await L.info(); $('ver').textContent = 'Versión ' + info.current;
     let c;
-    try { c = await L.check(); } catch (e) { return ready('Sin conexión: jugás con la versión ' + info.current, 'No se pudo buscar actualizaciones. Se va a intentar de nuevo la próxima vez.'); }
+    try { c = await L.check(); } catch (e) { return ready('Sin conexión: juegas con la versión ' + info.current, 'No se pudo buscar actualizaciones. Se va a intentar de nuevo la próxima vez.'); }
     if (c.notes) { $('notes').style.display = 'block'; $('notes').innerHTML = `<b>Novedades ${c.latest}</b>${c.notes.replace(/[<>&]/g, (m) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[m]))}`; }
-    if (!c.available) return ready('Tenés la última versión');
-    if (c.needsShell) return ready(`Hay una versión nueva (${c.latest}) que necesita reinstalar el juego`, `Bajala de <a href="#" id="pg">la página de descargas</a>. Mientras tanto podés jugar la versión ${c.current}.`), ($('pg').onclick = (e) => { e.preventDefault(); L.open(c.page); });
+    if (!c.available) return ready('Tienes la última versión');
+    if (c.needsShell) return ready(`Hay una versión nueva (${c.latest}) que necesita reinstalar el juego`, `Bájala de <a href="#" id="pg">la página de descargas</a>. Mientras tanto puedes jugar la versión ${c.current}.`), ($('pg').onclick = (e) => { e.preventDefault(); L.open(c.page); });
     try {
       const r = await L.update();
       $('ver').textContent = 'Versión ' + r.version; $('fill').style.width = '100%';
       ready('¡Actualizado a la versión ' + r.version + '!', r.downloaded ? `Se bajaron ${r.downloaded} archivo${r.downloaded > 1 ? 's' : ''} nuevos.` : '');
-    } catch (e) { ready('No se pudo actualizar: jugás con la versión ' + c.current, 'Se va a intentar de nuevo la próxima vez.'); }
+    } catch (e) { ready('No se pudo actualizar: juegas con la versión ' + c.current, 'Se va a intentar de nuevo la próxima vez.'); }
   })();
 </script>
 </body>

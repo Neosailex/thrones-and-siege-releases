@@ -1055,6 +1055,30 @@ export const cards = {
   "Lusob ni Gorrak",
   "Hampas ng Hari: pinsala {o6}. Presensya ng Hari: sa loob ng 5 turn, ang mga kard mong pumipinsala ay tumatama nang +3. Kapag gising lang ang hari mo at hindi sa turn na kusa siyang kumilos; pagkatapos, mahihimatay siya nang 2 turn"
  ],
+ "580": [
+  "Sumpa ng Tagapagmana",
+  "Tira ng prinsipe: pinsala {o6}. Sumpa: sa loob ng 5 turn, bawat manggagawa mo ay gumagawa ng +1; kastilyo +{s7}. Kapag gising lang ang iyong prinsipe at hindi sa turn na kusa siyang kumilos; pagkatapos ay tulala siya nang 2 turn"
+ ],
+ "581": [
+  "Kamao ng Bundok",
+  "Tira ng prinsipe: pinsala {o6}. Pundasyon: pader +{s6} at sa loob ng 4 turn pader +3 sa simula ng turn mo. Kapag gising lang ang iyong prinsipe at hindi sa turn na kusa siyang kumilos; pagkatapos ay tulala siya nang 2 turn"
+ ],
+ "582": [
+  "Palaso ng Buwan",
+  "Tira ng prinsipe: pinsala {o6}. Mata ng Buwan: nakikita mo ang kamay ng kalaban at kukunin mo ang 1 baraha (minsan lang malalaro); sa loob ng 4 turn tumatama nang +3 ang mga palaso mo. Kapag gising lang ang iyong prinsipe at hindi sa turn na kusa siyang kumilos; pagkatapos ay tulala siya nang 2 turn"
+ ],
+ "583": [
+  "Sayaw ng Anino",
+  "Tira ng prinsipe: pinsala {o6}. Sapot: 5 turn ng Anino (sa simula ng turn mo, pinsalang katumbas ng 35 % ng rekurso ng kalaban, hanggang 4) at hindi makakapagpalit ng baraha ang kalaban sa susunod niyang turn. Kapag gising lang ang iyong prinsipe at hindi sa turn na kusa siyang kumilos; pagkatapos ay tulala siya nang 2 turn"
+ ],
+ "584": [
+  "Sobrang Karga",
+  "Tira ng prinsipe: pinsala {o6}. Talyer ng Aprentis: 7 turn ng Pabrika (sa simula ng turn mo, random kang makakakuha ng manggagawa, rekurso, putok ng kanyon o drone); ikaw ang pipili ng una. Kapag gising lang ang iyong prinsipe at hindi sa turn na kusa siyang kumilos; pagkatapos ay tulala siya nang 2 turn"
+ ],
+ "585": [
+  "Daluyong ng Tuta",
+  "Tira ng prinsipe: pinsala {o6}. Sigaw ng Kawan: sa loob ng 6 turn tumatama nang +3 ang mga baraha mong may pinsala; sundalo +1. Kapag gising lang ang iyong prinsipe at hindi sa turn na kusa siyang kumilos; pagkatapos ay tulala siya nang 2 turn"
+ ],
  "186": [
   "Mata ng Bantay",
   "⚡ Mabilis. Makikita mo ang bitag ng kalaban (nakikita ito hanggang pumutok) at kristal +{s5}"

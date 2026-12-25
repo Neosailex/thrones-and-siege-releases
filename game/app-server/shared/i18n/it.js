@@ -1055,6 +1055,30 @@ export const cards = {
   "Assalto di Gorrak",
   "Colpo del Re: danno {o6}. Presenza del re: per 5 turni, le tue carte che fanno danno colpiscono +3. Solo con il tuo re sveglio e non nel turno in cui ha agito da solo; dopo resta stordito per 2 turni"
  ],
+ "580": [
+  "Giuramento dell'erede",
+  "Colpo del principe: danno {o6}. Giuramento: per 5 turni ogni tuo lavoratore produce +1; castello +{s7}. Solo con il tuo principe sveglio e non nel turno in cui ha agito da solo; poi resta stordito per 2 turni"
+ ],
+ "581": [
+  "Pugno della montagna",
+  "Colpo del principe: danno {o6}. Fondamenta: mura +{s6} e per 4 turni mura +3 all'inizio del tuo turno. Solo con il tuo principe sveglio e non nel turno in cui ha agito da solo; poi resta stordito per 2 turni"
+ ],
+ "582": [
+  "Freccia di luna",
+  "Colpo del principe: danno {o6}. Occhio della luna: vedi la mano avversaria e tieni 1 carta (si gioca una volta); per 4 turni le tue frecce colpiscono +3. Solo con il tuo principe sveglio e non nel turno in cui ha agito da solo; poi resta stordito per 2 turni"
+ ],
+ "583": [
+  "Danza delle ombre",
+  "Colpo del principe: danno {o6}. Ragnatela: 5 turni di Ombra (all'inizio del tuo turno, danno pari al 35 % delle risorse avversarie, massimo 4) e l'avversario non può cambiare carte nel suo prossimo turno. Solo con il tuo principe sveglio e non nel turno in cui ha agito da solo; poi resta stordito per 2 turni"
+ ],
+ "584": [
+  "Sovraccarico",
+  "Colpo del principe: danno {o6}. Officina dell'apprendista: 7 turni di Fabbrica (all'inizio del tuo turno ottieni a caso un lavoratore, risorse, un colpo di cannone o un drone); il primo lo scegli tu. Solo con il tuo principe sveglio e non nel turno in cui ha agito da solo; poi resta stordito per 2 turni"
+ ],
+ "585": [
+  "Carica del cucciolo",
+  "Colpo del principe: danno {o6}. Grido del branco: per 6 turni le tue carte di danno colpiscono +3; soldati +1. Solo con il tuo principe sveglio e non nel turno in cui ha agito da solo; poi resta stordito per 2 turni"
+ ],
  "186": [
   "Occhio della vedetta",
   "⚡ Rapida. Vedi la trappola nemica (resta visibile finché non scatta) e cristalli +{s5}"

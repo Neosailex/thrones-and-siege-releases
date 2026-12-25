@@ -13,6 +13,7 @@ import * as FD from './fondos.mjs';
 import * as HO from './hora.mjs';
 import * as CPU from './cpu.mjs';
 import * as RT from './retratos.mjs';
+import * as PR from './principes.mjs';
 
 // Estado público mínimo (las manos son secretas: cada jugador recibe su propia vista por mensaje).
 export const LobbyState = schema({ phase: t.string() }, 'LobbyState');
@@ -66,7 +67,7 @@ export class AsedioRoom extends Room {
     this.state.phase = 'waiting';
     this.seats = []; // [{ sessionId, pid, name, rating, connected, lastEmote }]
     this.plays = [{}, {}];
-    this.onMessage('play', (c, m) => this.act(c, () => E.play(this.g, m?.index === 'sleeve' ? 'sleeve' : Number(m?.index), m?.choice && typeof m.choice === 'object' ? { give: String(m.choice.give), get: String(m.choice.get), n: Number(m.choice.n) } : null))); // index 'sleeve' = jugar la carta de la manga
+    this.onMessage('play', (c, m) => this.act(c, () => E.play(this.g, m?.index === 'sleeve' ? 'sleeve' : Number(m?.index), m?.choice && typeof m.choice === 'object' ? (m.choice.first != null ? { first: String(m.choice.first) } : { give: String(m.choice.give), get: String(m.choice.get), n: Number(m.choice.n) }) : null))); // index 'sleeve' = jugar la carta de la manga
     // Fase 'sleeve' (al empezar): los dos eligen su As a la vez; cuando eligió el segundo, el motor reparte (ev.deal) y arranca el primer turno
     this.onMessage('sleeve', (c, m) => {
       const g = this.g; if (!g || g.winner != null || g.phase !== 'sleeve') return; const seat = this.seatOf(c); if (seat < 0) return;
@@ -90,7 +91,8 @@ export class AsedioRoom extends Room {
     });
     this.onMessage('rematchDeck', (c, m) => {
       const seat = this.seatOf(c); if (this.state.phase !== 'rematch' || seat < 0) return;
-      this.seats[seat].newDeck = pickDeck(m || {}); this.broadcast('rematchReady', { seat });
+      const nd = pickDeck(m || {}), st = this.seats[seat]; nd.principe = PR.validar(st.pid, nd.race, m?.principe, st.vicRemotas); // (S08 24/12) en la revancha puede cambiar de raza
+      st.newDeck = nd; this.broadcast('rematchReady', { seat });
       if (this.seats[seat].newDeck.deckIssue) c.send('notice', { ...this.seats[seat].newDeck.deckIssue, replaced: true });
       if (this.seats.every((x) => x.newDeck)) {
         for (const x of this.seats) { Object.assign(x, x.newDeck); x.newDeck = null; x.again = false; }
@@ -113,17 +115,20 @@ export class AsedioRoom extends Room {
     });
   }
 
-  onJoin(client, o = {}) {
+  async onJoin(client, o = {}) {
     if (o.eng !== ENG) throw joinError('net.version', 'VERSION'); // cliente con otro motor (app o página vieja): el juego le pide actualizar
     const name = clean(o.name);
     const p = DB.auth(o.pid, o.ptoken, name);
     if (!p) throw joinError('auth.identity');
     if (this.seats.some((s) => s.pid === p.id)) throw joinError('room.alreadyIn');
     const { race, deck, sleeve, deckIssue } = pickDeck(o);
+    const vicRemotas = await PR.prepararRemoto(o); // (S08 24/12) solo en la app y si pidió príncipe (en Fly no espera)
+    if (vicRemotas && this.seats.some((s) => s.pid === p.id)) throw joinError('room.alreadyIn'); // entró por otro lado mientras esperaba
     if (deckIssue) client.send('notice', { ...deckIssue, replaced: true }); // mazo que no vale: se juega con el equilibrado
     this.ips ??= {}; this.ips[client.sessionId] = client.auth?.ip || '?'; takeSeat(this.ips[client.sessionId]); // por sessionId: sigue igual tras reconectar
     this.seats.push({ sessionId: client.sessionId, pid: p.id, pub: p.pub || DB.pubOf(p.id), name, rating: p.rating, rk: this.priv ? null : DB.rkActual(p.id), connected: true, deck, race, sleeve, fondo: FD.paraPartida(p.id, o.fondo), // set de fondo (validado: solo si lo tiene)
       marco: DB.marcoValido(p.id, o.marco), // marco de retrato (26/11): solo uno que ya ganó (rango máximo alcanzado)
+      principe: PR.validar(p.id, race, o.principe, vicRemotas), vicRemotas, // (S08 24/12) príncipe en el balcón: solo con PRINCIPE_META victorias con esa raza; si no, el rey
       retrato: RT.validar(p.id, o.retrato, race), // retrato (27/11): solo uno desbloqueado y de la raza con que juega; si no, el rey
       since: Date.now() - Math.max(0, Math.min(600e3, Number(o.waitedMs) || 0)), games: p.games || 0 }); // cuánto viene esperando (aunque haya cambiado de sala)
     if (this.seats.length === 1 && !this.priv) {
@@ -140,7 +145,7 @@ export class AsedioRoom extends Room {
     if (this.priv || this.state.phase !== 'waiting' || this.seats.length !== 1) return;
     const me = this.seats[0], gh = (!bot && GH.pickGhost(me.pid, me.rating)) || GH.makeBot(me.rating, me.pid), kind = gh.owner ? 'fantasma' : 'bot';
     const level = kind === 'bot' ? (me.games < 10 || me.rating < 1000 ? 'facil' : Math.random() < 0.5 ? 'facil' : 'normal') : GH.aiLevel(gh.rating);
-    this.seats.push({ sessionId: null, ai: true, kind, owner: gh.owner, pid: null, pub: null, name: gh.name, rating: gh.rating, connected: true, deck: gh.deck, race: gh.race, sleeve: gh.sleeve, fondo: gh.fondo || 'a', retrato: `${RT.RAZAS.includes(gh.race) ? gh.race : 'humano'}_1`, rk: gh.owner ? DB.rkActual(gh.owner) : me.rk || null,
+    this.seats.push({ sessionId: null, ai: true, kind, owner: gh.owner, pid: null, pub: null, name: gh.name, rating: gh.rating, connected: true, deck: gh.deck, race: gh.race, sleeve: gh.sleeve, fondo: gh.fondo || 'a', principe: gh.principe || null, retrato: `${RT.RAZAS.includes(gh.race) ? gh.race : 'humano'}_1`, rk: gh.owner ? DB.rkActual(gh.owner) : me.rk || null,
       level, blunder: kind === 'bot' ? GH.botTorpeza(me.pid) : 0 });
     this.aiSeat = 1; this.start();
   }
@@ -148,7 +153,7 @@ export class AsedioRoom extends Room {
   seatOf(client) { return this.seats.findIndex((s) => s.sessionId === client.sessionId); }
   clientOf(seat) { return this.clients.find((c) => c.sessionId === this.seats[seat]?.sessionId); }
   info(seat) { return { seat, pubs: this.seats.map((s) => s.pub), names: this.seats.map((s) => s.name), ratings: this.seats.map((s) => s.rating), rks: this.seats.map((s) => s.rk || null), races: this.seats.map((s) => s.race), priv: this.priv,
-    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), union: this.parUnion(seat), marcos: this.seats.map((s) => s.marco || 'clasico'), retratos: this.seats.map((s) => s.retrato || null), starter: this.starter ?? null, vsMs: VS_MS, botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
+    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), union: this.parUnion(seat), marcos: this.seats.map((s) => s.marco || 'clasico'), retratos: this.seats.map((s) => s.retrato || null), principes: this.seats.map((s) => s.principe || null), starter: this.starter ?? null, vsMs: VS_MS, botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
 
   start() {
     this.lock();
@@ -160,7 +165,7 @@ export class AsedioRoom extends Room {
     this.vsExtra = VS_MS; this.starter = Math.random() < 0.5 ? 0 : 1;
     this.listo = this.seats.map((x) => !!x.ai); this.relojAs = false; this.t0 = Date.now();   // (S08 16/12) el reloj del As espera los 'listo'
     this.listoTimer?.clear(); this.listoTimer = this.clock.setTimeout(() => this.arrancarRelojAs(), LISTO_MAX_MS);
-    this.g = nuevaGrabada({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true }); // (S02 13/12) grabada: semilla + jugadas (docs/repeticiones.md) // arranca en la fase de elegir el As
+    this.g = nuevaGrabada({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true, ...(this.seats.some((x) => x.principe) ? { princes: this.seats.map((x) => !!x.principe) } : {}) }); // (S03 24/12) con príncipe validado: su mítica y su buff de balcón // (S02 13/12) grabada: semilla + jugadas (docs/repeticiones.md) // arranca en la fase de elegir el As
     // (S08 23/12) los fondos de los dos y su par de unión van ANTES de 'start' (el cliente carga art2/union/<izq>_<der> durante el VS);
     // 'start' los sigue trayendo igual (clientes viejos: todo como antes)
     for (const [seat] of this.seats.entries()) this.clientOf(seat)?.send('fondos', { seat, fondos: this.seats.map((x) => x.fondo || 'a'), union: this.parUnion(seat) });
@@ -301,11 +306,11 @@ export class AsedioRoom extends Room {
     for (const [i, x] of this.seats.entries()) if (this.cpu?.[i] && !x.ai && x.pid) { // terminó sin él: informe para cuando vuelva
       const r = ratings?.[i]; CPU.informe({ pid: x.pid, rival: this.seats[1 - i]?.kind === 'fantasma' || this.seats[1 - i]?.kind === 'bot' ? '' : this.seats[1 - i]?.name, turnos: this.cpuTurns[i], total: this.turnos[i], gano: winner === i, delta: r ? r.after - r.before : null });
     }
-    // (27/11) retrato 4 por raza: victorias online que dieron puntos de ranked (no amigo ni CPU; bot solo si sumó)
+    // (27/11) retrato 4 por raza (y príncipe, 50): victorias online que cuentan para el ranked (no amigo ni CPU; bot solo si cuenta)
     let retratos = null;
     if (!this.priv && winner != null) try {
       const w = this.seats[winner], rk = ratings?.[winner]?.rk;
-      if (w && !w.ai && w.pid && rk && !rk.noCuenta && rk.delta > 0) { const v = RT.victoria(w.pid, w.race); if (v) { retratos = [null, null]; retratos[winner] = { raza: w.race, victorias: v.n, meta: RT.VICT_META, nuevo: v.nuevo }; } }
+      if (w && !w.ai && w.pid && rk && !rk.noCuenta) { /* (S08 24/12) antes pedía delta > 0: en Corona (0 puntos por partida) nunca sumaba */ const v = RT.victoria(w.pid, w.race); if (v) { retratos = [null, null]; retratos[winner] = { raza: w.race, victorias: v.n, meta: RT.VICT_META, nuevo: v.nuevo }; } }
     } catch (e) { console.error('Retratos', e); }
     let rep = null; try { rep = grabacion(this.g); } catch {}   // (S02 13/12) la repetición para que cada uno la guarde (docs/repeticiones.md)
     let repId = null; if (rep && !this.priv) try { repId = PA.guardarOnline({ seats: this.seats, rep, winner, reason, turns: this.g?.turnNo ?? 0, ranked: this.seats.some((x) => !x.ai && x.rk), fin: [this.g?.winner ?? null, this.g?.turnNo ?? 0, ...(this.g?.players || []).map((p) => p.castle)] }); } catch (e) { console.error('guardar repetición', e); }   // (S08 13/12) la guarda el servidor (perfil y link para compartir)

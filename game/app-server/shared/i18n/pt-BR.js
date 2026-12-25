@@ -1055,6 +1055,30 @@ export const cards = {
   "Avanço de Gorrak",
   "Golpe do Rei: dano {o6}. Presença do rei: por 5 turnos, suas cartas que causam dano batem +3. Só com o seu rei acordado e não no turno em que ele agiu sozinho; depois ele fica atordoado por 2 turnos"
  ],
+ "580": [
+  "Juramento do herdeiro",
+  "Golpe do príncipe: dano {o6}. Juramento: por 5 turnos, cada trabalhador seu produz +1; castelo +{s7}. Só com seu príncipe acordado e não no turno em que agiu sozinho; depois fica atordoado por 2 turnos"
+ ],
+ "581": [
+  "Punho da montanha",
+  "Golpe do príncipe: dano {o6}. Alicerces: muralha +{s6} e por 4 turnos muralha +3 no início do seu turno. Só com seu príncipe acordado e não no turno em que agiu sozinho; depois fica atordoado por 2 turnos"
+ ],
+ "582": [
+  "Flecha da lua",
+  "Golpe do príncipe: dano {o6}. Olho da lua: você vê a mão rival e fica com 1 carta (joga-se uma vez); por 4 turnos suas flechas acertam +3. Só com seu príncipe acordado e não no turno em que agiu sozinho; depois fica atordoado por 2 turnos"
+ ],
+ "583": [
+  "Dança das sombras",
+  "Golpe do príncipe: dano {o6}. Teia: 5 turnos de Sombra (no início do seu turno, dano igual a 35 % dos recursos do rival, no máximo 4) e o rival não pode trocar cartas no próximo turno. Só com seu príncipe acordado e não no turno em que agiu sozinho; depois fica atordoado por 2 turnos"
+ ],
+ "584": [
+  "Sobrecarga",
+  "Golpe do príncipe: dano {o6}. Oficina do aprendiz: 7 turnos de Fábrica (no início do seu turno sai ao acaso um trabalhador, recursos, um tiro de canhão ou um drone); o primeiro você escolhe. Só com seu príncipe acordado e não no turno em que agiu sozinho; depois fica atordoado por 2 turnos"
+ ],
+ "585": [
+  "Investida do filhote",
+  "Golpe do príncipe: dano {o6}. Grito da matilha: por 6 turnos suas cartas de dano acertam +3; soldados +1. Só com seu príncipe acordado e não no turno em que agiu sozinho; depois fica atordoado por 2 turnos"
+ ],
  "186": [
   "Olho do Vigia",
   "⚡ Rápida. Você vê a armadilha inimiga (fica visível até disparar) e cristais +{s5}"

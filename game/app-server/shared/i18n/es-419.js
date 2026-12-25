@@ -59,8 +59,8 @@ export const cards = {
   403: ["Grabar oro","Graba una runa de Oro"],
   404: ["Pararrayos","Graba una runa de Tormenta"],
   406: ["Romper","Rompe tu runa más vieja (su efecto x3)"],
-  407: ["Picar la veta","+4 de tu recurso más bajo; si tienes una ranura libre, grabá una runa de Oro"],
-  409: ["Cincelado","Grabá 2 runas iguales a la última que tengas (si no tienes, Piedra)"],
+  407: ["Picar la veta","+4 de tu recurso más bajo; si tienes una ranura libre, graba una runa de Oro"],
+  409: ["Cincelado","Graba 2 runas iguales a la última que tengas (si no tienes, Piedra)"],
   410: ["Yunque ancestral","Obra: al empezar cada turno tuyo, graba una runa de Piedra"],
   411: ["Derrumbe rúnico","Rompe todas tus runas de Piedra: daño 4 por cada una"],
   412: ["Puño de basalto","Daño {o6}; si tienes runas, rompe la más vieja y daño +6"],
@@ -94,7 +94,7 @@ export const cards = {
   504: ["Ladrillo rúnico","Ladrillos +{s1}; si tienes una runa de Oro, +3 más"],
   506: ["Cuarta ranura","Lo que queda de la pelea, tienes una ranura de runa más. Se quema"],
   508: ["Tesoro de la montaña","Lo que queda de la pelea, las runas de Oro al romperse dan además +5 de cada recurso; graba una de Oro. Se quema"],
-  510: ["Festín","Daño {o6}; si el rival tiene menos muro que tú, curás 4"],
+  510: ["Festín","Daño {o6}; si el rival tiene menos muro que tú, curas 4"],
   511: ["Sangre por sangre","Curas la mitad del daño que hiciste este turno (máx. 12)"],
   516: ["Aullido","⚡ Rápida. Furia +2; robas 1"],
   517: ["Ira contenida","Si la tienes en la mano al empezar tu turno, Furia +2. Jugada: Furia +3. Guardada"],
@@ -139,8 +139,8 @@ export const cards = {
   1403: ["Grabar oro+","Graba una runa de Oro"],
   1404: ["Pararrayos+","Graba una runa de Tormenta"],
   1406: ["Romper+","Rompe tu runa más vieja (su efecto x3)"],
-  1407: ["Picar la veta+","+6 de tu recurso más bajo; si tienes una ranura libre, grabá una runa de Oro"],
-  1409: ["Cincelado+","Grabá 2 runas iguales a la última que tengas (si no tienes, Piedra)"],
+  1407: ["Picar la veta+","+6 de tu recurso más bajo; si tienes una ranura libre, graba una runa de Oro"],
+  1409: ["Cincelado+","Graba 2 runas iguales a la última que tengas (si no tienes, Piedra)"],
   1410: ["Yunque ancestral+","Obra: al empezar cada turno tuyo, graba una runa de Piedra"],
   1411: ["Derrumbe rúnico+","Rompe todas tus runas de Piedra: daño 6 por cada una"],
   1412: ["Puño de basalto+","Daño {o6}; si tienes runas, rompe la más vieja y daño +8"],
@@ -156,7 +156,7 @@ export const cards = {
   1461: ["Prototipo+","Invento: daño {o6} (+2 cada vez que lo juegas en la pelea)"],
   1463: ["Pistón+","Invento: muro +{s6} (+2 cada vez que lo juegas en la pelea)"],
   1465: ["Tuerca loca+","Invento: +2 de tu recurso más bajo (+1 cada vez que lo juegas en la pelea)"],
-  1466: ["Liberar+","Liberás la caldera ahora: daño igual a la presión x1,5; robas 1"],
+  1466: ["Liberar+","Liberas la caldera ahora: daño igual a la presión x1,5; robas 1"],
   1467: ["Manómetro+","Robas 2 (no suma presión)"],
   1472: ["Gran invento+","Invento: daño {o6} (+4 cada vez que lo juegas en la pelea)"],
   1474: ["Planos maestros+","Tus Inventos +2. Crece: empiezas cada pelea con los Inventos +1 por cada pelea que termines con ella en el mazo (hasta +3)"],
@@ -172,9 +172,9 @@ export const cards = {
   1502: ["Chispazo+","Graba una runa de Fuego; daño {o6}"],
   1503: ["Martillo y yunque+","⚡ Rápida. Rompe tu runa más vieja (x3); robas 2"],
   1504: ["Ladrillo rúnico+","Ladrillos +{s1}; si tienes una runa de Oro, +3 más"],
-  1506: ["Cuarta ranura+","Lo que queda de la pelea, tienes una ranura de runa más; grabá una Piedra. Se quema"],
+  1506: ["Cuarta ranura+","Lo que queda de la pelea, tienes una ranura de runa más; graba una Piedra. Se quema"],
   1508: ["Tesoro de la montaña+","Lo que queda de la pelea, las runas de Oro al romperse dan además +5 de cada recurso; graba dos de Oro. Se quema"],
-  1510: ["Festín+","Daño {o6}; si el rival tiene menos muro que tú, curás 5"],
+  1510: ["Festín+","Daño {o6}; si el rival tiene menos muro que tú, curas 5"],
   1511: ["Sangre por sangre+","Curas la mitad del daño que hiciste este turno (máx. 16)"],
   1516: ["Aullido+","⚡ Rápida. Furia +3; robas 1"],
   1517: ["Ira contenida+","Si la tienes en la mano al empezar tu turno, Furia +2. Jugada: Furia +5. Guardada"],
@@ -193,12 +193,18 @@ export const cards = {
   1560: ["Tesoro real+","Obra: +6 de oro al empezar tu turno; si tienes 100 o más, además daño 5"],
   1563: ["Toque de clarín+","Robas 2; tu próximo ataque +4"],
   1566: ["Ley marcial+","Lo que queda de la pelea, cada carta de unidades que juegas hace daño 3; soldados +1. Se quema"],
+  182: ["Furia de Aelwyn","Ataque del rey: daño {o6}. Robo del balcón: eliges una carta de la mano rival y te la quedas (se juega una vez); contra un bicho sin mano, le cancelas su próxima acción. Solo con tu rey despierto y no el turno en que actuó solo; después queda desmayado 2 turnos"],
+  208: ["Juramento del heredero","Ataque del rey: daño {o6}. Juramento del heredero: lo que queda de la pelea tus ataques +3, y sacas 1 maldición de tu mano o tu mazo. Solo con tu rey despierto y no el turno en que actuó solo; después queda desmayado 2 turnos"],
+  582: ["Flecha de luna","Ataque del príncipe: daño {o6}. Ojo de la luna: ves la mano rival y te quedas 1 carta (se juega una vez); 4 turnos tus flechas pegan +3. Solo con tu príncipe despierto y no el turno en que actuó solo; después queda desmayado 2 turnos"],
+  584: ["Sobrecarga","Ataque del príncipe: daño {o6}. Taller del aprendiz: 7 turnos de Fábrica (al empezar tu turno sale al azar un trabajador, recursos, un cañonazo o un dron); el primero lo eliges tú. Solo con tu príncipe despierto y no el turno en que actuó solo; después queda desmayado 2 turnos"],
+  605: ["Penitencia","Daño {o6} y te mete Miedo (si no tienes ya 2)"],
+  635: ["Susurro del pozo","Daño {o6} y te mete Miedo (si no tienes ya 2)"],
 };
 export const campaign = {
  "Torretas que te disparan solas cada turno; si le rompés el muro, se caen": "Torretas que te disparan solas cada turno; si le rompes el muro, se caen",
  "Arma una torreta cada 4 turnos (hasta 1): cada una te dispara 2 por turno. Si le rompés el escudo, se caen todas": "Arma una torreta cada 4 turnos (hasta 1): cada una te dispara 2 por turno. Si le rompes el escudo, se caen todas",
  "Veneno que no baja y huevos que se abren en arañas si no los rompés": "Veneno que no baja y huevos que se abren en arañas si no los rompes",
- "Los estados del rival a vos también duran un turno más": "Los estados del rival a tú también duran un turno más",
+ "Los estados del rival a vos también duran un turno más": "Los estados del rival a ti también duran un turno más",
  "Si en tu turno no pegás, la Furia baja 2": "Si en tu turno no pegas, la Furia baja 2",
  "No te podés curar": "No te puedes curar",
  "Tenés una 4.ª ranura de runa": "Tienes una 4.ª ranura de runa",
@@ -208,7 +214,14 @@ export const campaign = {
  "Cada vez que perdés castillo por una carta tuya, armas +2": "Cada vez que pierdes castillo por una carta tuya, armas +2",
  "Los estados que le metés al rival duran un turno más": "Los estados que le metes al rival duran un turno más",
  "Al morir larga esporas: empezás la próxima pelea con Vulnerable": "Al morir larga esporas: empiezas la próxima pelea con Vulnerable",
- "Reactiva: cada vez que le pegás cambia lo que va a hacer": "Reactiva: cada vez que le pegas cambia lo que va a hacer"
+ "Reactiva: cada vez que le pegás cambia lo que va a hacer": "Reactiva: cada vez que le pegas cambia lo que va a hacer",
+ "Crece cada turno: más vida y más daño; cuanto más tardás, peor": "Crece cada turno: más vida y más daño; cuanto más tardas, peor",
+ "Cada pelea arrancás con 2 Miedos en el mazo": "Cada pelea empiezas con 2 Miedos en el mazo",
+ "Arrancás cada pelea con 3 de Furia": "Empiezas cada pelea con 3 de Furia",
+ "Al entrar en Frenesí curás 5": "Al entrar en Frenesí curas 5",
+ "Arrancás cada pelea con una runa de Piedra grabada": "Empiezas cada pelea con una runa de Piedra grabada",
+ "Si morís, el 50 % del oro de la run vuelve a tu castillo como Oro": "Si mueres, el 50 % del oro de la run vuelve a tu castillo como Oro",
+ "El muro que te llevás entre peleas no tiene tope": "El muro que te llevas entre peleas no tiene tope"
 };
 export const campaignRules = {
  "kingPain": "Cuando tu rey actúa, pierdes {amount} de vida",
@@ -224,14 +237,17 @@ export const campaignRules = {
  "sleep": "Duerme {turns} turnos (gana escudo); si le pegas, se despierta",
  "guardian": "Cuando le sacas {threshold}, se cierra {turns} turnos: recibe la mitad de daño y tiene espinas {thorns} (tus ataques te lastiman el muro)",
  "timeEater": "Cada {every} cartas que juegas te corta el turno y sus ataques +{atk}",
- "endure": "No se lo puede matar: ganas si aguantás {turns} turnos suyos. Cada golpe que le das le baja 1 a sus ataques (hasta −{max})",
+ "endure": "No se lo puede matar: ganas si aguantas {turns} turnos suyos. Cada golpe que le das le baja 1 a sus ataques (hasta −{max})",
  "comboVuln": "Cuantas más cartas juegas en el turno, más le duele: cada ataque le hace {amount} más por cada carta que ya jugaste ese turno",
  "dmgCap": "En un turno no le puedes sacar más de {cap}",
  "cardPain": "Cada carta que juegas te saca {amount} de castillo",
  "flyText": "Vuela: recibe la mitad de daño hasta que le pegas {hits} veces",
  "countdownText": "Cuenta regresiva: a los {turns} turnos explota (daño {dmg}); si lo rompes antes, nada",
  "turrets": "Arma una torreta cada {every} turnos (hasta {max}): cada una te dispara {dmg} por turno. Si le rompes el escudo, se caen todas",
- "brood": "Te pone {venom} de veneno por turno y su veneno no baja; cada {every} turnos pone un huevo (vida {hp}): si no lo rompes en {hatch} turnos, nace una araña (sus ataques +{atk})"
+ "brood": "Te pone {venom} de veneno por turno y su veneno no baja; cada {every} turnos pone un huevo (vida {hp}): si no lo rompes en {hatch} turnos, nace una araña (sus ataques +{atk})",
+ "aimStart": "Empiezas con Puntería +{n}",
+ "furyStart": "Empiezas con {n} de Furia",
+ "runeStart": {"piedra":"Empiezas con {n} runa de piedra grabada","fuego":"Empiezas con {n} runa de fuego grabada","oro":"Empiezas con {n} runa de oro grabada","tormenta":"Empiezas con {n} runa de tormenta grabada"}
 };
 export const keywords = {   // (S06 1/12) palabras clave: nombre, panel y compendio
   rapida: {"name":"Rápida","short":"Cuando la juegas, sigues jugando: puedes jugar otra carta en el mismo turno.","long":"Cuando juegas una carta Rápida tu turno no termina: puedes jugar otra carta o descartar. Máximo 2 Rápidas por turno: si la segunda también es Rápida, con esa termina tu turno. En la campaña, la Rápida no gasta jugada."},
@@ -1054,4 +1070,12 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   1565: "Esta pelea: la primera carta de cada turno se juega dos veces. [se_quema].",
   1566: "Esta pelea: soldados +1 y cada carta de unidades que juegas hace daño 3. [se_quema].",
 };
-export default { cards, campaign, campaignRules, keywords, keywordsShort };
+export const kings = { elfo: { text: "Cristales +6 y robas 1 carta extra que no se repone al jugarla (los elfos pueden juntar hasta 8)" } };   // (S06 24/12) sin voseo
+export const codes = {
+ "net.tooMany": "Demasiados intentos desde tu conexión. Espera un minuto y prueba de nuevo.",
+ "auth.identity": "No se pudo confirmar tu identidad. Recarga el juego.",
+ "room.alreadyIn": "Ya estás en esta sala (¿la tienes abierta en otra pestaña?).",
+ "error.unknown": "Algo salió mal. Prueba de nuevo."
+};   // (S06 24/12) mensajes del servidor sin voseo
+export const campData = { bugIntents: { 321: "Duerme: escudo +6 (si le pegas, se despierta)", 382: "Invoca dagas: explotan en 3 turnos si no las rompes" } };   // (S06 24/12)
+export default { cards, campaign, campaignRules, keywords, keywordsShort, kings, codes, campData };

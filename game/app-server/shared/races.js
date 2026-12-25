@@ -7,7 +7,7 @@ export const RACES = {
   gnomo:  { name: 'Gnomos', passive: 'Sus máquinas (Ballesta de repetición, Autómata, Catapulta gnoma, Gran máquina, Bombarda y Autómata mayor) cuestan 2 menos, y contra un muro de 25 o más sus ataques de 10 o más hacen además 4 directo al castillo', cards: [102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 142, 143, 144, 176, 177, 184], favor: 'Engranajes' },
   orco:   { name: 'Orcos', passive: 'Cada ataque de 6 o más de daño hace +1, pero las cartas de muro dan 1 menos', cards: [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 145, 146, 147, 178, 179, 185], favor: 'Sangre' },
 };
-export const raceOf = (id) => Object.keys(RACES).find((k) => RACES[k].cards.includes(id)) || null;
+export const raceOf = (id) => princeOfCard(id) || Object.keys(RACES).find((k) => RACES[k].cards.includes(id)) || null;   // (S03 24/12) la mítica del príncipe es de su raza
 export const RARE_RACE = new Set([70, 80, 91, 100, 110, 120, 188]); // Juan 28/10: el elfo cambia (Reloj de arena rara, Arco de luna legendaria); Golpe de sombra (188) rara drow
 export const LEGENDARY = new Set([71, 81, 90, 101, 111, 121]);
 const Z = [0, 0, 0, 0, 0, 0, 0, 0];
@@ -193,6 +193,45 @@ export const MYTHIC_CARDS = {
   185: ['Embestida de Gorrak', `Ataque del rey: daño 30. Presencia del rey: ${MYTH.orco.turns} turnos, tus cartas que hacen daño pegan +${MYTH.orco.add}. ${KA_END}`, cm(4, 11, 0), Z, KO, { ...KA, myth: 'orco' }], // 4+11 (S03 18/11): con 5+15 el orco la jugaba 23 % y quedaba en 47 %,
 };
 export const MYTHIC = new Set([180, 181, 182, 183, 184, 185]);
+/* (S03 24/12, Juan; docs/principes-pvp.md) PRÍNCIPES del PvP: se elige rey O príncipe por raza (newGame({ princes }) / seats[i].principe).
+   Con príncipe: su balcón actúa cada PRINCES[raza].period con SU buff (engine: princeAct) y la mítica de la raza (180-185) se cambia por
+   la del príncipe (580-585): menos daño (16-20), más efecto, más barata (4 de favor). Lo deja desmayado 2 turnos igual que al rey.
+   Los números son el punto de partida medido con tools/balance/bal.mjs (PRINCE=1). */
+const cmP = (b, w, cr) => [0, b, 0, w, 0, cr, 0, 0, 4];
+const PKA_END = 'Solo con tu príncipe despierto y no el turno en que actuó solo; después queda desmayado 2 turnos';
+Object.assign(MYTH, {
+  p_humano: { e: 'blessing', turns: 5, per: 1, castle: 6 },             // Juramento del heredero
+  p_enano: { e: 'cimientos', turns: 4, wall: 3, now: 6 },               // Puño de la montaña: muro +6 ya y 4 turnos +3
+  p_elfo: { steal: true, n: 1, e: 'moonArrows', turns: 4, add: 3 },     // Flecha de luna: ves la mano, te quedás 1 y 3 turnos flechas +2
+  p_drow: { e: 'shadow', turns: 5, pct: 0.35, max: 4, flat: 4, web: 1 }, // Danza de sombras: 5 turnos de Sombra y el rival no cambia cartas su próximo turno
+  p_gnomo: { e: 'factory', turns: 7, first: true },                     // Sobrecarga: 7 turnos de Fábrica, el primer resultado lo elegís vos
+  p_orco: { e: 'presence', turns: 6, add: 3, recruit: 1 },              // Tromba del cachorro: 6 turnos cartas de daño +3 y soldados +1
+});
+// (S03 24/12) números medidos con tools/balance/bal.mjs PRINCE=mix (rey y príncipe mezclados, 14.000 partidas en Normal): cada príncipe a ±1,6 de su rey
+const PB = {
+  humano: { k: 'arenga', castle: 2 }, enano: { k: 'runa', wall: 13 }, elfo: { k: 'carcaj', weapon: 8, arrow: 6 },
+  drow: { k: 'arana', turns: 3, dmg: 3, direct: true }, gnomo: { k: 'punto', res: 9 }, orco: { k: 'aullido', weapon: 7, turns: 3, add: 5 },
+};
+export const PRINCES = {
+  humano: { n: 'edric', name: 'Edric', card: 580, period: 5, buff: PB.humano, get text() { return `Arenga del heredero: castillo +${PB.humano.castle} y tu próxima carta cuesta la mitad`; } },
+  enano: { n: 'brannor', name: 'Brannor', card: 581, period: 4, buff: PB.enano, get text() { return `Runa de guardia: muro +${PB.enano.wall} y el próximo ataque a tu muro pega la mitad`; } },
+  elfo: { n: 'lyriel', name: 'Lyriel', card: 582, period: 5, buff: PB.elfo, get text() { return `Carcaj de luna: armas +${PB.elfo.weapon} y tu próxima flecha pega +${PB.elfo.arrow}`; } },
+  drow: { n: 'zaeryn', name: 'Zaeryn', card: 583, period: 5, buff: PB.drow, get text() { return `Veneno de araña: ${PB.drow.turns} turnos, el rival recibe ${PB.drow.dmg} de daño directo al castillo al empezar su turno`; } },
+  gnomo: { n: 'bolto', name: 'Bolto', card: 584, period: 5, buff: PB.gnomo, get text() { return `Puesta a punto: +${PB.gnomo.res} de cada recurso y tu próxima máquina cuesta la mitad`; } },
+  orco: { n: 'grukk', name: 'Grukk', card: 585, period: 5, buff: PB.orco, get text() { return `Aullido: armas +${PB.orco.weapon} y ${PB.orco.turns} turnos tus cartas de daño pegan +${PB.orco.add}`; } },
+};
+const M_ = MYTH;
+export const PRINCE_CARDS = {
+  580: ['Juramento del heredero', `Ataque del príncipe: daño 18. Juramento: ${M_.p_humano.turns} turnos, cada trabajador tuyo produce +${M_.p_humano.per}; castillo +${M_.p_humano.castle}. ${PKA_END}`, cmP(8, 8, 0), [0, 0, 0, 0, 0, 0, 0, M_.p_humano.castle], [0, 0, 0, 0, 0, 0, 18, 0], { ...KA, myth: 'p_humano', principe: 'humano' }],
+  581: ['Puño de la montaña', `Ataque del príncipe: daño 20. Cimientos: muro +${M_.p_enano.now} y ${M_.p_enano.turns} turnos muro +${M_.p_enano.wall} al empezar tu turno. ${PKA_END}`, cmP(9, 0, 0), [0, 0, 0, 0, 0, 0, M_.p_enano.now, 0], [0, 0, 0, 0, 0, 0, 20, 0], { ...KA, myth: 'p_enano', principe: 'enano' }],
+  582: ['Flecha de luna', `Ataque del príncipe: daño 20. Ojo de la luna: ves la mano rival y te quedás 1 carta (se juega una vez); ${M_.p_elfo.turns} turnos tus flechas pegan +${M_.p_elfo.add}. ${PKA_END}`, cmP(0, 6, 6), Z, [0, 0, 0, 0, 0, 0, 20, 0], { ...KA, myth: 'p_elfo', principe: 'elfo' }],
+  583: ['Danza de sombras', `Ataque del príncipe: daño 20. Telaraña: ${M_.p_drow.turns} turnos de Sombra (al empezar tu turno, daño igual al ${Math.round(M_.p_drow.pct * 100)} % de los recursos del rival, máximo ${M_.p_drow.max}) y el rival no puede cambiar cartas en su próximo turno. ${PKA_END}`, cmP(8, 0, 8), Z, [0, 0, 0, 0, 0, 0, 20, 0], { ...KA, myth: 'p_drow', principe: 'drow' }],
+  584: ['Sobrecarga', `Ataque del príncipe: daño 20. Taller del aprendiz: ${M_.p_gnomo.turns} turnos de Fábrica (al empezar tu turno sale al azar un trabajador, recursos, un cañonazo o un dron); el primero lo elegís vos. ${PKA_END}`, cmP(0, 8, 8), Z, [0, 0, 0, 0, 0, 0, 20, 0], { ...KA, myth: 'p_gnomo', principe: 'gnomo' }],
+  585: ['Tromba del cachorro', `Ataque del príncipe: daño 20. Grito de la manada: ${M_.p_orco.turns} turnos tus cartas que hacen daño pegan +${M_.p_orco.add}; soldados +${M_.p_orco.recruit}. ${PKA_END}`, cmP(3, 9, 0), [0, 0, M_.p_orco.recruit, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 20, 0], { ...KA, myth: 'p_orco', principe: 'orco' }],
+};
+export const PRINCE_MYTHIC = new Set(Object.keys(PRINCE_CARDS).map(Number));
+export const princeOfCard = (id) => PRINCE_CARDS[id]?.[5]?.principe || null;
+
 // grupos usados por reglas (trampas) y por las animaciones
 export const ARROW_IDS = new Set([2, 6, 8, 83, 84, 90, 137]);
 export const MELEE_IDS = new Set([1, 4, 7, 39, 47, 112, 114, 115, 117, 99, 93, 76, 53, 121, 178, 180, 181, 182, 183, 184, 185]); // las míticas son cargas del rey

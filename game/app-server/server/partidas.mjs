@@ -170,7 +170,7 @@ export function textos(p) {
   const n = (p.nombres || []).map((x, i) => corto(x) || (p.kinds?.[i] === 'cpu' ? 'CPU' : 'Jugador')), rz = p.razas || [];
   const g = p.ganador, titulo = `${n[0]} vs ${n[1]}`;
   const res = g == null ? 'Empate' : `${p.razon === 'abandon' ? 'Ganó por abandono' : 'Ganó'} ${n[g]} con ${REY[rz[g]] || 'su rey'}`;
-  return { n, titulo, res, desc: `${REY[rz[0]] || '?'} contra ${REY[rz[1]] || '?'} · ${res}${p.turnos ? ` · ${Math.ceil(p.turnos / 2)} turnos` : ''}. Mirá la repetición en Thrones & Siege.` };
+  return { n, titulo, res, desc: `${REY[rz[0]] || '?'} contra ${REY[rz[1]] || '?'} · ${res}${p.turnos ? ` · ${Math.ceil(p.turnos / 2)} turnos` : ''}. Mira la repetición en Thrones & Siege.` };
 }
 const CACHE = new Map();
 export async function imagen(id) {

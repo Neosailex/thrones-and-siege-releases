@@ -1,5 +1,10 @@
 [
  {
+  "version": "0.96.0",
+  "date": "2026-12-25",
+  "notes": "Llegan los príncipes al PvP: Lyriel, Brannor, Bolto, Zaeryn y Grukk, cada uno con su balcón, su mítica y su buff (se desbloquean con 50 victorias con la raza). Interfaz renovada: un solo cartel de ayuda, cerrar y volver parejos, íconos dibujados en lugar de emojis, editor de mazos en dos pasos y dos cartas por fila en el celu. Mobs y campamentos con ataques nuevos. Repeticiones con placas de piedra. Varios arreglos."
+ },
+ {
   "version": "0.95.0",
   "date": "2026-12-24",
   "notes": "Edric, el príncipe: mítica completa (aura, rayo y sonidos), caminata, desmayo, festejo y derrota, y su lugar en la campaña humana. Uniones pintadas entre los dos fondos de cada partida. Los bichos ya no usan tropas ni trabajadores de castillo y cada carta de bicho tiene su animación. Ejércitos de fondo también en el online y la campaña; en el online los fondos llegan antes de arrancar. Fábrica gnoma desde el balcón de Fizzwick. Edificios de fondo por raza. Humo del taller arreglado. El rey ya no crece en el Ataque del rey. Errores del juego llegan solos para arreglarlos más rápido."

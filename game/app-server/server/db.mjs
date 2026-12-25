@@ -81,7 +81,7 @@ if (db) {
   add('matches', 'rka', 'INTEGER'); add('matches', 'rkb', 'INTEGER'); // puntos de rango que movió cada uno (24/11)
   add('season_stats', 'rk_r', 'INTEGER'); add('season_stats', 'rk_n', 'INTEGER'); add('season_stats', 'rk_p', 'INTEGER'); // ranked visible (24/11; ranked.mjs)
   add('players', 'pais', 'TEXT'); add('players', 'pais_season', 'TEXT'); // país elegido y en qué temporada (17/11; paises.mjs)
-  add('players', 'fondo', "TEXT NOT NULL DEFAULT 'a'"); add('ghosts', 'fondo', "TEXT NOT NULL DEFAULT 'a'"); // set de fondo elegido (16/11) // persona | fantasma | bot (contra fantasma, b = el dueño; contra bot, b = 'bot')
+  add('players', 'fondo', "TEXT NOT NULL DEFAULT 'a'"); add('ghosts', 'fondo', "TEXT NOT NULL DEFAULT 'a'"); add('ghosts', 'principe', 'TEXT'); /* (S08 24/12) el fantasma juega con el príncipe con que lo guardaron */ // set de fondo elegido (16/11) // persona | fantasma | bot (contra fantasma, b = el dueño; contra bot, b = 'bot')
   add('matches', 'sra', 'INTEGER'); add('matches', 'srb', 'INTEGER'); add('matches', 'sda', 'INTEGER'); add('matches', 'sdb', 'INTEGER');
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS players_pub ON players (pub)');
   // 11/11: el nombre por defecto ya no es una palabra en castellano sino vacío (player.default en cada idioma)

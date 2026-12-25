@@ -3,11 +3,13 @@
 //   versión de reglas (huella del motor). Uno por jugador: el último.
 // - Si no hay rival de verdad, se juega contra un fantasma de tu nivel manejado por la IA del motor (sala normal, el
 //   lugar del rival lo juega el servidor). Siempre se ve como "Fantasma de <nombre>": nunca se hace pasar por una persona.
+// - El fantasma juega con el príncipe o el rey con que jugó su dueño (S08 24/12): su mazo y su As se armaron para eso.
 // - Sin fantasma posible: un BOT ("CPU entrenada") con un mazo oficial.
 // - Antiabuso: fantasmas de los últimos 30 días, con las reglas actuales y mazo válido; no te toca el tuyo; no más de 2
 //   veces seguidas el mismo. Al dueño solo le SUMA (tope por partida y por día), nunca le resta.
 import * as DB from './db.mjs';
 import { ENG } from './version.mjs';
+import { principeValido, PRINCIPE_META } from '../shared/principes.js';
 import { validateDeck, padDeck, STYLE_DECKS, RACES } from '../shared/cards.js';
 
 export const GHOST_DAYS = 30, OWNER_BONUS = 2, OWNER_DAY_MAX = 10;
@@ -16,8 +18,8 @@ let S = null;
 const st = () => {
   if (S) return S; const db = DB.rawDb(); if (!db) return null;
   return (S = {
-    put: db.prepare(`INSERT INTO ghosts (player, name, race, deck, sleeve, rating, eng, created, fondo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(player) DO UPDATE SET name = excluded.name, race = excluded.race, deck = excluded.deck, sleeve = excluded.sleeve, rating = excluded.rating, eng = excluded.eng, created = excluded.created, fondo = excluded.fondo`),
+    put: db.prepare(`INSERT INTO ghosts (player, name, race, deck, sleeve, rating, eng, created, fondo, principe) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(player) DO UPDATE SET name = excluded.name, race = excluded.race, deck = excluded.deck, sleeve = excluded.sleeve, rating = excluded.rating, eng = excluded.eng, created = excluded.created, fondo = excluded.fondo, principe = excluded.principe`),
     near: db.prepare(`SELECT g.* FROM ghosts g JOIN players p ON p.id = g.player WHERE g.eng = ? AND g.created > ? AND g.player != ? AND p.hidden = 0
       ORDER BY ABS(g.rating - ?) LIMIT 12`),
     log: db.prepare('INSERT INTO ghost_log (owner, rival, won, bonus, ts) VALUES (?, ?, ?, ?, ?)'),
@@ -38,7 +40,7 @@ export function saveGhosts(seats) {
   for (const x of seats) {
     if (!x?.pid || x.ai || !x.race || validateDeck(x.deck, x.race)) continue;
     const p = DB.profile(x.pid); if (!p) continue;
-    st().put.run(x.pid, x.name || '', x.race, JSON.stringify(x.deck), x.sleeve ?? null, p.rating, ENG, Date.now(), x.fondo || 'a');
+    st().put.run(x.pid, x.name || '', x.race, JSON.stringify(x.deck), x.sleeve ?? null, p.rating, ENG, Date.now(), x.fondo || 'a', x.principe || null);   // (S08 24/12) príncipe ya validado por la sala al entrar
   }
 }
 
@@ -53,7 +55,7 @@ export function pickGhost(pid, rating) {
   if (!list.length) return null;
   const g = list[Math.floor(Math.random() * Math.min(5, list.length))];
   LAST.set(pid, [g.player, ...last].slice(0, 2));
-  return { owner: g.player, name: g.name, race: g.race, deck: padDeck(JSON.parse(g.deck)), sleeve: g.sleeve, rating: g.rating, fondo: g.fondo || 'a' };
+  return { owner: g.player, name: g.name, race: g.race, deck: padDeck(JSON.parse(g.deck)), sleeve: g.sleeve, rating: g.rating, fondo: g.fondo || 'a', principe: principeValido(g.race, g.principe, PRINCIPE_META) };   // mismo mazo, mismo balcón
 }
 
 // ---- Bots de rangos bajos, estilo Marvel Snap (14/11, tanda b) ----

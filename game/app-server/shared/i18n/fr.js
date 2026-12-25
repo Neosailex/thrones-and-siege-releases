@@ -1055,6 +1055,30 @@ export const cards = {
   "Assaut de Gorrak",
   "Frappe du roi : dégâts {o6}. Présence du roi : pendant 5 tours, vos cartes qui infligent des dégâts frappent +3. Seulement avec votre roi éveillé et pas le tour où il a agi seul ; ensuite il est étourdi 2 tours"
  ],
+ "580": [
+  "Serment de l'héritier",
+  "Frappe du prince : dégâts {o6}. Serment : pendant 5 tours, chacun de tes travailleurs produit +1 ; château +{s7}. Seulement avec ton prince éveillé et pas au tour où il a agi seul ; ensuite il est étourdi 2 tours"
+ ],
+ "581": [
+  "Poing de la montagne",
+  "Frappe du prince : dégâts {o6}. Fondations : muraille +{s6} et pendant 4 tours muraille +3 au début de ton tour. Seulement avec ton prince éveillé et pas au tour où il a agi seul ; ensuite il est étourdi 2 tours"
+ ],
+ "582": [
+  "Flèche de lune",
+  "Frappe du prince : dégâts {o6}. Œil de la lune : tu vois la main adverse et gardes 1 carte (jouable une fois) ; pendant 4 tours tes flèches frappent +3. Seulement avec ton prince éveillé et pas au tour où il a agi seul ; ensuite il est étourdi 2 tours"
+ ],
+ "583": [
+  "Danse des ombres",
+  "Frappe du prince : dégâts {o6}. Toile : 5 tours d'Ombre (au début de ton tour, dégâts égaux à 35 % des ressources adverses, 4 au maximum) et l'adversaire ne peut pas échanger de cartes à son prochain tour. Seulement avec ton prince éveillé et pas au tour où il a agi seul ; ensuite il est étourdi 2 tours"
+ ],
+ "584": [
+  "Surcharge",
+  "Frappe du prince : dégâts {o6}. Atelier de l'apprenti : 7 tours de Fabrique (au début de ton tour tu obtiens au hasard un travailleur, des ressources, un tir de canon ou un drone) ; tu choisis le premier. Seulement avec ton prince éveillé et pas au tour où il a agi seul ; ensuite il est étourdi 2 tours"
+ ],
+ "585": [
+  "Ruée du louveteau",
+  "Frappe du prince : dégâts {o6}. Cri de la meute : pendant 6 tours tes cartes de dégâts frappent +3 ; soldats +1. Seulement avec ton prince éveillé et pas au tour où il a agi seul ; ensuite il est étourdi 2 tours"
+ ],
  "186": [
   "Œil du guetteur",
   "⚡ Rapide. Vous voyez le piège ennemi (il reste visible jusqu'à ce qu'il se déclenche) et cristaux +{s5}"

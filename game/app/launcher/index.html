@@ -172,14 +172,14 @@
   <button id="wClose" class="x" title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>
 </header>
 <main>
-  <div class="logo in1"><h1>Thrones <span class="amp">&amp;</span> Siege</h1><p class="tag">Levantá tu castillo hasta 100 o derribá el del rival</p><div class="ver" id="ver"><i></i><span>Versión</span></div><div class="srv" id="srv" hidden><i></i><span></span></div></div>
+  <div class="logo in1"><h1>Thrones <span class="amp">&amp;</span> Siege</h1><p class="tag">Levanta tu castillo hasta 100 o derriba el del rival</p><div class="ver" id="ver"><i></i><span>Versión</span></div><div class="srv" id="srv" hidden><i></i><span></span></div></div>
   <section class="news in2" aria-label="Novedades"><div class="ribbon" id="nTitle">Novedades</div><div class="body" id="notes"><p class="empty">Cargando…</p></div></section>
   <div class="pop" id="pop" role="dialog" aria-label="Ajustes del launcher">
     <h3>Ajustes</h3>
     <div class="row"><label><input type="checkbox" id="sAmb"> Sonido ambiente</label></div>
     <div class="row"><span>Volumen</span><input type="range" id="sVol" min="0" max="1" step="0.05"></div>
     <div class="row"><label><input type="checkbox" id="sVid"> Fondo animado</label></div>
-    <div class="row" id="rBeta" hidden><label title="Recibís antes las versiones de prueba (pueden tener errores). Destildalo para volver a la versión de todos."><input type="checkbox" id="sBeta"> Versiones beta (de prueba)</label></div>
+    <div class="row" id="rBeta" hidden><label title="Recibes antes las versiones de prueba (pueden tener errores). Desmárcalo para volver a la versión de todos."><input type="checkbox" id="sBeta"> Versiones beta (de prueba)</label></div>
     <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn" id="sCheck">Buscar actualización</button><button class="btn" id="sFolder">Carpeta del juego</button></div>
   </div>
   <footer class="bar in3">
@@ -317,7 +317,7 @@
     for (let k = 0; k < 2 && !ok; k++) { try { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000); const r = await fetch(serverUrl() + '/version?t=' + Date.now(), { signal: ctl.signal, cache: 'no-store' }); clearTimeout(t); ok = r.ok; } catch {} }
     if (ok) { el.className = 'srv up'; txt.textContent = 'Online: en línea'; el.title = ''; }
     else if (navigator.onLine === false) { el.className = 'srv'; txt.textContent = 'Online: sin internet'; el.title = ''; }
-    else { el.className = 'srv down'; txt.textContent = 'Online caído por ahora · podés jugar contra la CPU'; el.title = 'El servidor de partidas online no responde. Probamos de nuevo cada minuto.'; }
+    else { el.className = 'srv down'; txt.textContent = 'Online caído por ahora · puedes jugar contra la CPU'; el.title = 'El servidor de partidas online no responde. Probamos de nuevo cada minuto.'; }
   }
   // velocidad: promedio de los últimos segundos
   let samples = [];
@@ -343,11 +343,11 @@
     INFO = info; const cur = info.current || '–'; setVersion(cur);
     let c;
     try { c = await L.check(); }
-    catch (e) { busy = false; setVersion(cur, 'off'); showNotes(cur, info.notes || '', cur); return setState('Sin conexión', { detail: `Jugás con la versión ${esc(cur)}. Se vuelve a intentar la próxima vez.`, canPlay: true, playSub: 'Versión ' + cur, retryOn: true }); }
+    catch (e) { busy = false; setVersion(cur, 'off'); showNotes(cur, info.notes || '', cur); return setState('Sin conexión', { detail: `Juegas con la versión ${esc(cur)}. Se vuelve a intentar la próxima vez.`, canPlay: true, playSub: 'Versión ' + cur, retryOn: true }); }
     showNotes(c.available ? c.latest : c.current || cur, c.notes, c.current || cur);
     if (c.beta && c.available) $('nTitle').textContent = `Beta ${c.latest}`;
-    if (!c.available) { busy = false; setVersion(c.current || cur); return setState('Tenés la última versión', { detail: 'Todo listo para la batalla.', canPlay: true, playSub: 'Versión ' + (c.current || cur) }); }
-    if (c.needsShell) { busy = false; setVersion(cur, 'old'); return setState(`Hay una versión nueva (${c.latest})`, { detail: 'Necesita reinstalar el juego: bajala de la página de descargas (botón de la flecha).', canPlay: true, playSub: 'Versión ' + cur }); }
+    if (!c.available) { busy = false; setVersion(c.current || cur); return setState('Tienes la última versión', { detail: 'Todo listo para la batalla.', canPlay: true, playSub: 'Versión ' + (c.current || cur) }); }
+    if (c.needsShell) { busy = false; setVersion(cur, 'old'); return setState(`Hay una versión nueva (${c.latest})`, { detail: 'Necesita reinstalar el juego: bájala de la página de descargas (botón de la flecha).', canPlay: true, playSub: 'Versión ' + cur }); }
     setVersion(cur, 'old');
     setState(`Descargando actualización ${c.latest}…`, { bar: 0, playSub: 'Actualizando', detail: c.size ? `Hasta ${mb(c.size)}` : '' });
     releaseMedia();
@@ -357,7 +357,7 @@
       setState(`¡Actualizado a la versión ${r.version}!`, { bar: 100, canPlay: true, playSub: 'Versión ' + r.version, detail: r.downloaded ? `Se bajaron ${r.downloaded} archivo${r.downloaded > 1 ? 's' : ''} nuevo${r.downloaded > 1 ? 's' : ''}.` : '' });
     } catch (e) {
       restoreMedia();
-      setState('No se pudo actualizar', { bad: true, detail: `${esc((e && e.message) || e || 'Error')} · Podés jugar la versión ${esc(cur)} o reintentar.`, canPlay: true, playSub: 'Versión ' + cur, retryOn: true });
+      setState('No se pudo actualizar', { bad: true, detail: `${esc((e && e.message) || e || 'Error')} · Puedes jugar la versión ${esc(cur)} o reintentar.`, canPlay: true, playSub: 'Versión ' + cur, retryOn: true });
     }
     busy = false;
   }

@@ -686,7 +686,8 @@
     "quieto",
     "embiste",
     "golpe",
-    "muerto"
+    "muerto",
+    "cabeza"
    ]
   },
   "totem": {
@@ -715,7 +716,8 @@
     "planea",
     "picada",
     "golpe",
-    "muerto"
+    "muerto",
+    "garras"
    ]
   },
   "hongo": {
@@ -795,7 +797,8 @@
     "alza",
     "muerde",
     "golpe",
-    "muere"
+    "muere",
+    "hundida"
    ]
   },
   "polvorin": {
@@ -932,7 +935,8 @@
     "corre2",
     "salta",
     "golpe",
-    "muere"
+    "muere",
+    "abdomen"
    ]
   },
   "sombra": {
@@ -995,7 +999,8 @@
     "ataca",
     "intangible",
     "golpe",
-    "muere"
+    "muere",
+    "atras"
    ]
   },
   "lodo": {
@@ -1102,7 +1107,8 @@
     "ruge",
     "golpe",
     "renace",
-    "muere"
+    "muere",
+    "escupe"
    ]
   },
   "demonio_humo": {
@@ -1201,7 +1207,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "remate"
    ]
   },
   "estandarte": {
@@ -1238,7 +1245,9 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "corre",
+    "estocada"
    ]
   },
   "heraldo_inquisidor": {
@@ -1253,7 +1262,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "senala"
    ]
   },
   "heraldo_yunque": {
@@ -1268,7 +1278,9 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "abajo",
+    "reforja"
    ]
   },
   "heraldo_desenterrador": {
@@ -1283,7 +1295,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "cava"
    ]
   },
   "heraldo_cadenas": {
@@ -1298,7 +1311,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "lanza"
    ]
   },
   "heraldo_carnicero": {
@@ -1313,7 +1327,9 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "arriba",
+    "abajo"
    ]
   },
   "heraldo_bestias": {
@@ -1328,7 +1344,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "cuerno"
    ]
   },
   "heraldo_tambor": {
@@ -1343,7 +1360,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "toca"
    ]
   },
   "heraldo_cazadora": {
@@ -1358,7 +1376,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "alto"
    ]
   },
   "heraldo_raices": {
@@ -1388,7 +1407,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "frente"
    ]
   },
   "heraldo_relojero": {
@@ -1418,7 +1438,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "atornilla"
    ]
   },
   "heraldo_alquimista": {
@@ -1433,7 +1454,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "mezcla"
    ]
   },
   "heraldo_arana": {
@@ -1448,7 +1470,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "muerde"
    ]
   },
   "heraldo_sinrostro": {
@@ -1463,7 +1486,8 @@
     "alza",
     "ataca",
     "golpe",
-    "muere"
+    "muere",
+    "apunala"
    ]
   },
   "heraldo_pozo": {
@@ -1491,7 +1515,8 @@
     "quieto",
     "alza",
     "ataca",
-    "muere"
+    "muere",
+    "clava"
    ]
   }
  },
@@ -2870,5 +2895,141 @@
  "heraldo_arana/golpe": {
   "w": 1217,
   "h": 760
+ },
+ "_pad": {
+  "ogro/ruge": [
+   0,
+   35
+  ],
+  "ogro/arriba": [
+   0,
+   220
+  ],
+  "jabali/cabeza": [
+   0,
+   65
+  ],
+  "serpiente/hundida": [
+   52,
+   0
+  ],
+  "arana_cueva/abdomen": [
+   0,
+   92
+  ],
+  "demonio/escupe": [
+   0,
+   0
+  ],
+  "heraldo_tesorero/remate": [
+   0,
+   4
+  ],
+  "heraldo_estandartes/estocada": [
+   96,
+   0
+  ],
+  "heraldo_yunque/reforja": [
+   2,
+   0
+  ],
+  "heraldo_desenterrador/cava": [
+   0,
+   0
+  ],
+  "heraldo_cadenas/lanza": [
+   40,
+   0
+  ],
+  "heraldo_carnicero/arriba": [
+   0,
+   159
+  ],
+  "heraldo_bestias/cuerno": [
+   0,
+   74
+  ],
+  "heraldo_cazadora/alto": [
+   0,
+   176
+  ],
+  "heraldo_ingeniero/atornilla": [
+   0,
+   13
+  ],
+  "heraldo_alquimista/mezcla": [
+   0,
+   19
+  ],
+  "heraldo_sinrostro/apunala": [
+   16,
+   0
+  ],
+  "ratas/chilla": [
+   0,
+   344
+  ],
+  "ratas/salta": [
+   0,
+   99
+  ]
+ },
+ "ogro/ruge": {
+  "h": 1400,
+  "w": 917
+ },
+ "ogro/arriba": {
+  "h": 1400,
+  "w": 917
+ },
+ "ogro/aplasta": {
+  "h": 1400,
+  "w": 917
+ },
+ "_cajas": {
+  "ratas/salta": [
+   [
+    76,
+    516
+   ],
+   [
+    516,
+    956
+   ],
+   [
+    956,
+    1395
+   ],
+   [
+    1395,
+    1835
+   ]
+  ],
+  "ratas/chilla": [
+   [
+    134,
+    545
+   ],
+   [
+    545,
+    956
+   ],
+   [
+    956,
+    1367
+   ],
+   [
+    1367,
+    1778
+   ]
+  ]
+ },
+ "ratas/salta": {
+  "h": 451,
+  "w": 1912
+ },
+ "ratas/chilla": {
+  "h": 451,
+  "w": 1912
  }
 }

@@ -1055,6 +1055,30 @@ export const cards = {
   "Gorraks Sturm",
   "Königsschlag: Schaden {o6}. Präsenz des Königs: 5 Runden lang treffen deine Schadenskarten mit +3. Nur mit wachem König und nicht in der Runde, in der er selbst gehandelt hat; danach ist er 2 Runden betäubt"
  ],
+ "580": [
+  "Schwur des Erben",
+  "Prinzenschlag: Schaden {o6}. Schwur: 5 Runden lang produziert jeder deiner Arbeiter +1; Burg +{s7}. Nur mit wachem Prinzen und nicht in der Runde, in der er selbst gehandelt hat; danach ist er 2 Runden betäubt"
+ ],
+ "581": [
+  "Faust des Berges",
+  "Prinzenschlag: Schaden {o6}. Fundament: Mauer +{s6} und 4 Runden lang Mauer +3 zu Beginn deiner Runde. Nur mit wachem Prinzen und nicht in der Runde, in der er selbst gehandelt hat; danach ist er 2 Runden betäubt"
+ ],
+ "582": [
+  "Mondpfeil",
+  "Prinzenschlag: Schaden {o6}. Auge des Mondes: Du siehst die gegnerische Hand und behältst 1 Karte (einmal spielbar); 4 Runden lang treffen deine Pfeile mit +3. Nur mit wachem Prinzen und nicht in der Runde, in der er selbst gehandelt hat; danach ist er 2 Runden betäubt"
+ ],
+ "583": [
+  "Schattentanz",
+  "Prinzenschlag: Schaden {o6}. Spinnennetz: 5 Runden Schatten (zu Beginn deiner Runde Schaden in Höhe von 35 % der gegnerischen Ressourcen, höchstens 4) und der Gegner kann in seiner nächsten Runde keine Karten tauschen. Nur mit wachem Prinzen und nicht in der Runde, in der er selbst gehandelt hat; danach ist er 2 Runden betäubt"
+ ],
+ "584": [
+  "Überladung",
+  "Prinzenschlag: Schaden {o6}. Lehrlingswerkstatt: 7 Runden Fabrik (zu Beginn deiner Runde bekommst du zufällig einen Arbeiter, Ressourcen, einen Kanonenschuss oder eine Drohne); das erste Ergebnis wählst du. Nur mit wachem Prinzen und nicht in der Runde, in der er selbst gehandelt hat; danach ist er 2 Runden betäubt"
+ ],
+ "585": [
+  "Ansturm des Welpen",
+  "Prinzenschlag: Schaden {o6}. Ruf des Rudels: 6 Runden lang treffen deine Schadenskarten mit +3; Soldaten +1. Nur mit wachem Prinzen und nicht in der Runde, in der er selbst gehandelt hat; danach ist er 2 Runden betäubt"
+ ],
  "186": [
   "Wächterauge",
   "⚡ Schnell. Du siehst die gegnerische Falle (sie bleibt sichtbar, bis sie auslöst) und Kristalle +{s5}"
