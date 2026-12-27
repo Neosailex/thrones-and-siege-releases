@@ -1156,7 +1156,7 @@ export const camp = {
  ],
  "205": [
   "Mahina",
-  "Status: habang nasa kamay mo, 50 % mas maraming pinsala ang matatanggap mo; mawawala sa dulo ng turn mo"
+  "Estado: habang nasa kamay mo ito, tatanggap ka ng 50 % na mas maraming pinsala; tatagal hanggang matapos ang susunod na turn ng kalaban"
  ],
  "206": [
   "Kalituhan",
@@ -1648,7 +1648,7 @@ export const camp = {
  ],
  "349": [
   "Ulap ng Spora",
-  "Bibigyan ka ng Mahina (50 % mas maraming pinsala sa isang turn)"
+  "Binibigyan ka ng Mahina (50 % na mas maraming pinsala hanggang matapos ang susunod niyang turn)"
  ],
  "350": [
   "Palaso ng Batyaw",
@@ -4265,7 +4265,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   202: "Status: habang nasa kamay mo, hindi ka makakapaglaro ng atake. Mawawala sa dulo ng turn mo.",
   203: "Sumpa ng labanan: hindi malalaro o maitatapon. Sumasakop ng puwesto; mawawala pagtapos ng labanan.",
   204: "Status: kung nasa kamay mo pa sa dulo ng turn, −3 kastilyo. Mawawala sa dulo ng turn mo.",
-  205: "Status: habang nasa kamay mo, 50 % na mas malaki ang pinsalang natatanggap mo. Mawawala sa dulo ng turn mo.",
   206: "Status: habang nasa kamay mo, random na −2 hanggang +2 ang halaga ng kard mo. Mawawala sa dulo ng turn mo.",
   207: "Sumpa ng labanan: hindi malalaro o maitatapon. Sumasakop ng puwesto; mawawala pagtapos ng labanan.",
   210: "Pinsala na katumbas ng ginto mo ÷ 7 (pinakamababa 4).",
@@ -4388,7 +4387,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   346: "Pinsala {o6}.",
   347: "Pinsala {o6}. Kalaban −{o2} sundalo.",
   348: "Pinsala {o6}.",
-  349: "Bibigyan ka ng Mahina (50 % mas malaki ang pinsalang natatanggap mo nang isang turn).",
   350: "Pinsala {o6}, dalawang beses.",
   351: "Pinsala {o6}.",
   352: "Pinsala {o6}.",
@@ -4853,5 +4851,7 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   1564: "Nasa kamay: +2 ang atake mo. Kapag nilaro: pader +{s6}. [guardada].",
   1565: "Sa labanang ito: dalawang beses nilalaro ang unang kard bawat turn. [se_quema].",
   1566: "Sa labanang ito: sundalo +1 at bawat kard na yunit na nilaro mo ay pinsala 3. [se_quema].",
+  205: "Estado: habang nasa kamay mo, 50% mas malaking pinsala ang natatanggap mo. Tatagal hanggang matapos ang susunod na turno ng kalaban.",
+  349: "Binibigyan ka ng Mahina (50% mas malaking pinsala hanggang matapos ang susunod niyang turno).",
 };
 export default { campData, cards, camp, campaign, campaignRules, races, kings, decks, codes, keywords, keywordsShort };

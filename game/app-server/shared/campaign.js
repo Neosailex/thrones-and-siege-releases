@@ -892,7 +892,7 @@ export function aiIntent(g, level = 'normal', rnd = Math.random) {
   }
   if (it.card != null && FX[it.card]?.k === 'bug') { const sp = FX[it.card]; // acciones de bicho con daño: golpes de Página y lo que te mete
     if (sp.pages || sp.hits > 1) { const n = sp.pages ? Math.max(1, p.pageHits || 1) : sp.hits; it.text = tr('intents', 'attackTimes', { n, d: it.dmg }, 'Ataca {n} × {d}'); it.dmg *= n; }
-    if (sp.give && it.kind === 'attack') it.text += tr('intents', 'andGives', { card: cardNameI(sp.give, NAMES[sp.give][0]) }, ' y te mete {card}'); }
+    if (sp.give && it.kind === 'attack') it.gives = sp.give; if (sp.give && it.kind === 'attack') it.text += tr('intents', 'andGives', { card: cardNameI(sp.give, NAMES[sp.give][0]) }, ' y te mete {card}'); }
   { const pl = g.players[g.turn]; if (pl.hand.includes(195)) { if (pl.seeIntentAlways) {} else if (pl.seeIntent > 0) pl.seeIntent--; else it.hidden = true; } } // estado Humo: la UI no la muestra (la IA igual la cumple); Espía de la corte / Ojo del vigía la dejan ver
   // (S03 11/11) reglas de jefe con aviso (Heraldos y sus marcas): lo que hacen al empezar su próximo turno (cuenta del Tambor, rebobinado del Relojero…)
   { const rs = (g.enemy?.rules || []).flatMap((r) => (r.k === 'possess' ? (g.players[enemy].possessed ? r.rules || [] : []) : [r])), msgs = [];
@@ -926,7 +926,7 @@ export function battleResult(g, seat = 0) {
   return { ...vet, surrendered, extraPlayed, win: g.winner === seat, fled, noGold: fled, carry, curses, ...(p.hpMaxUp ? { hpMaxUp: p.hpMaxUp } : {}), castle: Math.min(p.maxCastle || 999, p.castle + heal), ...(heal ? { healed: heal } : {}), wall: p.wall, gold, goldGained: gold - (p.goldStart || 0), grown, works: (p.works || []).map((w) => w.id), burned: (p.burned || []).slice(), kills: g.winner === seat ? 1 : 0 };
 }
 // Para S10: la versión + de una carta (fogata, eventos, dorada) y sus datos de recompensa
-export { CAMP_INFO, CAMP_IDS, PLUS, plusOf, baseOf, isPlus, hasPlus } from './campaign-cards.js';
+export { CAMP_INFO, CAMP_IDS, PLUS, plusOf, baseOf, isPlus, hasPlus, GROW, growOf, growNow } from './campaign-cards.js';
 
 // (S03 12/11, idiomas) todo lo traducible de los datos de campaña, para tools/i18n/campdata_base.mjs y la auditoría:
 // enemigos (con su nombre castellano como clave foeKey), Heraldos, y cada regla con todos los parámetros con que se usa

@@ -14,6 +14,8 @@ import * as HO from './hora.mjs';
 import * as CPU from './cpu.mjs';
 import * as RT from './retratos.mjs';
 import * as PR from './principes.mjs';
+import * as PG from './progreso.mjs';
+import { fatalityTipo } from '../shared/progreso.js';
 
 // Estado público mínimo (las manos son secretas: cada jugador recibe su propia vista por mensaje).
 export const LobbyState = schema({ phase: t.string() }, 'LobbyState');
@@ -99,7 +101,7 @@ export class AsedioRoom extends Room {
         this.closeTimer?.clear(); this.finished = false; this.plays = [{}, {}]; this.start();
       }
     });
-    if (process.env.ASEDIO_TEST === '1') this.onMessage('__testSet', (c, m) => { const s = this.seatOf(c), p = this.g?.players[s]; if (!p) return; if (m.hand) p.hand[m.hand[0]] = m.hand[1]; Object.assign(p, m.set || {}); if (m.op) Object.assign(this.g.players[1 - s], m.op); this.sync([]); }); // solo pruebas: poner una carta en la mano / valores
+    if (process.env.ASEDIO_TEST === '1') this.onMessage('__testSet', (c, m) => { const s = this.seatOf(c), p = this.g?.players[s]; if (!p) return; if (m.hand) p.hand[m.hand[0]] = m.hand[1]; Object.assign(p, m.set || {}); if (m.op) Object.assign(this.g.players[1 - s], m.op); if (m.turnNo) this.g.turnNo = Math.max(this.g.turnNo, Number(m.turnNo)); this.sync([]); }); // solo pruebas: poner una carta en la mano / valores
     if (process.env.ASEDIO_TEST === '1') this.onMessage('__testWin', (c, m) => { const s = this.seatOf(c); if (this.g && this.g.winner == null && s >= 0) { if (m?.turns) this.g.turnNo = Math.max(this.g.turnNo, m.turns); this.g.winner = s; this.sync([]); this.finish(s, 'normal'); } }); // solo pruebas: terminar la partida ya
     // Sin rival (S08 14/11): el que espera pide jugar contra un fantasma de su nivel (si no hay, un bot "CPU entrenada").
     // El lugar del rival lo juega el servidor con la IA del motor; se ve siempre como fantasma/CPU, nunca como persona.
@@ -153,7 +155,7 @@ export class AsedioRoom extends Room {
   seatOf(client) { return this.seats.findIndex((s) => s.sessionId === client.sessionId); }
   clientOf(seat) { return this.clients.find((c) => c.sessionId === this.seats[seat]?.sessionId); }
   info(seat) { return { seat, pubs: this.seats.map((s) => s.pub), names: this.seats.map((s) => s.name), ratings: this.seats.map((s) => s.rating), rks: this.seats.map((s) => s.rk || null), races: this.seats.map((s) => s.race), priv: this.priv,
-    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), union: this.parUnion(seat), marcos: this.seats.map((s) => s.marco || 'clasico'), retratos: this.seats.map((s) => s.retrato || null), principes: this.seats.map((s) => s.principe || null), starter: this.starter ?? null, vsMs: VS_MS, botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
+    kinds: this.seats.map((s) => s.kind || 'persona'), fondos: this.seats.map((s) => s.fondo || 'a'), union: this.parUnion(seat), marcos: this.seats.map((s) => s.marco || 'clasico'), retratos: this.seats.map((s) => s.retrato || null), principes: this.seats.map((s) => s.principe || null), ...(this.pv ? { progreso: this.pv.progreso, rivalidad: this.pv.rivalidad } : {}), starter: this.starter ?? null, vsMs: VS_MS, botLabel: process.env.BOT_CARTEL !== '0' }; } // kinds: persona | fantasma | bot (el cliente muestra "Fantasma de X" / "CPU entrenada")
 
   start() {
     this.lock();
@@ -166,6 +168,10 @@ export class AsedioRoom extends Room {
     this.listo = this.seats.map((x) => !!x.ai); this.relojAs = false; this.t0 = Date.now();   // (S08 16/12) el reloj del As espera los 'listo'
     this.listoTimer?.clear(); this.listoTimer = this.clock.setTimeout(() => this.arrancarRelojAs(), LISTO_MAX_MS);
     this.g = nuevaGrabada({ starter: this.starter, decks: this.seats.map((x) => x.deck), races: this.seats.map((x) => x.race), setup: true, ...(this.seats.some((x) => x.principe) ? { princes: this.seats.map((x) => !!x.principe) } : {}) }); // (S03 24/12) con príncipe validado: su mítica y su buff de balcón // (S02 13/12) grabada: semilla + jugadas (docs/repeticiones.md) // arranca en la fase de elegir el As
+    // (S08 27/12) progreso del PvP: lo que se mide durante la partida para las medallas (castillo más bajo, desventaja máxima, si subió
+    // el muro), la fatality y lo que va al versus (nivel de maestría, destacadas, rivalidad). docs/pvp-progreso.md, server/progreso.mjs
+    this.fat = null; this.pg = this.g.players.map((p) => ({ min: p.castle, desv: 0, muro: false, w: p.wall }));
+    this.pv = null; if (!PR.EMBEBIDO) this.pv = PG.previa(this.seats);
     // (S08 23/12) los fondos de los dos y su par de unión van ANTES de 'start' (el cliente carga art2/union/<izq>_<der> durante el VS);
     // 'start' los sigue trayendo igual (clientes viejos: todo como antes)
     for (const [seat] of this.seats.entries()) this.clientOf(seat)?.send('fondos', { seat, fondos: this.seats.map((x) => x.fondo || 'a'), union: this.parUnion(seat) });
@@ -197,8 +203,21 @@ export class AsedioRoom extends Room {
       const t = g.turn; if (this.turnos) { this.turnos[t]++; if (this.cpu?.[t]) this.cpuTurns[t]++; } // turnos de cada uno (y cuántos jugó la CPU por él)
       events.push(E.endTurn(g));
     }
+    this.medir(events);
     this.sync(events);
     if (g.winner != null) this.finish(g.winner, 'normal');
+  }
+
+  // (S08 27/12) después de cada jugada: marcas para las medallas y, si la partida terminó, si fue FATALITY: la carta del ganador que
+  // dejó el castillo rival en 0 es mítica de rey/príncipe o legendaria de daño (shared/progreso.js). Va en el MISMO 'update' que trae
+  // la jugada (campo `fatality`), así el cliente lo sabe antes de animarla (corte de música). Clientes viejos: lo ignoran.
+  medir(events) {
+    const g = this.g; if (!g || !this.pg) return;
+    for (const [i, p] of g.players.entries()) { const t = this.pg[i], o = g.players[1 - i]; t.min = Math.min(t.min, p.castle); t.desv = Math.max(t.desv, o.castle - p.castle); if (p.wall > t.w) t.muro = true; t.w = p.wall; }
+    if (g.winner !== 0 && g.winner !== 1) return;
+    const w = g.winner, l = 1 - w;
+    for (let k = events.length - 1; k >= 0; k--) { const e = events[k]; if (e?.type !== 'play' || e.seat !== w || e.cancelled) continue;
+      const tipo = fatalityTipo(e.card); if (tipo && e.before?.[l]?.[7] > 0 && e.after?.[l]?.[7] <= 0) this.fat = { seat: w, card: e.card, tipo }; break; }
   }
 
   sync(events, only = null, keepTimer = false) {
@@ -210,7 +229,7 @@ export class AsedioRoom extends Room {
     for (const [seat] of this.seats.entries()) {
       const c = this.clientOf(seat); if (!c || (only != null && seat !== only)) continue;
       const evs = E.eventsFor(events, seat).map((e) => (e.type === 'discard' && e.seat !== seat ? { ...e, cards: e.cards.map(() => 0) } : e)); // trampas ocultas: la del rival llega tapada
-      c.send('update', { view: E.viewFor(g, seat), events: evs, deadline: this.deadline });
+      c.send('update', { view: E.viewFor(g, seat), events: evs, deadline: this.deadline, ...(this.fat && g.winner != null ? { fatality: this.fat } : {}) });
     }
     if (only == null) this.scheduleAi();
     if (only != null || keepTimer) return;
@@ -314,7 +333,13 @@ export class AsedioRoom extends Room {
     } catch (e) { console.error('Retratos', e); }
     let rep = null; try { rep = grabacion(this.g); } catch {}   // (S02 13/12) la repetición para que cada uno la guarde (docs/repeticiones.md)
     let repId = null; if (rep && !this.priv) try { repId = PA.guardarOnline({ seats: this.seats, rep, winner, reason, turns: this.g?.turnNo ?? 0, ranked: this.seats.some((x) => !x.ai && x.rk), fin: [this.g?.winner ?? null, this.g?.turnNo ?? 0, ...(this.g?.players || []).map((p) => p.castle)] }); } catch (e) { console.error('guardar repetición', e); }   // (S08 13/12) la guarda el servidor (perfil y link para compartir)
-    this.broadcast('over', { winner, reason, ratings, ...(rep ? { rep } : {}), ...(repId ? { repId } : {}), ...(retratos ? { retratos } : {}), ...(hora?.some(Boolean) ? { hora } : {}), ...(this.priv ? { score: this.score || [0, 0] } : {}) });
+    // (S08 27/12) progreso del PvP: experiencia de maestría, medallas, rivalidad y trofeo de fatality (no en el servidor de la app)
+    let progreso = null;
+    if (!PR.EMBEBIDO && (winner === 0 || winner === 1) && this.g) try {
+      progreso = PG.partida({ seats: this.seats, winner, reason, turns: this.g.turnNo ?? 0, priv: !!this.priv, track: this.pg || [], plays: this.plays, fatality: reason === 'normal' ? this.fat : null,
+        fin: this.g.players.map((p) => p.castle), rep, repId, escala: this.seats.map((s, i) => CPU.escala({ cpuTurns: this.cpuTurns?.[i], myTurns: this.turnos?.[i], won: winner === i, pid: s.pid })) });
+    } catch (e) { console.error('Progreso', e); }
+    this.broadcast('over', { winner, reason, ratings, ...(progreso?.some(Boolean) ? { progreso } : {}), ...(this.fat && reason === 'normal' ? { fatality: this.fat } : {}), ...(rep ? { rep } : {}), ...(repId ? { repId } : {}), ...(retratos ? { retratos } : {}), ...(hora?.some(Boolean) ? { hora } : {}), ...(this.priv ? { score: this.score || [0, 0] } : {}) });
     this.closeTimer = this.clock.setTimeout(() => this.disconnect(), this.priv && reason !== 'abandon' ? REMATCH_WAIT_MS : 30000);
   }
 

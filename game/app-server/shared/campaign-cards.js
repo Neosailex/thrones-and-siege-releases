@@ -30,7 +30,7 @@ export const CAMPAIGN_CARDS = {
   207: ['Escombros', 'Maldición de pelea: no se juega ni se descarta; ocupa un lugar en tu mano y se va al terminar la pelea', Z, Z, Z, { k: 'curse', battle: true }], // (S03 11/11) el derrumbe del Desenterrador
   // (S10 21/12, Juan) mítica del príncipe (hijo de Aldric): solo campaña, se desbloquea con la Maestría humana al máximo y va en la manga
   208: ['Juramento del heredero', 'Ataque del rey: daño 20. Juramento del heredero: lo que queda de la pelea tus ataques +3, y sacás 1 maldición de tu mano o tu mazo. Solo con tu rey despierto y no el turno en que actuó solo; después queda desmayado 2 turnos', [0, 10, 0, 10, 0, 0, 0, 0, 5], Z, [0, 0, 0, 0, 0, 0, 20, 0], { k: 'kingAttack', stun: 2, minCharge: 0, myth: 'principe' }]   /* números = MYTH.principe (races.js) */,
-  205: ['Vulnerable', 'Estado: mientras esté en tu mano recibís 50 % más de daño; desaparece al terminar tu turno', Z, Z, Z, { k: 'state' }],
+  205: ['Vulnerable', 'Estado: mientras esté en tu mano recibís 50 % más de daño; dura hasta el final del próximo turno del rival', Z, Z, Z, { k: 'state' }],
   206: ['Confusión', 'Estado: mientras esté en tu mano tus cartas cuestan de 2 menos a 2 más, al azar; desaparece al terminar tu turno', Z, Z, Z, { k: 'state' }],
   204: ['Quemadura', 'Estado: si te queda en la mano al terminar tu turno, perdés 3 de castillo; desaparece al terminar tu turno', Z, Z, Z, { k: 'state' }],
   // Acciones de bicho (300-316): costo 0, las juegan los enemigos con patrón (bestias, construcciones, campamentos). intent = lo que muestra la intención
@@ -81,7 +81,7 @@ export const CAMPAIGN_CARDS = {
   346: ['Picotazo', 'Daño 3', Z, Z, o({ dmg: 3 }), { k: 'bug' }],
   347: ['Garras', 'Daño 2 y rival −1 soldado', Z, Z, o({ dmg: 2, so: 1 }), { k: 'bug' }],
   348: ['Esporas', 'Daño 4', Z, Z, o({ dmg: 4 }), { k: 'bug' }],
-  349: ['Nube de esporas', 'Te mete Vulnerable (recibís 50 % más un turno)', Z, Z, Z, { k: 'bug', give: 205, intent: 'Larga esporas: te mete Vulnerable', kind: 'curse' }],
+  349: ['Nube de esporas', 'Te mete Vulnerable (recibís 50 % más de daño hasta el final de su próximo turno)', Z, Z, Z, { k: 'bug', give: 205, intent: 'Larga esporas: te mete Vulnerable', kind: 'curse' }],
   350: ['Flechas de los exploradores', 'Daño 3, dos veces', Z, Z, o({ dmg: 3 }), { k: 'bug', hits: 2 }],
   351: ['Latigazo de espinas', 'Daño 5', Z, Z, o({ dmg: 5 }), { k: 'bug' }],
   352: ['Mordida de la planta', 'Daño 6', Z, Z, o({ dmg: 6 }), { k: 'bug' }],
@@ -218,7 +218,7 @@ def(215, 'Inversión', 'humano', 'poco', { cost: c(6), kw: ['obra'], text: 'Obra
   camp: { work: { value: 4, tick: (x) => { x.p.gold += Math.round(pick(x, 3, 5) * x.mult); } } } });
 def(216, 'Estandarte del reino', 'humano', 'comun', { cost: c(5), s: s({ wall: 7 }), text: 'Muro +7; tu próximo ataque este turno hace +3', plusText: 'Muro +10; tu próximo ataque este turno hace +3',
   camp: { after: (x) => { x.p.nextAtk += 3; } }, plus: { s: s({ wall: 10 }) } });
-def(217, 'Banco de la corona', 'humano', 'rara', { cost: c(4), kw: ['crece'], text: '+5 de oro. Crece: +1 de oro por cada pelea que termines con ella en el mazo', plusText: '+8 de oro. Crece: +1 de oro por cada pelea que termines con ella en el mazo',
+def(217, 'Banco de la corona', 'humano', 'rara', { cost: c(4), kw: ['crece'], text: 'Al jugarla: +5 de oro. Crece: cada pelea que termines con ella en el mazo, da +1 más, para siempre', plusText: 'Al jugarla: +8 de oro. Crece: cada pelea que termines con ella en el mazo, da +1 más, para siempre',
   camp: { after: (x) => { x.p.gold += pick(x, 5, 8) + x.growth(217); }, end: (x) => x.grow(217) } });
 def(218, 'Ejército de oro', 'humano', 'rara', { cost: cf(0, 12, 0, 3), kw: ['quema'], text: 'Daño 3 por cada 20 de oro', plusText: 'Daño 3 por cada 15 de oro',
   camp: { dyn: (x) => { x.op[6] = 3 * Math.floor((x.p.gold || 0) / pick(x, 20, 15)); } } });
@@ -243,7 +243,7 @@ def(227, 'Baluarte', 'enano', 'rara', { cost: cf(14, 0, 0, 3), kw: ['quema'], te
   camp: { dyn: (x) => { x.s[6] = Math.min(x.p.wall, pick(x, 40, 60)); } } });
 def(228, 'Avalancha', 'enano', 'rara', { cost: cf(12, 0, 0, 2), text: 'Daño igual a tu muro; tu muro queda en 0', plusText: 'Daño igual a tu muro; tu muro queda a la mitad',
   camp: { can: (p) => p.wall > 0, dyn: (x) => { x.op[6] = x.p.wall; x.s[6] = -(x.plus ? Math.ceil(x.p.wall / 2) : x.p.wall); } } });
-def(229, 'Piedra viva', 'enano', 'rara', { cost: c(0, 0, 6), s: s({ wall: 4 }), kw: ['crece'], text: 'Muro +4. Crece: cada pelea que termines con muro 40 o más, empezás las siguientes con muro +2 más', plusText: 'Muro +4. Crece: cada pelea que termines con muro 40 o más, empezás las siguientes con muro +3 más',
+def(229, 'Piedra viva', 'enano', 'rara', { cost: c(0, 0, 6), s: s({ wall: 4 }), kw: ['crece'], text: 'Muro +4. Crece: cada pelea que termines con muro 40 o más, arrancás todas las siguientes con muro +2 más, para siempre', plusText: 'Muro +4. Crece: cada pelea que termines con muro 40 o más, arrancás todas las siguientes con muro +3 más, para siempre',
   camp: { start: (x) => { x.p.wall += pick(x, 2, 3) * x.growth(229); }, end: (x) => { if (x.p.wall >= 40) x.grow(229); } } });
 
 /* ---------- Orcos: la sangre ---------- */
@@ -331,9 +331,9 @@ def(269, 'Reina de las arañas', 'drow', 'rara', { cost: cf(0, 0, 12, 2), text: 
   camp: { dyn: (x) => { x.op[6] = pick(x, 3, 4) * (x.p.statesGiven || 0); } } });
 
 /* ---------- Neutrales de campaña ---------- */
-def(270, 'Veterano', null, 'comun', { cost: c(0, 6), kw: ['crece'], text: 'Daño 8. Crece: +1 de daño para siempre cada vez que deja el muro rival en 0', plusText: 'Daño 10. Crece: +1 de daño para siempre cada vez que deja el muro rival en 0',
-  camp: { dyn: (x) => { x.op[6] = pick(x, 8, 10) + (x.growth ? x.growth(270) : (x.p.grow?.[270] || 0) + (x.p.grown?.[270] || 0)); x.p._vetW = x.o.wall; }, after: (x) => { if (x.p._vetW > 0 && x.o.wall === 0) x.grow(270); } } });
-def(271, 'Tesoro creciente', null, 'poco', { cost: c(4), kw: ['crece'], text: '+5 de oro. Crece: +1 de oro por cada pelea que termines con ella en el mazo', plusText: '+8 de oro. Crece: +1 de oro por cada pelea que termines con ella en el mazo',
+def(270, 'Veterano', null, 'comun', { cost: c(0, 6), kw: ['crece'], text: 'Daño 8. Crece: pega +1 más, para siempre, cada vez que deja el muro rival en 0', plusText: 'Daño 10. Crece: pega +1 más, para siempre, cada vez que deja el muro rival en 0',
+  camp: { dyn: (x) => { x.op[6] = pick(x, 8, 10) + (x.growth ? x.growth(270) : growOf(x.p.grow, 270) + growOf(x.p.grown, 270));   /* (S03 26/12) sin x.growth (vista previa) contaba solo la base: el + mostraba menos daño */ x.p._vetW = x.o.wall; }, after: (x) => { if (x.p._vetW > 0 && x.o.wall === 0) x.grow(270); } } });
+def(271, 'Tesoro creciente', null, 'poco', { cost: c(4), kw: ['crece'], text: 'Al jugarla: +5 de oro. Crece: cada pelea que termines con ella en el mazo, da +1 más, para siempre', plusText: 'Al jugarla: +8 de oro. Crece: cada pelea que termines con ella en el mazo, da +1 más, para siempre',
   camp: { after: (x) => { x.p.gold += pick(x, 5, 8) + x.growth(271); }, end: (x) => x.grow(271) } });
 def(272, 'Golpe de inicio', null, 'comun', { cost: c(0, 3), o: o({ dmg: 5 }), kw: ['mano'], text: 'Daño 5', plusText: 'Daño 7', plus: { o: o({ dmg: 7 }) } });
 def(273, 'Muro de emergencia', null, 'comun', { cost: c(5), s: s({ wall: 8 }), kw: ['guardada'], text: 'Muro +8', plusText: 'Muro +11', plus: { s: s({ wall: 11 }) } });
@@ -393,7 +393,7 @@ def(413, 'Runa maestra', 'enano', 'rara', { cost: c(0, 0, 5), kw: ['quema'], tex
   camp: { after: (x) => { x.p.runeTimes = Math.max(2, x.p.runeTimes || 1); x.fx.push('rune:maestra'); } } });
 def(414, 'Ley de la montaña', 'enano', 'rara', { cost: c(0, 0, 6), text: 'Rompé todas tus runas (x3 cada una) y volvé a grabar las mismas', plusText: 'Rompé todas tus runas (x3 cada una) y volvé a grabar las mismas', plus: { cost: c(0, 0, 5) },
   camp: { can: (p) => !!(p.runes || []).length && !p.noBreak, after: (x) => { const old = x.p.runes.slice(); x.breakAll(); x.p.runes = []; for (const t of old) x.rune(t); } } });
-def(415, 'Forja viva', 'enano', 'rara', { cost: c(4), kw: ['crece'], text: 'Grabá una runa de Piedra. Crece: cada pelea que termines con ella en el mazo, graba una runa más (hasta 3)', plusText: 'Grabá una runa de Piedra y una de Fuego. Crece: cada pelea que termines con ella en el mazo, graba una runa más (hasta 3)',
+def(415, 'Forja viva', 'enano', 'rara', { cost: c(4), kw: ['crece'], text: 'Grabá una runa de Piedra. Crece: cada pelea que termines con ella en el mazo, graba una runa más, para siempre (hasta 3)', plusText: 'Grabá una runa de Piedra y una de Fuego. Crece: cada pelea que termines con ella en el mazo, graba una runa más, para siempre (hasta 3)',
   camp: { after: (x) => { const n = Math.min(3, 1 + x.growth(415)); for (let i = 0; i < n; i++) x.rune('piedra'); if (x.plus) x.rune('fuego'); }, end: (x) => x.grow(415) } });
 def(416, 'Escudo de clan', 'enano', 'comun', { cost: c(3), s: s({ wall: 6 }), text: 'Muro +6', plusText: 'Muro +9', plus: { s: s({ wall: 9 }) } });
 def(417, 'Barba de hierro', 'enano', 'comun', { cost: c(2), s: s({ wall: 3 }), kw: ['guardada'], text: 'Muro +3; si este turno ya subiste 10 de muro o más, grabá una runa de Piedra', plusText: 'Muro +5; si este turno ya subiste 10 de muro o más, grabá una runa de Piedra', plus: { s: s({ wall: 5 }) },
@@ -458,7 +458,7 @@ def(452, 'Flechas encadenadas', 'elfo', 'poco', { cost: c(0, 0, 4), text: 'Tus F
 def(453, 'Tormenta de flechas', 'elfo', 'rara', { cost: c(0, 0, 7), text: 'Te da 6 Flechas', plusText: 'Te da 8 Flechas', camp: { after: (x) => x.arrows(x.plus ? 8 : 6) } });
 def(454, 'Ojo del halcón', 'elfo', 'rara', { cost: c(0, 0, 5), kw: ['quema'], text: 'Lo que queda de la pelea, Ojo de águila 2 al empezar cada turno tuyo', plusText: 'Lo que queda de la pelea, Ojo de águila 2 al empezar cada turno tuyo', plus: { cost: c(0, 0, 4) },
   camp: { after: (x) => { x.p.eyeTurn = (x.p.eyeTurn || 0) + 2; } } });
-def(455, 'Precisión élfica', 'elfo', 'rara', { cost: c(0, 0, 6), kw: ['crece'], text: 'Puntería +1. Crece: arrancás cada pelea con Puntería +1 por cada pelea que termines con ella en el mazo', plusText: 'Puntería +2. Crece: arrancás cada pelea con Puntería +1 por cada pelea que termines con ella en el mazo',
+def(455, 'Precisión élfica', 'elfo', 'rara', { cost: c(0, 0, 6), kw: ['crece'], text: 'Puntería +1. Crece: cada pelea que termines con ella en el mazo, arrancás todas las siguientes con Puntería +1 más, para siempre', plusText: 'Puntería +2. Crece: cada pelea que termines con ella en el mazo, arrancás todas las siguientes con Puntería +1 más, para siempre',
   camp: { start: (x) => { x.p.aim = (x.p.aim || 0) + x.growth(455); }, after: (x) => { x.p.aim = (x.p.aim || 0) + (x.plus ? 2 : 1); }, end: (x) => x.grow(455) } });
 def(456, 'Rama viva', 'elfo', 'comun', { cost: c(2), s: s({ wall: 4 }), text: 'Muro +4; si este turno tiraste 3 Flechas o más, muro +4 más', plusText: 'Muro +6; si este turno tiraste 3 Flechas o más, muro +4 más', plus: { s: s({ wall: 6 }) },
   camp: { dyn: (x) => { if ((x.p.arrowsTurn || 0) >= 3) x.s[6] += 4; } } });
@@ -494,7 +494,7 @@ def(472, 'Gran invento', 'gnomo', 'rara', { cost: c(7), o: o({ dmg: 6 }), text: 
   camp: { invent: true, dyn: (x) => { x.op[6] += 4 * inv(x, 472); } } });
 def(473, 'Sobrepresión', 'gnomo', 'rara', { cost: c(4), kw: ['quema'], text: 'Lo que queda de la pelea, si la caldera explota, el rival también recibe 10', plusText: 'Lo que queda de la pelea, si la caldera explota, el rival también recibe 10; presión +3',
   camp: { pressure: 0, after: (x) => { x.p.overPressure = true; if (x.plus) x.press(3); } } });
-def(474, 'Planos maestros', 'gnomo', 'rara', { cost: c(0, 0, 5), kw: ['crece'], text: 'Tus Inventos +1. Crece: arrancás cada pelea con los Inventos +1 por cada pelea que termines con ella en el mazo (hasta +3)', plusText: 'Tus Inventos +2. Crece: arrancás cada pelea con los Inventos +1 por cada pelea que termines con ella en el mazo (hasta +3)',
+def(474, 'Planos maestros', 'gnomo', 'rara', { cost: c(0, 0, 5), kw: ['crece'], text: 'Tus Inventos +1. Crece: cada pelea que termines con ella en el mazo, arrancás las siguientes con los Inventos +1 más, para siempre (hasta +3)', plusText: 'Tus Inventos +2. Crece: cada pelea que termines con ella en el mazo, arrancás las siguientes con los Inventos +1 más, para siempre (hasta +3)',
   camp: { start: (x) => { x.p.invBonus = (x.p.invBonus || 0) + Math.min(3, x.growth(474)); }, after: (x) => { x.p.invBonus = (x.p.invBonus || 0) + (x.plus ? 2 : 1); }, end: (x) => x.grow(474) } });
 def(475, 'Engranaje', 'gnomo', 'comun', { cost: c(2), text: 'Invento: robás 1 (+1 carta cada 2 veces que lo jugás en la pelea)', plusText: 'Invento: robás 2 (+1 carta cada 2 veces que lo jugás en la pelea)',
   camp: { invent: true, after: (x) => x.draw((x.plus ? 2 : 1) + Math.floor((inv(x, 475) - 1) / 2)) } });
@@ -527,7 +527,7 @@ def(492, 'Corona de espinas', 'drow', 'rara', { cost: c(0, 0, 6), kw: ['quema'],
   camp: { after: (x) => { x.p.pactBonus = (x.p.pactBonus || 0) + 3; } } });
 def(493, 'Catalizador', 'drow', 'rara', { cost: c(0, 0, 5), text: 'El veneno del rival actúa ahora (sin bajar)', plusText: 'El veneno del rival actúa ahora (sin bajar)', plus: { cost: c(0, 0, 4) },
   camp: { can: (p) => true, after: (x) => { const n = x.o.venom || 0; if (n > 0) x.hurt(0, n, x.o, 'veneno'); } } });
-def(494, 'Madre araña', 'drow', 'rara', { cost: c(0, 0, 7), kw: ['crece'], text: 'Veneno 5. Crece: arrancás cada pelea con veneno 5 en el rival por cada pelea que termines con ella en el mazo (hasta 15)', plusText: 'Veneno 8. Crece: arrancás cada pelea con veneno 5 en el rival por cada pelea que termines con ella en el mazo (hasta 15)',
+def(494, 'Madre araña', 'drow', 'rara', { cost: c(0, 0, 7), kw: ['crece'], text: 'Veneno 5. Crece: cada pelea que termines con ella en el mazo, arrancás las siguientes con 5 de veneno más en el rival, para siempre (hasta 15)', plusText: 'Veneno 8. Crece: cada pelea que termines con ella en el mazo, arrancás las siguientes con 5 de veneno más en el rival, para siempre (hasta 15)',
   camp: { start: (x) => { x.p.venomStart = (x.p.venomStart || 0) + 5 * Math.min(3, x.growth(494)); }, after: (x) => x.venom(x.plus ? 8 : 5), end: (x) => x.grow(494) } });
 def(495, 'Hoja negra', 'drow', 'comun', { cost: c(0, 3), o: o({ dmg: 5 }), text: 'Daño 5; +3 si el rival tiene veneno', plusText: 'Daño 7; +4 si el rival tiene veneno', plus: { o: o({ dmg: 7 }) },
   camp: { dyn: (x) => { if ((x.o?.venom || 0) > 0) x.op[6] += x.plus ? 4 : 3; } } });
@@ -642,3 +642,16 @@ export const hasPlus = (id) => !!CAMP_INFO[id] || BASIC_PLUS.has(id);
 export const plusOf = (id) => (hasPlus(id) ? id + PLUS : id);
 export const baseOf = (id) => (id > PLUS ? id - PLUS : id);
 export const isPlus = (id) => id > PLUS;
+// (S03 26/12, Juan: "lo que Crece se tiene que VER toda la run") cuánto vale HOY cada carta que Crece. g = lo acumulado (base + su +,
+// igual que x.growth del motor), plus = la versión +. v = el número de hoy; que = qué es (para el texto «Hoy: …» de la UI, clave crece.<que>).
+// Tiene que dar lo mismo que el efecto de la carta en el motor (la auditoría lo compara).
+export const GROW = {
+  217: { que: 'oro', v: (pl, g) => (pl ? 8 : 5) + g }, 271: { que: 'oro', v: (pl, g) => (pl ? 8 : 5) + g },
+  229: { que: 'muroInicio', v: (pl, g) => (pl ? 3 : 2) * g }, 259: { que: 'torreta', v: (pl, g) => (pl ? 4 : 3) + g },
+  270: { que: 'dano', v: (pl, g) => (pl ? 10 : 8) + g }, 415: { que: 'runas', v: (pl, g) => Math.min(3, 1 + g) },
+  455: { que: 'punteria', v: (pl, g) => g }, 474: { que: 'inventos', v: (pl, g) => Math.min(3, g) }, 494: { que: 'veneno', v: (pl, g) => 5 * Math.min(3, g) },
+};
+// lo acumulado de una carta en un mapa grow (run.grow, o p.grow + p.grown en la pelea): cuenta la base y su +
+export const growOf = (map, id) => { const b = baseOf(id); return (map?.[b] || 0) + (map?.[b + PLUS] || 0); };
+// { g, v, que } o null si la carta no Crece
+export const growNow = (id, map) => { const G = GROW[baseOf(id)]; if (!G) return null; const g = growOf(map, id); return { g, v: G.v(isPlus(id), g), que: G.que }; };

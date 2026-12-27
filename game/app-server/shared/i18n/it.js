@@ -1156,7 +1156,7 @@ export const camp = {
  ],
  "205": [
   "Vulnerabile",
-  "Stato: finché è nella tua mano subisci il 50 % di danno in più; sparisce alla fine del tuo turno"
+  "Stato: finché è nella tua mano subisci il 50 % di danni in più; dura fino alla fine del prossimo turno dell'avversario"
  ],
  "206": [
   "Confusione",
@@ -1648,7 +1648,7 @@ export const camp = {
  ],
  "349": [
   "Nube di spore",
-  "Ti dà Vulnerabile (subisci il 50 % in più per un turno)"
+  "Ti dà Vulnerabile (subisci il 50 % di danni in più fino alla fine del suo prossimo turno)"
  ],
  "350": [
   "Frecce d'esploratore",
@@ -4265,7 +4265,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   202: "Stato: finché è nella tua mano, non puoi giocare attacchi. Sparisce alla fine del tuo turno.",
   203: "Maledizione di scontro: non si gioca né si scarta. Occupa un posto nella mano; sparisce a fine scontro.",
   204: "Stato: se è ancora nella tua mano alla fine del turno, perdi 3 di castello. Poi sparisce.",
-  205: "Stato: finché è nella tua mano, subisci il 50 % di danno in più. Sparisce alla fine del tuo turno.",
   206: "Stato: finché è nella tua mano, le tue carte costano da 2 in meno a 2 in più, a caso. Sparisce a fine turno.",
   207: "Maledizione di scontro: non si gioca né si scarta. Occupa un posto nella mano; sparisce a fine scontro.",
   210: "Danno pari al tuo oro ÷ 7 (min 4).",
@@ -4388,7 +4387,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   346: "Danno {o6}.",
   347: "Danno {o6}. Nemico −{o2} soldati.",
   348: "Danno {o6}.",
-  349: "Ti dà Vulnerabile (subisci il 50 % in più per un turno).",
   350: "Danno {o6}, due volte.",
   351: "Danno {o6}.",
   352: "Danno {o6}.",
@@ -4853,5 +4851,7 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   1564: "In mano: i tuoi attacchi +2. Giocata: mura +{s6}. [guardada].",
   1565: "In questo scontro: la prima carta di ogni turno si gioca due volte. [se_quema].",
   1566: "In questo scontro: soldati +1 e ogni carta unità che giochi fa danno 3. [se_quema].",
+  205: "Stato: finché è nella tua mano, subisci il 50% di danni in più. Dura fino alla fine del prossimo turno nemico.",
+  349: "Ti infligge Vulnerabile (50% di danni in più fino alla fine del suo prossimo turno).",
 };
 export default { campData, cards, camp, campaign, campaignRules, races, kings, decks, codes, keywords, keywordsShort };

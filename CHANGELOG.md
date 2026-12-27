@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.96.1 · 2026-12-27
+
+- Arreglos de la campaña: pagar y reemplazar en el mercader con el mazo lleno, la manga lista se ve en verde, las cartas que crecen muestran su valor, comparar equipo antes de cambiarlo, Edric en el balcón, la carta comprada ya no queda gigante. Mobs y heraldos mueren cayendo o desarmándose, los campamentos con gente de su raza, Vulnerable dura hasta el turno del rival.
+
 ## 0.96.0 · 2026-12-25
 
 - Llegan los príncipes al PvP: Lyriel, Brannor, Bolto, Zaeryn y Grukk, cada uno con su balcón, su mítica y su buff (se desbloquean con 50 victorias con la raza). Interfaz renovada: un solo cartel de ayuda, cerrar y volver parejos, íconos dibujados en lugar de emojis, editor de mazos en dos pasos y dos cartas por fila en el celu. Mobs y campamentos con ataques nuevos. Repeticiones con placas de piedra. Varios arreglos.

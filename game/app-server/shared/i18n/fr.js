@@ -1156,7 +1156,7 @@ export const camp = {
  ],
  "205": [
   "Vulnérable",
-  "État : tant qu'il est dans votre main, vous subissez 50 % de dégâts en plus ; disparaît à la fin de votre tour"
+  "État : tant qu'il est dans votre main, vous subissez 50 % de dégâts en plus ; dure jusqu'à la fin du prochain tour de l'adversaire"
  ],
  "206": [
   "Confusion",
@@ -1648,7 +1648,7 @@ export const camp = {
  ],
  "349": [
   "Nuage de spores",
-  "Vous donne Vulnérable (vous subissez 50 % de plus pendant un tour)"
+  "Vous donne Vulnérable (vous subissez 50 % de dégâts en plus jusqu'à la fin de son prochain tour)"
  ],
  "350": [
   "Flèches d'éclaireur",
@@ -4265,7 +4265,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   202: "État : tant qu'il est en main, vous ne pouvez pas jouer d'attaques. Disparaît à la fin de votre tour.",
   203: "Malédiction de combat : ne se joue ni ne se défausse. Occupe une place en main ; part à la fin du combat.",
   204: "État : s'il est encore en main à la fin de votre tour, vous perdez 3 de château. Disparaît à la fin de votre tour.",
-  205: "État : tant qu'il est en main, vous subissez 50 % de dégâts en plus. Disparaît à la fin de votre tour.",
   206: "État : en main, vos cartes coûtent de 2 de moins à 2 de plus, au hasard. Disparaît en fin de tour.",
   207: "Malédiction de combat : ne se joue ni ne se défausse. Occupe une place en main ; part à la fin du combat.",
   210: "Dégâts égaux à votre or ÷ 7 (min. 4).",
@@ -4388,7 +4387,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   346: "Dégâts {o6}.",
   347: "Dégâts {o6}. Ennemi −{o2} soldats.",
   348: "Dégâts {o6}.",
-  349: "Vous donne Vulnérable (vous subissez 50 % de plus pendant un tour).",
   350: "Dégâts {o6}, deux fois.",
   351: "Dégâts {o6}.",
   352: "Dégâts {o6}.",
@@ -4853,5 +4851,7 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   1564: "En main : vos attaques +2. Jouée : muraille +{s6}. [guardada].",
   1565: "Ce combat : la première carte de chaque tour est jouée deux fois. [se_quema].",
   1566: "Ce combat : soldats +1 et chaque carte d'unité jouée fait dégâts 3. [se_quema].",
+  205: "État : tant qu’elle est dans ta main, tu subis 50 % de dégâts en plus. Dure jusqu’à la fin du prochain tour ennemi.",
+  349: "T’inflige Vulnérable (50 % de dégâts en plus jusqu’à la fin de son prochain tour).",
 };
 export default { campData, cards, camp, campaign, campaignRules, races, kings, decks, codes, keywords, keywordsShort };

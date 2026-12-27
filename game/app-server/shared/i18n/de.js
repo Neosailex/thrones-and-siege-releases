@@ -1156,7 +1156,7 @@ export const camp = {
  ],
  "205": [
   "Verwundbar",
-  "Zustand: Solange es in deiner Hand ist, erleidest du 50 % mehr Schaden; verschwindet am Ende deiner Runde"
+  "Zustand: Solange es in deiner Hand ist, erleidest du 50 % mehr Schaden; hält bis zum Ende der nächsten Runde des Gegners"
  ],
  "206": [
   "Verwirrung",
@@ -1648,7 +1648,7 @@ export const camp = {
  ],
  "349": [
   "Sporenwolke",
-  "Gibt dir Verwundbar (du erleidest eine Runde lang 50 % mehr)"
+  "Gibt dir Verwundbar (du erleidest 50 % mehr Schaden bis zum Ende seiner nächsten Runde)"
  ],
  "350": [
   "Späherpfeile",
@@ -4265,7 +4265,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   202: "Zustand: Solange er in deiner Hand ist, kannst du keine Angriffe spielen. Verschwindet am Ende deiner Runde.",
   203: "Kampffluch: Kann nicht gespielt oder abgeworfen werden. Belegt einen Platz in deiner Hand; verschwindet am Kampfende.",
   204: "Zustand: Ist er am Ende deiner Runde noch in deiner Hand, verlierst du 3 Burg. Verschwindet am Ende deiner Runde.",
-  205: "Zustand: Solange er in deiner Hand ist, erleidest du 50 % mehr Schaden. Verschwindet am Ende deiner Runde.",
   206: "Zustand: Solange er in deiner Hand ist, kosten deine Karten zufällig 2 weniger bis 2 mehr. Geht am Rundenende.",
   207: "Kampffluch: Kann nicht gespielt oder abgeworfen werden. Belegt einen Platz in deiner Hand; verschwindet am Kampfende.",
   210: "Schaden gleich deinem Gold ÷ 7 (min. 4).",
@@ -4388,7 +4387,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   346: "Schaden {o6}.",
   347: "Schaden {o6}. Gegner −{o2} Soldaten.",
   348: "Schaden {o6}.",
-  349: "Gibt dir Verwundbar (du erleidest eine Runde lang 50 % mehr).",
   350: "Schaden {o6}, zweimal.",
   351: "Schaden {o6}.",
   352: "Schaden {o6}.",
@@ -4853,5 +4851,7 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   1564: "Auf der Hand: deine Angriffe +2. Gespielt: Mauer +{s6}. [guardada].",
   1565: "In diesem Kampf: Die erste Karte jeder Runde wird zweimal gespielt. [se_quema].",
   1566: "In diesem Kampf: Soldaten +1, und jede Einheitenkarte, die du spielst, macht Schaden 3. [se_quema].",
+  205: "Zustand: Solange sie auf deiner Hand ist, erleidest du 50 % mehr Schaden. Hält bis zum Ende des nächsten gegnerischen Zugs.",
+  349: "Belegt dich mit Verwundbar (50 % mehr Schaden bis zum Ende seines nächsten Zugs).",
 };
 export default { campData, cards, camp, campaign, campaignRules, races, kings, decks, codes, keywords, keywordsShort };

@@ -1156,7 +1156,7 @@ export const camp = {
  ],
  "205": [
   "Vulnerável",
-  "Estado: enquanto estiver na sua mão, você sofre 50 % mais dano; some no fim do seu turno"
+  "Estado: enquanto estiver na sua mão, você recebe 50 % mais dano; dura até o fim do próximo turno do rival"
  ],
  "206": [
   "Confusão",
@@ -1648,7 +1648,7 @@ export const camp = {
  ],
  "349": [
   "Nuvem de Esporos",
-  "Dá Vulnerável a você (você sofre 50 % mais por um turno)"
+  "Coloca Vulnerável em você (recebe 50 % mais dano até o fim do próximo turno dele)"
  ],
  "350": [
   "Flechas de Batedor",
@@ -4265,7 +4265,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   202: "Estado: enquanto estiver na sua mão, você não pode jogar ataques. Some no fim do seu turno.",
   203: "Maldição de luta: não pode ser jogada nem descartada. Ocupa um espaço na sua mão; sai quando a luta termina.",
   204: "Estado: se ainda estiver na sua mão no fim do seu turno, perca 3 de castelo. Some no fim do seu turno.",
-  205: "Estado: enquanto estiver na sua mão, você sofre 50 % mais dano. Some no fim do seu turno.",
   206: "Estado: enquanto estiver na sua mão, suas cartas custam de 2 a menos a 2 a mais, ao acaso. Some no fim do seu turno.",
   207: "Maldição de luta: não pode ser jogada nem descartada. Ocupa um espaço na sua mão; sai quando a luta termina.",
   210: "Dano igual ao seu ouro ÷ 7 (mín. 4).",
@@ -4388,7 +4387,6 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   346: "Dano {o6}.",
   347: "Dano {o6}. Inimigo −{o2} soldados.",
   348: "Dano {o6}.",
-  349: "Dá Vulnerável a você (você sofre 50 % a mais por um turno).",
   350: "Dano {o6}, duas vezes.",
   351: "Dano {o6}.",
   352: "Dano {o6}.",
@@ -4853,5 +4851,7 @@ export const keywordsShort = {   // (S06 1/12) texto corto de cada carta (docs/c
   1564: "Na sua mão: seus ataques +2. Jogada: muralha +{s6}. [guardada].",
   1565: "Nesta luta: a primeira carta de cada turno é jogada duas vezes. [se_quema].",
   1566: "Nesta luta: soldados +1 e cada carta de unidade que você jogar causa dano 3. [se_quema].",
+  205: "Estado: enquanto estiver na sua mão, você recebe 50% a mais de dano. Dura até o fim do próximo turno do rival.",
+  349: "Aplica Vulnerável em você (50% a mais de dano até o fim do próximo turno dele).",
 };
 export default { campData, cards, camp, campaign, campaignRules, races, kings, decks, codes, keywords, keywordsShort };

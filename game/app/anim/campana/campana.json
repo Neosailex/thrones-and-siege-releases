@@ -3031,5 +3031,6 @@
  "ratas/chilla": {
   "h": 451,
   "w": 1912
- }
+ },
+  "_fondo": {"oso/muere":636,"murcielago/muerto":399,"daga_viva/rota":398,"golem_escombros/muere":699,"esfera/rota":599,"guardian/muere":719,"forja/rota":599,"huargo/muerto":553,"jabali/muerto":598,"totem/muerto":639,"halcon/muerto":509,"hongo/muere":598,"driade/muere":719,"planta/muere":718,"ent/muere":798,"serpiente/muere":799,"polvorin/roto":519,"torreta/roto":599,"rata_engranaje/roto":479,"tortuga/roto":559,"golem_laton/muere":759,"automata/muere":756,"reloj/roto":748,"arana_cueva/muere":511,"sombra/se_disuelve":542,"elegida/muere":719,"telarana/muere":544,"nemesis/muere":743,"lodo/muere":519,"masa/muere":559,"espectro/se_desvanece":746,"cabeza/rota":759,"heraldo/muere":799,"demonio/muere":891,"heraldo_tesorero/muere":758,"heraldo_estandartes/muere":758,"heraldo_inquisidor/muere":759,"heraldo_yunque/muere":759,"heraldo_desenterrador/muere":758,"heraldo_cadenas/muere":759,"heraldo_carnicero/muere":758,"heraldo_bestias/muere":758,"heraldo_tambor/muere":759,"heraldo_cazadora/muere":759,"heraldo_raices/muere":721,"heraldo_espejo/muere":759,"heraldo_relojero/muere":758,"heraldo_ingeniero/muere":759,"heraldo_alquimista/muere":759,"heraldo_arana/muere":759,"heraldo_sinrostro/muere":758,"heraldo_apostol/muere":757}
 }

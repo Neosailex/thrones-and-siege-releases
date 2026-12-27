@@ -23,6 +23,7 @@ import * as ES from './estadisticas.mjs';
 import { dominio } from './dominio.mjs';
 import * as REP from './partidas.mjs';
 import * as ERR from './errores.mjs';
+import * as PG from './progreso.mjs';
 import { apiCodes } from './codigos.mjs';
 
 // Instaladores (Releases del repo público, los arma instalador.yml): Windows .exe, Mac .dmg (Apple Silicon e Intel) y
@@ -161,6 +162,12 @@ app.post('/api/fondos/desbloquear', conId((id, b) => FD.desbloquear(id, b.sets))
 app.post('/api/fondos/elegir', conId((id, b) => FD.elegir(id, String(b.fondo || ''))));
 // Retratos desbloqueables (27/11): estado del jugador; la campaña avisa los 2 y 3 (el 4 lo da el contador de victorias)
 app.post('/api/retratos', conId((id) => RT.estado(id)));
+// (S08 27/12) progreso del PvP (progreso.mjs; docs/pvp-progreso.md): el propio, elegir las 3 destacadas, el medallero de otro
+// (tocando su retrato en la partida: ?raza= la raza con que juega) y un trofeo de fatality con su clip
+app.post('/api/progreso', conId((id) => PG.propio(id)));
+app.post('/api/progreso/destacadas', conId((id, b) => PG.destacar(id, b.ids)));
+app.get('/api/medallero/:pub', (q, r) => { const o = PG.publico(q.params.pub, String(q.query.raza || '')); r.status(o.error && !q.query.soft ? 404 : 200).json(o); });
+app.get('/api/trofeo/:id', (q, r) => { const t = PG.trofeo(q.params.id); t ? r.json(t) : r.status(404).json({ error: 'trofeo' }); });
 app.post('/api/retratos/desbloquear', conId((id, b) => RT.desbloquearCampana(id, b.ids)));
 app.post('/api/cpu/novedades', conId((id) => ({ informes: CPU.novedades(id) }))); // (18/11) cómo le fue a la CPU mientras no estabas
 app.post('/api/pais', conId((id, b) => { const c = String(b.pais || '').toUpperCase(); return PA.esPais(c) ? { ...DB.setPais(id, c), region: PA.regionDe(c) } : { error: 'país', err: 'pais.invalid' }; }));
