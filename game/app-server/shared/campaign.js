@@ -384,7 +384,7 @@ const CAMP_STUCK = new Set([190, 191, 192, 193, 194, 195, 202, 203, 204, 205, 20
 const arrowsOf = (p, r) => r.n + (r.grow ? Math.floor(((p.rs.arw || 1) - 1) / r.grow) : 0);
 // grupo de secuaces (estandartes, huargos, huevos): usa el secuaz del motor (minionHp) con `hp` por cada uno
 const packCount = (p, hp) => (p.minionHp > 0 ? Math.ceil(p.minionHp / hp) : 0);
-function packSet(p, name, hp, n, mode, atk) { p.minionName = name; p.minionMax = Math.max(p.minionMax || 0, hp * n, hp); p.minionHp = hp * n; p.minionHeal = 0; p.minionRage = 0; if (mode === 'atk') p.minionAtk = atk * n; }
+function packSet(p, name, hp, n, mode, atk) { p.minionCada = hp; p.minionName = name; p.minionMax = Math.max(p.minionMax || 0, hp * n, hp); p.minionHp = hp * n; p.minionHeal = 0; p.minionRage = 0; if (mode === 'atk') p.minionAtk = atk * n; }
 function packSync(p, hp, atk, mode) { if (mode === 'atk') p.minionAtk = atk * packCount(p, hp); }
 // daño de regla (sin carta): primero al muro, lo que sobra al castillo; `direct` va derecho al castillo
 function hit(q, dmg, direct, g = null) { const c0 = q.castle; q.wall -= dmg; if (q.wall < 0) { q.castle += q.wall; q.wall = 0; } q.castle = Math.max(0, q.castle - direct); if (g) E.bossGuard(g, q, c0); } // (S03 17/11) también respeta el piso del jefe

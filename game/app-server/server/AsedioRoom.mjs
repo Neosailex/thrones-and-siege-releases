@@ -32,9 +32,10 @@ const clean = cleanName; // nombres válidos (abuso.mjs)
 const REMATCH_WAIT_MS = 10 * 60000; // sala de amigos: después del final se espera la revancha hasta 10 min
 // raza, mazo (validado en el servidor) y carta de la manga (tiene que estar en el mazo) que manda el cliente
 // Si el mazo no vale, se juega con el equilibrado de esa raza y se avisa con un código (deckIssue) para el cliente.
-function pickDeck(o = {}) {
+// (S03/S08 27/12) prog = lo que desbloqueó la cuenta (PR.progresoDe): un mazo con cartas de príncipe o de maestría que no tiene, no vale.
+function pickDeck(o = {}, prog = null) {
   const race = RACES[o.race] ? o.race : null;
-  const issue = Array.isArray(o.deck) ? deckProblem(o.deck.map(Number), race) : null;
+  const issue = Array.isArray(o.deck) ? deckProblem(o.deck.map(Number), race) || PR.mazoBloqueado(o.deck.map(Number), prog || { victorias: {}, maestria: {} }) : null;
   const ok = Array.isArray(o.deck) && !issue && !validateDeck(o.deck, race);
   const deck = padDeck(ok ? o.deck.map(Number) : (race ? STYLE_DECKS[race].equilibrado.deck : PRESETS.equilibrado.deck));
   const sleeve = Number.isInteger(o.sleeve) && CARDS[o.sleeve] && deck[o.sleeve - 1] > 0 ? o.sleeve : null;
@@ -93,7 +94,7 @@ export class AsedioRoom extends Room {
     });
     this.onMessage('rematchDeck', (c, m) => {
       const seat = this.seatOf(c); if (this.state.phase !== 'rematch' || seat < 0) return;
-      const nd = pickDeck(m || {}), st = this.seats[seat]; nd.principe = PR.validar(st.pid, nd.race, m?.principe, st.vicRemotas); // (S08 24/12) en la revancha puede cambiar de raza
+      const st = this.seats[seat], nd = pickDeck(m || {}, PR.progresoDe(st.pid, st.vicRemotas)); nd.principe = PR.validar(st.pid, nd.race, m?.principe, st.vicRemotas); // (S08 24/12) en la revancha puede cambiar de raza
       st.newDeck = nd; this.broadcast('rematchReady', { seat });
       if (this.seats[seat].newDeck.deckIssue) c.send('notice', { ...this.seats[seat].newDeck.deckIssue, replaced: true });
       if (this.seats.every((x) => x.newDeck)) {
@@ -123,9 +124,9 @@ export class AsedioRoom extends Room {
     const p = DB.auth(o.pid, o.ptoken, name);
     if (!p) throw joinError('auth.identity');
     if (this.seats.some((s) => s.pid === p.id)) throw joinError('room.alreadyIn');
-    const { race, deck, sleeve, deckIssue } = pickDeck(o);
     const vicRemotas = await PR.prepararRemoto(o); // (S08 24/12) solo en la app y si pidió príncipe (en Fly no espera)
     if (vicRemotas && this.seats.some((s) => s.pid === p.id)) throw joinError('room.alreadyIn'); // entró por otro lado mientras esperaba
+    const { race, deck, sleeve, deckIssue } = pickDeck(o, PR.progresoDe(p.id, vicRemotas));   // (27/12) con lo que desbloqueó la cuenta
     if (deckIssue) client.send('notice', { ...deckIssue, replaced: true }); // mazo que no vale: se juega con el equilibrado
     this.ips ??= {}; this.ips[client.sessionId] = client.auth?.ip || '?'; takeSeat(this.ips[client.sessionId]); // por sessionId: sigue igual tras reconectar
     this.seats.push({ sessionId: client.sessionId, pid: p.id, pub: p.pub || DB.pubOf(p.id), name, rating: p.rating, rk: this.priv ? null : DB.rkActual(p.id), connected: true, deck, race, sleeve, fondo: FD.paraPartida(p.id, o.fondo), // set de fondo (validado: solo si lo tiene)

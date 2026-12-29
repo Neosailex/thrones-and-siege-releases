@@ -1,0 +1,1 @@
+{"piezas": {"torre": [256, 269], "techo": [232, 274], "puerta": [137, 258], "muro_body": [340, 337], "muro_top": [340, 83], "muro_base": [340, 39], "baranda": [256, 55], "remate": [217, 130], "tramo": [90, 233], "estandarte": [187, 400]}, "torre": {"fw": 86, "stand": 16.1, "cx": 108.3, "tcx": 45.1, "plat": 216}}

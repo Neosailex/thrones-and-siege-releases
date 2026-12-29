@@ -192,7 +192,7 @@
       <button class="g g-sonido" id="bSnd" title="Sonido ambiente" aria-pressed="false"></button>
       <button class="g g-ajustes" id="bSet" title="Ajustes" aria-expanded="false"></button>
       <button class="g g-carpeta" id="bFolder" title="Abrir la carpeta del juego"></button>
-      <button class="g g-web" id="bWeb" title="Página de descargas"></button>
+      <button class="g g-web" id="bWeb" title="thronesandsiege.com"></button>
       <button class="g g-salir" id="bQuit" title="Salir"></button>
     </div>
     <button class="play in4" id="play" disabled>JUGAR<small id="playSub">Preparando</small></button>
@@ -204,6 +204,7 @@
   const L = window.launcher || null;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PAGE = 'https://github.com/Neosailex/thrones-and-siege-releases/releases/latest';
+  const WEB = 'https://thronesandsiege.com/';
   const store = { get(k, d) { try { const v = localStorage.getItem('ts-launcher-' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('ts-launcher-' + k, JSON.stringify(v)); } catch {} } };
   const mb = (n) => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
   const esc = (s) => String(s).replace(/[<>&"]/g, (m) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[m]));
@@ -268,7 +269,7 @@
   const openFolder = () => L && L.openFolder && L.openFolder();
   $('bFolder').onclick = openFolder; $('sFolder').onclick = openFolder;
   if (!(L && L.openFolder)) { $('bFolder').hidden = true; $('sFolder').hidden = true; }
-  $('bWeb').onclick = () => L && L.open && L.open(INFO.page || PAGE);
+  $('bWeb').onclick = () => window.open(WEB, '_blank');   // (Juan 28/12) a la web del juego, no a GitHub. L.open (la cáscara) solo deja abrir github.com; window.open lo abre afuera con setWindowOpenHandler
   $('bQuit').onclick = () => (L && L.quit ? L.quit() : win('close'));
   $('sCheck').onclick = () => { pop.classList.remove('on'); run(); };
   // canal beta: solo con la app nueva (la cáscara vieja no lo tiene)

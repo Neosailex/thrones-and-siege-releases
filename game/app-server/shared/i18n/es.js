@@ -15,6 +15,7 @@ export default {
   'room.turnTimeout': '{name} se quedó sin tiempo: jugó la CPU por él.',
   'deck.invalid': 'Tu mazo no es válido.',
   'deck.tooMany': '{card}: máximo {max} copias.',
+  'deck.locked': '{card}: todavía no la desbloqueaste.',
   'deck.wrongRace': '{card} es una carta de {race}.',
   'deck.size': 'El mazo tiene {n} cartas y necesita {need}.',
   'deck.replaced': 'Esta partida se juega con el mazo equilibrado de tu raza.',

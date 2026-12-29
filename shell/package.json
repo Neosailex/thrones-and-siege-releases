@@ -1,7 +1,7 @@
 {
   "name": "asedio",
   "productName": "Thrones & Siege",
-  "version": "0.96.1",
+  "version": "0.97.0",
   "description": "Thrones & Siege - juego de cartas y castillos",
   "author": "Juan Pablo Miguez",
   "main": "main.cjs",

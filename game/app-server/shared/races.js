@@ -1,13 +1,14 @@
+import { prRaceOf } from './principe-cards.js';
 // Razas: cada una tiene una habilidad pasiva (siempre activa) y 10 cartas exclusivas: 8 comunes, 1 rara (muy fuerte, 1 copia) y 1 legendaria (cambia la partida, 1 copia).
 export const RACES = {
   humano: { name: 'Humanos', passive: 'Cada turno producen +1 del recurso que menos tienen (si tienen menos de 6) y muro +1 si tienen menos de 10', cards: [62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 130, 131, 132, 168, 169, 180], favor: 'Oro' },
-  enano:  { name: 'Enanos', passive: 'Las cartas de muro dan +2', cards: [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 133, 134, 135, 170, 171, 181], favor: 'Runas' },
+  enano:  { name: 'Enanos', passive: 'Las cartas de muro dan +1', cards: [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 133, 134, 135, 170, 171, 181], favor: 'Runas' },
   elfo:   { name: 'Elfos', passive: 'Pueden cambiar 2 cartas por turno en vez de 1, las cartas de cristales cuestan 2 cristales menos (mínimo 1) y sus flechas hacen +3 de daño', cards: [82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 136, 137, 138, 172, 173, 182], favor: 'Savia' },
   drow:   { name: 'Elfos oscuros', passive: 'Las cartas que le quitan recursos al rival quitan 1,5 veces más (redondeado para arriba), y ven las trampas del rival. Ceniza: lo que el piso del rival no deja quemar le pega al muro (1,5 por cada uno; sin muro se pierde)', cards: [92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 139, 140, 141, 174, 175, 183, 188], favor: 'Sombra' },
-  gnomo:  { name: 'Gnomos', passive: 'Sus máquinas (Ballesta de repetición, Autómata, Catapulta gnoma, Gran máquina, Bombarda y Autómata mayor) cuestan 2 menos, y contra un muro de 25 o más sus ataques de 10 o más hacen además 4 directo al castillo', cards: [102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 142, 143, 144, 176, 177, 184], favor: 'Engranajes' },
-  orco:   { name: 'Orcos', passive: 'Cada ataque de 6 o más de daño hace +1, pero las cartas de muro dan 1 menos', cards: [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 145, 146, 147, 178, 179, 185], favor: 'Sangre' },
+  gnomo:  { name: 'Gnomos', passive: 'Sus máquinas (Ballesta de repetición, Autómata, Catapulta gnoma, Gran máquina, Bombarda y Autómata mayor) cuestan 2 menos, y contra un muro de 15 o más sus ataques de 10 o más hacen además 4 directo al castillo', cards: [102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 142, 143, 144, 176, 177, 184], favor: 'Engranajes' },
+  orco:   { name: 'Orcos', passive: 'Cada ataque de 6 o más de daño hace +2', cards: [112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 145, 146, 147, 178, 179, 185], favor: 'Sangre' },
 };
-export const raceOf = (id) => princeOfCard(id) || Object.keys(RACES).find((k) => RACES[k].cards.includes(id)) || null;   // (S03 24/12) la mítica del príncipe es de su raza
+export const raceOf = (id) => princeOfCard(id) || prRaceOf(id) || Object.keys(RACES).find((k) => RACES[k].cards.includes(id)) || null;   // (S03 27/12) + cartas de príncipe de raza y de maestría   // (S03 24/12) la mítica del príncipe es de su raza
 export const RARE_RACE = new Set([70, 80, 91, 100, 110, 120, 188]); // Juan 28/10: el elfo cambia (Reloj de arena rara, Arco de luna legendaria); Golpe de sombra (188) rara drow
 export const LEGENDARY = new Set([71, 81, 90, 101, 111, 121]);
 const Z = [0, 0, 0, 0, 0, 0, 0, 0];
@@ -208,16 +209,18 @@ Object.assign(MYTH, {
   p_orco: { e: 'presence', turns: 6, add: 3, recruit: 1 },              // Tromba del cachorro: 6 turnos cartas de daño +3 y soldados +1
 });
 // (S03 24/12) números medidos con tools/balance/bal.mjs PRINCE=mix (rey y príncipe mezclados, 14.000 partidas en Normal): cada príncipe a ±1,6 de su rey
+// (Juan 28/12) Edric: el castillo de su Arenga solo sube hasta 70, como Thorgrim
+// (Juan 28/12) Bolto +5 (antes +9) cada 3 turnos; Zaeryn cada 4; Grukk +6; Brannor muro 11 (bal.mjs PRINCE=mix, docs/principes-pvp.md)
 const PB = {
-  humano: { k: 'arenga', castle: 2 }, enano: { k: 'runa', wall: 13 }, elfo: { k: 'carcaj', weapon: 8, arrow: 6 },
-  drow: { k: 'arana', turns: 3, dmg: 3, direct: true }, gnomo: { k: 'punto', res: 9 }, orco: { k: 'aullido', weapon: 7, turns: 3, add: 5 },
+  humano: { k: 'arenga', castle: 2 }, enano: { k: 'runa', wall: 11 }, elfo: { k: 'carcaj', weapon: 8, arrow: 6 },
+  drow: { k: 'arana', turns: 3, dmg: 3, direct: true }, gnomo: { k: 'punto', res: 5 }, orco: { k: 'aullido', weapon: 7, turns: 3, add: 6 },
 };
 export const PRINCES = {
-  humano: { n: 'edric', name: 'Edric', card: 580, period: 5, buff: PB.humano, get text() { return `Arenga del heredero: castillo +${PB.humano.castle} y tu próxima carta cuesta la mitad`; } },
+  humano: { n: 'edric', name: 'Edric', card: 580, period: 5, buff: PB.humano, get text() { return `Arenga del heredero: castillo +${PB.humano.castle} (hasta 70) y tu próxima carta cuesta la mitad`; } },
   enano: { n: 'brannor', name: 'Brannor', card: 581, period: 4, buff: PB.enano, get text() { return `Runa de guardia: muro +${PB.enano.wall} y el próximo ataque a tu muro pega la mitad`; } },
   elfo: { n: 'lyriel', name: 'Lyriel', card: 582, period: 5, buff: PB.elfo, get text() { return `Carcaj de luna: armas +${PB.elfo.weapon} y tu próxima flecha pega +${PB.elfo.arrow}`; } },
-  drow: { n: 'zaeryn', name: 'Zaeryn', card: 583, period: 5, buff: PB.drow, get text() { return `Veneno de araña: ${PB.drow.turns} turnos, el rival recibe ${PB.drow.dmg} de daño directo al castillo al empezar su turno`; } },
-  gnomo: { n: 'bolto', name: 'Bolto', card: 584, period: 5, buff: PB.gnomo, get text() { return `Puesta a punto: +${PB.gnomo.res} de cada recurso y tu próxima máquina cuesta la mitad`; } },
+  drow: { n: 'zaeryn', name: 'Zaeryn', card: 583, period: 4, buff: PB.drow, get text() { return `Veneno de araña: ${PB.drow.turns} turnos, el rival recibe ${PB.drow.dmg} de daño directo al castillo al empezar su turno`; } },
+  gnomo: { n: 'bolto', name: 'Bolto', card: 584, period: 3, buff: PB.gnomo, get text() { return `Puesta a punto: +${PB.gnomo.res} de cada recurso y tu próxima máquina cuesta la mitad`; } },
   orco: { n: 'grukk', name: 'Grukk', card: 585, period: 5, buff: PB.orco, get text() { return `Aullido: armas +${PB.orco.weapon} y ${PB.orco.turns} turnos tus cartas de daño pegan +${PB.orco.add}`; } },
 };
 const M_ = MYTH;

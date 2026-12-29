@@ -1,7 +1,7 @@
 // Códigos en vez de frases (S08, 11/11; plan de idiomas docs/idiomas/plan.md). El servidor no manda texto para leer:
 // manda un código (y datos) y cada cliente lo muestra en su idioma. Lista completa con los textos de referencia:
 // docs/idiomas/codigos-servidor.md (la mantienen S08 + S06; S01 los pasa a shared/i18n/<idioma>.js).
-import { NCARDS, DECK_SIZE, maxCopies, raceOf, padDeck } from '../shared/cards.js';
+import { NCARDS, DECK_SIZE, maxCopies, raceOf, padDeck, isPvpCard } from '../shared/cards.js';
 
 // Error al entrar a una sala: el mensaje es "código|LEGADO" (LEGADO = lo que buscaban los clientes viejos, p. ej. VERSION)
 export const joinError = (code, legacy = '') => new Error(legacy ? `${code}|${legacy}` : code);
@@ -11,6 +11,7 @@ export function deckProblem(d, race = null) {
   if (!Array.isArray(d) || d.length < 179 || d.length > NCARDS || d.some((n) => !Number.isInteger(n) || n < 0)) return { code: 'deck.invalid' };
   d = padDeck(d);
   for (let i = 0; i < NCARDS; i++) {
+    if (d[i] > 0 && !isPvpCard(i + 1)) return { code: 'deck.invalid' };   // (S03 27/12) ids de campaña en un mazo del PvP
     if (d[i] > maxCopies(i + 1)) return { code: 'deck.tooMany', params: { id: i + 1, max: maxCopies(i + 1) } };
     const r = raceOf(i + 1); if (d[i] > 0 && r && r !== race) return { code: 'deck.wrongRace', params: { id: i + 1, race: r } };
   }

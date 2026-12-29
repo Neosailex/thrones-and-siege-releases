@@ -13,6 +13,7 @@ import crypto from 'node:crypto';
 import * as DB from './db.mjs';
 import * as RT from './retratos.mjs';
 import { PRINCIPE_META } from '../shared/principes.js';
+import { premiosEntre, cosmeticosDe, COSMETICOS, TROFEO_TEMPORADA_DESDE } from '../shared/progreso.js';
 import { RAZAS, XP, barra, nivelDe, xpPartida, evaluar, catalogo, MEDALLAS_TODAS, DESTACADAS, TROFEO_TRAMO, TROFEOS_CON_CLIP, fatalityTipo } from '../shared/progreso.js';
 
 const db = DB.rawDb();
@@ -32,11 +33,14 @@ if (db) {
     CREATE INDEX IF NOT EXISTS trofeos_p ON trofeos (player, ts);
     CREATE INDEX IF NOT EXISTS trofeos_r ON trofeos (rival);
     CREATE TABLE IF NOT EXISTS progreso_tope (player TEXT NOT NULL, rival TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (player, rival, dia));`);
+  if (!db.prepare('PRAGMA table_info(progreso_jug)').all().some((c) => c.name === 'cosmeticos')) db.exec('ALTER TABLE progreso_jug ADD COLUMN cosmeticos TEXT');
   q = {
     jug: db.prepare('SELECT * FROM progreso_jug WHERE player = ?'),
     jugSet: db.prepare(`INSERT INTO progreso_jug (player, racha, racha_max, dia, dias, dias_max) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(player) DO UPDATE SET racha = excluded.racha, racha_max = excluded.racha_max, dia = excluded.dia, dias = excluded.dias, dias_max = excluded.dias_max`),
     dest: db.prepare('INSERT INTO progreso_jug (player, destacadas) VALUES (?, ?) ON CONFLICT(player) DO UPDATE SET destacadas = excluded.destacadas'),
+    cosm: db.prepare('INSERT INTO progreso_jug (player, cosmeticos) VALUES (?, ?) ON CONFLICT(player) DO UPDATE SET cosmeticos = excluded.cosmeticos'),
+    ultTemp: db.prepare('SELECT season, rk_r, rk_n FROM season_stats WHERE player = ? AND games > 0 AND rk_r IS NOT NULL AND season != ? ORDER BY rk_r DESC, season DESC LIMIT 1'),   // (Juan 28/12) el MEJOR de sus temporadas cerradas; a igual rango, el más reciente
     mae: db.prepare('SELECT * FROM maestria WHERE player = ? AND race = ?'),
     maes: db.prepare('SELECT * FROM maestria WHERE player = ?'),
     maeSet: db.prepare(`INSERT INTO maestria (player, race, xp, partidas, ganadas, dia_vict) VALUES (?, ?, ?, 1, ?, ?)
@@ -113,6 +117,27 @@ function destacadasDe(pid, fila = q.jug.get(pid)) {
   return out;
 }
 
+// ---- lo que el rival VE en tu castillo (S04 27/12, docs/pvp-progreso-datos.md): príncipes desbloqueados (estandartes), trofeo de la
+// última temporada cerrada y los cosméticos de maestría elegidos (solo los que de verdad tiene; si no, null) ----
+export const niveles = (pid) => (q ? nivelesDe(pid) : Object.fromEntries(RAZAS.map((r) => [r, 1])));   // nivel de maestría de cada raza (cartas de maestría, editor)
+const nivelesDe = (pid) => { const n = Object.fromEntries(RAZAS.map((r) => [r, 1])); for (const m of q.maes.all(pid)) if (m.race in n) n[m.race] = nivelDe(m.xp); return n; };
+function lucir(pid, fila = q.jug.get(pid)) {
+  const vic = RT.estado(pid).victorias, principes = RAZAS.filter((r) => (vic[r] || 0) >= PRINCIPE_META);
+  let trofeoTemporada = null; try { const t = q.ultTemp.get(pid, DB.seasonInfo().id); if (t && t.rk_r >= TROFEO_TEMPORADA_DESDE) trofeoTemporada = { temporada: t.season, r: t.rk_r, n: t.rk_n }; } catch {}
+  const el = J(fila?.cosmeticos, {}) || {}, tiene = cosmeticosDe(nivelesDe(pid)), out = { principes, trofeoTemporada };
+  for (const k of Object.keys(COSMETICOS)) out[k] = el[k] && tiene[k].includes(el[k]) ? el[k] : null;
+  return out;
+}
+// Elegir título, dorso de maestría y cartel de victoria: POST /api/progreso/cosmeticos { titulo, dorsoMaestria, cartel } (null = ninguno;
+// el campo que no viene queda como estaba; uno que no tiene se rechaza)
+export function elegirCosmeticos(pid, b = {}) {
+  if (!q) return { error: 'sin base' };
+  const el = J(q.jug.get(pid)?.cosmeticos, {}) || {}, tiene = cosmeticosDe(nivelesDe(pid));
+  for (const k of Object.keys(COSMETICOS)) { if (!(k in b)) continue; if (b[k] == null || b[k] === '') delete el[k]; else if (tiene[k].includes(String(b[k]))) el[k] = String(b[k]); else return { error: 'no lo tenés', err: 'progress.locked', campo: k }; }
+  q.cosm.run(pid, JSON.stringify(el));
+  return { ok: true, ...lucir(pid), desbloqueados: tiene };
+}
+
 // ---------------------------------------------------------------- al terminar una partida ----
 // seats: los de la sala ({ pid, ai, kind, owner, name, race }). track[i] = { min, desv, muro } (lo que fue midiendo la sala).
 // fatality: { seat, card, tipo } | null. Devuelve [porAsiento] para el mensaje 'over' (null: IA o no cuenta) o null si no hay base.
@@ -165,7 +190,7 @@ export function partida({ seats, winner, reason, turns = 0, priv = false, track 
       for (const [k, n] of Object.entries(ev.cont)) q.contSet.run(pid, k, n);
       for (const g of ev.ganadas) if (q.med.run(pid, g.id, g.nivel, ts, null).changes) nuevas.push(g);
       out[i] = { cuenta: true, raza, xp: xp.total, detalle: xp.detalle, maestria: { ...b, antes, subio: b.nivel > antes }, principe: { victorias: ctx.victoriasRaza, meta: PRINCIPE_META },
-        medallas: nuevas, racha, dias, ...(trofeo ? { trofeo } : {}), ...(ctx.rival ? { rival: ctx.rival } : {}) };
+        medallas: nuevas, premios: premiosEntre(raza, antes, b.nivel), racha, dias, ...(trofeo ? { trofeo } : {}), ...(ctx.rival ? { rival: ctx.rival } : {}) };
     }
     db.exec('COMMIT');
   } catch (e) { try { db.exec('ROLLBACK'); } catch {} throw e; }
@@ -180,7 +205,7 @@ export function previa(seats) {
     const progreso = seats.map((s) => {
       if (s.ai || !s.pid) return null;
       const f = q.jug.get(s.pid), m = q.mae.get(s.pid, s.race);
-      return { nivel: nivelDe(m?.xp || 0), racha: f?.racha || 0, destacadas: destacadasDe(s.pid, f) };
+      return { nivel: nivelDe(m?.xp || 0), racha: f?.racha || 0, destacadas: destacadasDe(s.pid, f), ...lucir(s.pid, f) };
     });
     let riv = null;
     if (seats.length === 2 && seats.every((s) => !s.ai && s.pid)) { const r = rivalidad(seats[0].pid, seats[1].pid); if (r) riv = { v: [r.yo, r.el], ult: r.ult === 'yo' ? 0 : r.ult === 'el' ? 1 : null, racha: r.racha }; }
@@ -195,7 +220,7 @@ function base(p, raza) {
   const maestria = Object.fromEntries(RAZAS.map((r) => [r, { ...barra(ms[r]?.xp || 0), partidas: ms[r]?.partidas || 0, ganadas: ms[r]?.ganadas || 0 }]));
   return { f, c, out: { pub: p.pub, name: p.name, ...(raza && RAZAS.includes(raza) ? { raza, nivel: maestria[raza].nivel } : {}), maestria,
     partidas: c.partidas || 0, victorias: c.victorias || 0, racha: f?.racha || 0, rachaMax: f?.racha_max || 0, dias: f?.dias || 0,
-    fatalities: c.fatality || 0, destacadas: destacadasDe(p.id, f), medallas: q.meds.all(p.id).map(medOut) } };
+    fatalities: c.fatality || 0, ...lucir(p.id, f), destacadas: destacadasDe(p.id, f), medallas: q.meds.all(p.id).map(medOut) } };
 }
 // El medallero de OTRO (tocando su retrato en plena partida, o desde su perfil): GET /api/medallero/:pub?raza=elfo
 export function publico(pub, raza = null) {
@@ -210,7 +235,7 @@ export function propio(pid) {
   const p = q.byId.get(String(pid)); if (!p) return { error: 'jugador' };
   const { out, c } = base(p, null), vic = RT.estado(p.id).victorias;
   return { ...out, contadores: Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith('fat:'))), fatalityCartas: Object.keys(c).filter((k) => k.startsWith('fat:')).map((k) => Number(k.slice(4))),
-    principe: { meta: PRINCIPE_META, victorias: vic }, elegidas: J(q.jug.get(p.id)?.destacadas, []) || [],
+    principe: { meta: PRINCIPE_META, victorias: vic }, elegidas: J(q.jug.get(p.id)?.destacadas, []) || [], desbloqueados: cosmeticosDe(nivelesDe(p.id)),
     rivales: q.rivs.all(p.id, 10).map((r) => { const soyA = r.a === p.id; return { pub: r.pub, name: r.name, yo: soyA ? r.wa : r.wb, el: soyA ? r.wb : r.wa, ult: r.ult === p.id ? 'yo' : 'el', ts: r.ult_ts, racha: r.racha }; }),
     trofeos: q.trofs.all(p.id, 200).map(trofOut), catalogo: catalogo() };
 }

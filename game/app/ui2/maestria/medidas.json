@@ -1,0 +1,26 @@
+{
+ "dorso": {
+  "humano": {"w": 424, "h": 700},
+  "enano": {"w": 424, "h": 700},
+  "elfo": {"w": 424, "h": 700},
+  "drow": {"w": 424, "h": 700},
+  "gnomo": {"w": 424, "h": 700},
+  "orco": {"w": 424, "h": 700}
+ },
+ "titulo": {
+  "humano": {"w": 800, "h": 164, "estira": "x", "corte": [0, 130, 0, 130], "seguro": [54, 92, 40, 92], "texto": "claro"},
+  "enano": {"w": 800, "h": 114, "estira": "x", "corte": [0, 128, 0, 128], "seguro": [18, 130, 18, 130], "texto": "claro"},
+  "elfo": {"w": 800, "h": 147, "estira": "x", "corte": [0, 170, 0, 170], "seguro": [25, 128, 26, 128], "texto": "oscuro"},
+  "drow": {"w": 800, "h": 185, "estira": "x", "corte": [0, 150, 0, 150], "seguro": [34, 112, 39, 112], "texto": "claro"},
+  "gnomo": {"w": 800, "h": 151, "estira": "x", "corte": [0, 160, 0, 160], "seguro": [30, 158, 28, 158], "texto": "claro"},
+  "orco": {"w": 800, "h": 173, "estira": "x", "corte": [0, 185, 0, 185], "seguro": [76, 192, 27, 192], "texto": "claro"}
+ },
+ "cartel": {
+  "humano": {"w": 800, "h": 415, "estira": null, "corte": [112, 166, 90, 166], "seguro": [112, 132, 74, 132], "texto": "claro"},
+  "enano": {"w": 800, "h": 459, "estira": null, "corte": [142, 170, 104, 170], "seguro": [142, 88, 106, 88], "texto": "claro"},
+  "elfo": {"w": 800, "h": 374, "estira": null, "corte": [100, 240, 60, 240], "seguro": [102, 128, 54, 128], "texto": "oscuro"},
+  "drow": {"w": 800, "h": 347, "estira": null, "corte": [106, 155, 92, 155], "seguro": [104, 152, 92, 152], "texto": "claro"},
+  "gnomo": {"w": 800, "h": 426, "estira": null, "corte": [150, 156, 68, 156], "seguro": [140, 156, 68, 156], "texto": "claro"},
+  "orco": {"w": 800, "h": 344, "estira": null, "corte": [106, 215, 55, 215], "seguro": [102, 142, 52, 142], "texto": "claro"}
+ }
+}
