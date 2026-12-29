@@ -2,6 +2,10 @@
 
 Todas las versiones, de la más nueva a la más vieja. El juego se actualiza solo al abrirlo.
 
+## 0.97.1 · 2026-12-29
+
+- HUD de la partida más claro: la intención del rival en su propia placa, la carta jugada en el centro, historial de 5 cartas. Modo de pantalla en Ajustes (Pantalla completa / Sin bordes / Ventana) y Esc ya no te saca de la pantalla completa. Fatality del Dragón con su remate completo. Cartas de Brannor con su arte. Campaña: soldados orcos visibles otra vez, Sangre por sangre jugable. Música del menú más baja, y el tema tranqui vuelve después de jugar. Cadenas del menú arregladas.
+
 ## 0.97.0 · 2026-12-29
 
 - Llega el progreso del PvP: maestría por raza con su barra, medallero (tocá el retrato del rival), rivalidades, castillo que crece, títulos y cosméticos. Cartas nuevas de príncipes y de maestría (las de Edric y la maestría humana ya con su arte). Elegí tu raza renovada: retrato grande y rey o príncipe ahí mismo. ¡Victoria dracónica!: gana con el Dragón y mirá lo que le pasa al rey rival. Edric con su castillo y sus tropas. Príncipes y razas más parejos. Se acabó la pantalla borrosa al pasar el mouse. El launcher abre la web del juego.
