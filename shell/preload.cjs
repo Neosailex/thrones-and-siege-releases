@@ -3,6 +3,8 @@ contextBridge.exposeInMainWorld('asedioHost', {
   start: () => ipcRenderer.invoke('host:start'),
   stop: () => ipcRenderer.invoke('host:stop'),
   info: () => ipcRenderer.invoke('host:info'),
+  // (S09 29/12) modo de pantalla de la ventana: 'completa' | 'sinbordes' | 'ventana' (las cáscaras viejas no lo tienen)
+  pantalla: { get: () => ipcRenderer.invoke('pantalla:get'), set: (modo) => ipcRenderer.invoke('pantalla:set', modo) },
 });
 contextBridge.exposeInMainWorld('launcher', {
   info: () => ipcRenderer.invoke('launcher:info'),
